@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hệ thống UI Quản lý Nhà trọ (Chủ trọ) - Theo Module & Flow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Colors */
+      --bg-canvas: #dce4ee;
+      --bg-app: #edf3fa;
+      --bg-card: #ffffff;
+      --bg-subcard: #f8fafd;
+      --bg-thumb: #dce8f8;
+      --primary: #1a5ec4;
+      --primary-light: #a4c4f4;
+      --text-main: #0f172a;
+      --text-sub: #64748b;
+      --text-placeholder: #94a3b8;
+      --text-white: #ffffff;
+      --border-light: #edf2f7;
+      --border-input: #cbd5e1;
+
+      /* Status Badges */
+      --badge-warn-bg: #fef3c7;
+      --badge-warn-text: #92400e;
+      --badge-ok-bg: #dcfce7;
+      --badge-ok-text: #166534;
+      --badge-err-bg: #fee2e2;
+      --badge-err-text: #991b1b;
+
+      /* Spacing & Sizing */
+      --screen-w: 390px;
+      --screen-h: 844px;
+      --header-h: 64px;
+      --nav-h: 68px;
+      --pad-screen: 16px;
+      --gap-card: 16px;
+      --radius-card: 20px;
+      --radius-input: 12px;
+      --radius-btn: 14px;
+      --radius-thumb: 12px;
+      --radius-pill: 999px;
+
+      /* Shadow */
+      --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.03);
+      --shadow-fab: 0 6px 16px rgba(26, 94, 196, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background: var(--bg-canvas);
+      padding: 32px 24px;
+      color: var(--text-main);
+    }
+
+    .showcase-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .module-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .module-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #cbd5e1;
+    }
+
+    .module-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .module-flow {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-sub);
+    }
+
+    .module-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      justify-content: flex-start;
+      align-items: flex-start;
+    }
+
+    .screen-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .screen-caption {
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Mobile Frame */
+    .phone-screen {
+      width: var(--screen-w);
+      min-height: var(--screen-h);
+      background: var(--bg-app);
+      border-radius: 32px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Header */
+    .app-header {
+      height: var(--header-h);
+      background: var(--primary);
+      color: var(--text-white);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .header-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .header-right {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-white);
+    }
+
+    .icon-back {
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Content Area */
+    .app-content {
+      flex: 1;
+      padding: var(--pad-screen);
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-card);
+    }
+
+    .app-content.has-nav {
+      padding-bottom: calc(var(--nav-h) + 24px);
+    }
+
+    .app-content.has-nav-fab {
+      padding-bottom: calc(var(--nav-h) + 84px);
+    }
+
+    .app-content.has-nav.has-double-cta {
+      padding-bottom: calc(var(--nav-h) + 148px);
+    }
+
+    .app-content.has-bottom-cta {
+      padding-bottom: 100px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .hero-card {
+      background: var(--primary);
+      border-radius: var(--radius-card);
+      padding: 18px 20px;
+      color: var(--text-white);
+    }
+
+    .hero-label {
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0.9;
+      margin-bottom: 6px;
+    }
+
+    .hero-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hero-value {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      line-height: 1.15;
+    }
+
+    .hero-subvalue {
+      font-size: 15px;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: var(--radius-pill);
+      margin: 12px 0 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--text-white);
+      border-radius: var(--radius-pill);
+    }
+
+    .hero-footnote {
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0.92;
+    }
+
+    /* Split Stat Cards (Tổng quan) */
+    .stat-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .stat-num {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .stat-sub {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    /* Section Title inside Card */
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    /* List Rows */
+    .list-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-light);
+      gap: 12px;
+    }
+
+    .list-row:first-child {
+      padding-top: 0;
+    }
+
+    .list-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .list-row.compact {
+      padding: 10px 0;
+    }
+
+    .list-row.compact:first-child {
+      padding-top: 0;
+    }
+
+    .list-row.compact:last-child {
+      padding-bottom: 0;
+    }
+
+    .row-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .thumb-box {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-thumb);
+      background: var(--bg-thumb);
+      flex-shrink: 0;
+    }
+
+    .row-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .row-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .row-sub {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-sub);
+      line-height: 1.3;
+    }
+
+    .row-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .price-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .price-text.lg {
+      font-size: 18px;
+    }
+
+    .price-text.primary {
+      color: var(--primary);
+    }
+
+    .price-muted {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-sub);
+    }
+
+    /* Key-Value Rows */
+    .kv-label {
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    .kv-value {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .kv-value.primary {
+      color: var(--primary);
+    }
+
+    /* Total Divider Row */
+    .total-divider {
+      border-top: 1.5px solid var(--text-main);
+      margin-top: 12px;
+      padding-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Badges */
+    .badge {
+      height: 24px;
+      min-width: 84px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .badge-sm {
+      height: 22px;
+      min-width: 28px;
+      padding: 0 8px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .badge-warn {
+      background: var(--badge-warn-bg);
+      color: var(--badge-warn-text);
+    }
+
+    .badge-ok {
+      background: var(--badge-ok-bg);
+      color: var(--badge-ok-text);
+    }
+
+    .badge-err {
+      background: var(--badge-err-bg);
+      color: var(--badge-err-text);
+    }
+
+    /* Filter Chips */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chip {
+      height: 36px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-input);
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: var(--text-white);
+      border-color: var(--primary);
+    }
+
+    /* Form Inputs */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .input-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-sub);
+    }
+
+    .input-field,
+    .select-field,
+    .textarea-field {
+      width: 100%;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border-input);
+      background: var(--bg-card);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input-field,
+    .select-field {
+      height: 48px;
+      padding: 0 14px;
+    }
+
+    .textarea-field {
+      min-height: 92px;
+      padding: 12px 14px;
+      resize: none;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+
+    .input-field::placeholder,
+    .textarea-field::placeholder {
+      font-weight: 400;
+      color: var(--text-placeholder);
+    }
+
+    .input-field:focus,
+    .select-field:focus,
+    .textarea-field:focus {
+      border-color: var(--primary);
+    }
+
+    .upload-box {
+      height: 108px;
+      border-radius: 14px;
+      background: var(--bg-subcard);
+      border: 1px dashed var(--border-input);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .upload-icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-thumb);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .calc-summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    /* Blue Banner Bar (Module 3) */
+    .blue-banner {
+      background: var(--primary);
+      color: var(--text-white);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .blue-banner-label {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .blue-banner-val {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    /* Bar Chart */
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 8px;
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bar-val {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-sub);
+    }
+
+    .bar-val.active {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .bar-rect {
+      width: 100%;
+      background: var(--primary-light);
+      border-radius: 8px 8px 2px 2px;
+    }
+
+    .bar-rect.active {
+      background: var(--primary);
+    }
+
+    .bar-label {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .bar-label.active {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Sub-box inside Cần xử lý (Tổng quan) */
+    .accordion-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .accordion-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .accordion-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .inner-box {
+      background: var(--bg-subcard);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    /* Floating Pill Button */
+    .fab-pill {
+      align-self: flex-end;
+      height: 48px;
+      padding: 0 24px;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      color: var(--text-white);
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-fab);
+      margin-top: 4px;
+    }
+
+    .fab-pill.bottom-right {
+      position: absolute;
+      right: 16px;
+      bottom: 24px;
+      z-index: 5;
+    }
+
+    .fab-pill.above-nav {
+      position: absolute;
+      right: 16px;
+      bottom: calc(var(--nav-h) + 16px);
+      z-index: 5;
+    }
+
+    /* Bottom Action Buttons */
+    .bottom-cta-wrap {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 10;
+    }
+
+    .bottom-cta-wrap.above-nav {
+      bottom: calc(var(--nav-h) + 16px);
+    }
+
+    .btn-full {
+      width: 100%;
+      height: 52px;
+      border-radius: var(--radius-btn);
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--text-white);
+    }
+
+    .btn-outline {
+      background: var(--bg-card);
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--nav-h);
+      background: var(--bg-card);
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .nav-item {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text-sub);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-icon {
+      width: 22px;
+      height: 22px;
+    }
+
+    .chevron {
+      color: var(--text-sub);
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 16px 12px;
+      }
+
+      .module-grid {
+        justify-content: center;
+      }
+
+      .phone-screen {
+        width: 100%;
+        max-width: 390px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="showcase-grid">
+
+    <!-- =========================================================
+         MODULE 1 · TỔNG QUAN (DASHBOARD)
+    ========================================================= -->
+    <section class="module-section">
+      <div class="module-header">
+        <h2 class="module-title">Module 1 · Tổng quan (Dashboard)</h2>
+        <p class="module-flow">Flow: Theo dõi doanh thu, tỷ lệ lấp đầy &amp; công việc cần xử lý</p>
+      </div>
+      <div class="module-grid">
+        <div class="screen-wrapper">
+          <div class="screen-caption">Module 1 · Tổng quan nhà trọ</div>
+      <div class="phone-screen">
+        <header class="app-header">
+          <div class="header-title">Tổng quan</div>
+          <div class="header-right">Tháng 12/2026</div>
+        </header>
+
+        <main class="app-content has-nav">
+          <!-- Hero Card -->
+          <div class="hero-card">
+            <div class="hero-label">Đã thu tháng này</div>
+            <div class="hero-value-row">
+              <span class="hero-value">13.650.000 đ</span>
+              <span class="hero-subvalue">/ 20.520.000 đ</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: 66.5%;"></div>
+            </div>
+            <div class="hero-footnote">2/6 phòng chưa thanh toán</div>
+          </div>
+
+          <!-- 2 Stat Cards -->
+          <div class="stat-grid-2">
+            <div class="stat-card">
+              <div class="stat-label">Đang thuê</div>
+              <div class="stat-num">6/8</div>
+              <div class="stat-sub">phòng</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Phòng trống</div>
+              <div class="stat-num">2</div>
+              <div class="stat-sub">P.103, P.302</div>
+            </div>
+          </div>
+
+          <!-- Phòng chưa thanh toán -->
+          <div class="card">
+            <div class="section-title">Phòng chưa thanh toán</div>
+            <div class="list-group">
+              <div class="list-row">
+                <div class="row-info">
+                  <div class="row-title">P.203 · Nguyễn Văn An</div>
+                  <div class="row-sub">Tháng 12/2026</div>
+                </div>
+                <div class="price-text">3.574.500 đ</div>
+              </div>
+              <div class="list-row">
+                <div class="row-info">
+                  <div class="row-title">P.201 · Phạm Thu Hà</div>
+                  <div class="row-sub">Tháng 12/2026</div>
+                </div>
+                <div class="price-text">3.295.500 đ</div>
+              </div>
+            </div>
+            <div class="total-divider">
+              <span class="section-title" style="margin:0;">Tổng cộng</span>
+              <span class="price-text lg primary">6.870.000 đ</span>
+            </div>
+          </div>
+
+          <!-- Cần xử lý -->
+          <div class="card">
+            <div class="section-title">Cần xử lý</div>
+
+            <div class="accordion-header">
+              <span class="accordion-title">Chưa nhập chỉ số điện, nước</span>
+              <div class="accordion-right">
+                <span class="badge-sm badge-warn">2</span>
+                <span class="chevron">^</span>
+              </div>
+            </div>
+            <div class="inner-box" style="margin-bottom: 14px;">
+              <div class="list-group">
+                <div class="list-row compact">
+                  <span class="row-title">P.101</span>
+                  <span class="row-sub">Trần Thị Mai</span>
+                </div>
+                <div class="list-row compact">
+                  <span class="row-title">P.301</span>
+                  <span class="row-sub">Đặng Bảo Ngọc</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-header">
+              <span class="accordion-title">Đồ vật hư hoặc mất</span>
+              <div class="accordion-right">
+                <span class="badge-sm badge-err">3</span>
+                <span class="chevron">^</span>
+              </div>
+            </div>
+            <div class="inner-box">
+              <div class="list-group">
+                <div class="list-row compact">
+                  <div class="row-info">
+                    <div class="row-title">P.203</div>
+                    <div class="row-sub">Chìa khóa phòng (Mất)</div>
+                  </div>
+                  <span class="row-sub">Nguyễn Văn An</span>
+                </div>
+                <div class="list-row compact">
+                  <div class="row-info">
+                    <div class="row-title">P.203</div>
+                    <div class="row-sub">Quạt trần (Hư)</div>
+                  </div>
+                  <span class="row-sub">Nguyễn Văn An</span>
+                </div>
+                <div class="list-row compact">
+                  <div class="row-info">
+                    <div class="row-title">P.201</div>
+                    <div class="row-sub">Nồi cơm điện (Hư)</div>
+                  </div>
+                  <span class="row-sub">Phạm Thu Hà</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Biểu đồ điện tiêu thụ toàn nhà -->
+          <div class="card">
+            <div class="section-title">Điện tiêu thụ toàn nhà (kWh)</div>
+            <div class="chart-bars">
+              <div class="bar-col">
+                <span class="bar-val">342</span>
+                <div class="bar-rect" style="height: 66px;"></div>
+                <span class="bar-label">T8</span>
+              </div>
+              <div class="bar-col">
+                <span class="bar-val">389</span>
+                <div class="bar-rect" style="height: 76px;"></div>
+                <span class="bar-label">T9</span>
+              </div>
+              <div class="bar-col">
+                <span class="bar-val">371</span>
+                <div class="bar-rect" style="height: 72px;"></div>
+                <span class="bar-label">T10</span>
+              </div>
+              <div class="bar-col">
+                <span class="bar-val">415</span>
+                <div class="bar-rect" style="height: 82px;"></div>
+                <span class="bar-label">T11</span>
+              </div>
+              <div class="bar-col">
+                <span class="bar-val active">398</span>
+                <div class="bar-rect active" style="height: 78px;"></div>
+                <span class="bar-label active">T12</span>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <nav class="bottom-nav">
+          <div class="nav-item active">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+            <span>Tổng quan</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="1"/><circle cx="15" cy="12" r="1"/></svg>
+            <span>Phòng</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Điện nước</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span>Chi phí</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>Sửa chữa</span>
+          </div>
+        </nav>
+      </div>
+    </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MODULE 2 · QUẢN LÝ PHÒNG & HỢP ĐỒNG
+    ========================================================= -->
+    <section class="module-section">
+      <div class="module-header">
+        <h2 class="module-title">Module 2 · Quản lý Phòng &amp; Hợp đồng</h2>
+        <p class="module-flow">Flow: Danh sách phòng → Thêm phòng / Chi tiết phòng → Nhận phòng (Check-in) / Trả phòng (Check-out)</p>
+      </div>
+      <div class="module-grid">
+        <div class="screen-wrapper">
+          <div class="screen-caption">Module 2 · Danh sách phòng</div>
+      <div class="phone-screen">
+        <header class="app-header">
+          <div class="header-title">Phòng</div>
+          <div class="header-right">8 phòng</div>
+        </header>
+
+        <main class="app-content has-nav-fab">
+          <div class="form-group" style="margin-bottom: 0;">
+            <select class="select-field" aria-label="Lọc trạng thái phòng">
+              <option value="all" selected>Tất cả (8 phòng)</option>
+              <option value="occupied">Đang thuê (6)</option>
+              <option value="empty">Trống (2)</option>
+            </select>
+          </div>
+
+          <div class="card">
+            <div class="list-group">
+              <div class="list-row">
+                <div class="row-left">
+                  <div class="thumb-box"></div>
+                  <div class="row-info">
+                    <div class="row-title">P.101</div>
+                    <div class="row-sub">Trần Thị Mai</div>
+                  </div>
+                </div>
+                <span class="chevron">&gt;</span>
+              </div>
+              <div class="list-row">
+                <div class="row-left">
+                  <div class="thumb-box"></div>
+                  <div class="row-info">
+                    <div class="row-title">P.102</div>
+                    <div class="row-sub">Lê Minh Tuấn</div>
+                  </div>
+                </div>
+                <span class="chevron">&gt;</span>
+              </div>
+              <div class="list-row">
+                <div class="row-left">
+                  <div class="thumb-box"></div>
+                  <div class="row-info">
+                    <div class="row-title">P.103</div>
+                    <div class="row-sub">Phòng trống</div>
+                  </div>
+                </div>
+              </div>
+              <div class="list-row">
+                <div class="row-left">
+                  <div class="thumb-box"></div>
+                  <div class="row-info">
+                    <div class="row-title">P.201</div>
+                    <div class="row-sub">Phạm Thu Hà</div>
+                  </div>
+                </div>
+                <span class="chevron">&gt;</span>
+              </div>
+              <div class="list-row">
+                <div class="row-left">
+                  <div class="thumb-box"></div>
+                  <div class="row-info">
+                    <div class="row-title">P.202</div>
+                    <div class="row-sub">Hoàng Thị Lan</div>
+                  </div>
+                </div>
+                <span class="chevron">&gt;</span>
+              </div>
+              <div class="list-row">
+                <div class="row-left">
+                  <div class="thumb-box"></div>
+                  <div class="row-info">
+                    <div class="row-title">P.203</div>
+                    <div class="row-sub">Nguyễn Văn An</div>
+                  </div>
+                </div>
+                <span class="chevron">&gt;</span>
+              </div>
+              <div class="list-row">
+                <div class="row-left">
+                  <div class="thumb-box"></div>
+                  <div class="row-info">
+                    <div class="row-title">P.301</div>
+                    <div class="row-sub">Đặng Bảo Ngọc</div>
+                  </div>
+                </div>
+                <span class="chevron">&gt;</span>
+              </div>
+              <div class="list-row">
+                <div class="row-left">
+                  <div class="thumb-box"></div>
+                  <div class="row-info">
+                    <div class="row-title">P.302</div>
+                    <div class="row-sub">Phòng trống</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <div class="fab-pill above-nav">Thêm phòng</div>
+
+        <nav class="bottom-nav">
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+            <span>Tổng quan</span>
+          </div>
+          <div class="nav-item active">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="1"/><circle cx="15" cy="12" r="1"/></svg>
+            <span>Phòng</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Điện nước</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span>Chi phí</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>Sửa chữa</span>
+          </div>
+        </nav>
+      </div>
+    </div>
+
+        <div class="screen-wrapper">
+          <div class="screen-caption">Module 2 · Chi tiết phòng</div>
+      <div class="phone-screen">
+        <header class="app-header">
+          <div class="header-left">
+            <span class="icon-back">&lt;</span>
+            <span class="header-title">P.203, Tầng 2</span>
+          </div>
+          <div class="header-right">Đang thuê</div>
+        </header>
+
+        <main class="app-content has-nav-fab">
+          <div class="card">
+            <div class="list-group">
+              <div class="list-row compact">
+                <span class="kv-label">Người thuê</span>
+                <span class="kv-value">Nguyễn Văn An</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Ngày bắt đầu thuê</span>
+                <span class="kv-value">01/12/2026</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Tiền đặt cọc</span>
+                <span class="kv-value">3.000.000 đ</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Tháng 12/2026</span>
+                <span class="badge badge-warn">Chưa thanh toán</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Quản lý phòng</div>
+            <div class="list-group">
+              <div class="list-row">
+                <div class="row-info">
+                  <div class="row-title">Nội thất</div>
+                  <div class="row-sub">5 món · 1 hư · 1 mất</div>
+                </div>
+                <span class="chevron">&gt;</span>
+              </div>
+              <div class="list-row">
+                <div class="row-info">
+                  <div class="row-title">Điện nước</div>
+                  <div class="row-sub">67 kWh · 5 m³</div>
+                </div>
+                <span class="chevron">&gt;</span>
+              </div>
+              <div class="list-row">
+                <div class="row-info">
+                  <div class="row-title">Chi phí</div>
+                  <div class="row-sub">3.574.500 đ</div>
+                </div>
+                <span class="chevron">&gt;</span>
+              </div>
+              <div class="list-row">
+                <div class="row-info">
+                  <div class="row-title">Sửa chữa</div>
+                  <div class="row-sub">2 yêu cầu chưa sửa</div>
+                </div>
+                <span class="chevron">&gt;</span>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <div class="bottom-cta-wrap above-nav">
+          <div class="btn-full btn-outline">Trả phòng</div>
+        </div>
+
+        <nav class="bottom-nav">
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+            <span>Tổng quan</span>
+          </div>
+          <div class="nav-item active">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="1"/><circle cx="15" cy="12" r="1"/></svg>
+            <span>Phòng</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Điện nước</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span>Chi phí</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>Sửa chữa</span>
+          </div>
+        </nav>
+      </div>
+    </div>
+
+        <div class="screen-wrapper">
+          <div class="screen-caption">Module 2 · Nhận phòng (Check-in)</div>
+      <div class="phone-screen">
+        <header class="app-header">
+          <div class="header-left">
+            <span class="icon-back">&lt;</span>
+            <span class="header-title">Nhận phòng · P.103</span>
+          </div>
+        </header>
+
+        <main class="app-content has-bottom-cta">
+          <!-- Card 1: Thông tin người thuê -->
+          <div class="card">
+            <div class="section-title">Thông tin người thuê</div>
+
+            <div class="form-group">
+              <label class="input-label">Họ và tên người thuê</label>
+              <input type="text" class="input-field" placeholder="Nhập họ tên người thuê" />
+            </div>
+
+            <div class="form-group">
+              <label class="input-label">Số điện thoại</label>
+              <input type="tel" class="input-field" placeholder="09xx xxx xxx" />
+            </div>
+
+            <div class="form-group">
+              <label class="input-label">CCCD / CMND</label>
+              <input type="text" class="input-field" placeholder="Nhập số CCCD" />
+            </div>
+
+            <div class="form-group">
+              <label class="input-label">Ngày bắt đầu thuê</label>
+              <input type="text" class="input-field" value="04/12/2026" />
+            </div>
+          </div>
+
+          <!-- Card 2: Chỉ số ban đầu và đặt cọc -->
+          <div class="card">
+            <div class="section-title">Chỉ số ban đầu và đặt cọc</div>
+            <div class="form-group">
+              <label class="input-label">Điện (kWh)</label>
+              <input type="text" class="input-field" value="1 245" />
+            </div>
+            <div class="form-group">
+              <label class="input-label">Nước (m³)</label>
+              <input type="text" class="input-field" value="87" />
+            </div>
+            <div class="form-group">
+              <label class="input-label">Tiền đặt cọc (đ)</label>
+              <input type="text" class="input-field" value="3.000.000" />
+            </div>
+          </div>
+        </main>
+
+        <div class="bottom-cta-wrap">
+          <div class="btn-full btn-primary">Xác nhận nhận phòng</div>
+        </div>
+      </div>
+    </div>
+
+        <div class="screen-wrapper">
+          <div class="screen-caption">Module 2 · Trả phòng (Check-out)</div>
+      <div class="phone-screen">
+        <header class="app-header">
+          <div class="header-left">
+            <span class="icon-back">&lt;</span>
+            <span class="header-title">Trả phòng · P.203</span>
+          </div>
+        </header>
+
+        <main class="app-content has-bottom-cta">
+          <div class="card">
+            <div class="list-group">
+              <div class="list-row compact">
+                <span class="kv-label">Phòng</span>
+                <span class="kv-value">P.203, Tầng 2</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Người thuê</span>
+                <span class="kv-value">Nguyễn Văn An</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Ngày bắt đầu thuê</span>
+                <span class="kv-value">01/12/2026</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Ngày trả phòng</span>
+                <span class="kv-value primary">31/12/2026</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Tình trạng nội thất</div>
+            <div class="list-group">
+              <div class="list-row compact">
+                <span class="kv-value" style="font-weight:500;">Tủ lạnh mini</span>
+                <span class="badge badge-ok">Tốt</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-value" style="font-weight:500;">Quạt trần</span>
+                <span class="badge badge-warn">Bị hư</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-value" style="font-weight:500;">Chìa khóa phòng</span>
+                <span class="badge badge-err">Mất</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-value" style="font-weight:500;">Nồi cơm điện</span>
+                <span class="badge badge-ok">Tốt</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-value" style="font-weight:500;">Ghế gấp</span>
+                <span class="badge badge-ok">Tốt</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Chốt chỉ số điện, nước</div>
+            <div class="form-grid-2">
+              <div class="form-group" style="margin:0;">
+                <label class="input-label">Điện cũ (kWh)</label>
+                <input type="text" class="input-field" value="1 312" />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="input-label">Điện mới (kWh)</label>
+                <input type="text" class="input-field" value="1 380" />
+              </div>
+            </div>
+            <div class="calc-summary-row" style="margin-bottom: 14px;">
+              <span>68 kWh × 3.500 đ</span>
+              <span class="price-text">238.000 đ</span>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group" style="margin:0;">
+                <label class="input-label">Nước cũ (m³)</label>
+                <input type="text" class="input-field" value="92" />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="input-label">Nước mới (m³)</label>
+                <input type="text" class="input-field" value="97" />
+              </div>
+            </div>
+            <div class="calc-summary-row">
+              <span>5 m³ × 18.000 đ</span>
+              <span class="price-text">90.000 đ</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Tiền cọc được hoàn trả</div>
+            <div class="list-group">
+              <div class="list-row compact">
+                <span class="kv-label">Tiền đặt cọc</span>
+                <span class="kv-value" style="font-weight:500;">3.000.000 đ</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Trừ điện, nước kỳ cuối</span>
+                <span class="kv-value" style="font-weight:500;">−328.000 đ</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Trừ chi phí sửa chữa</span>
+                <span class="kv-value" style="font-weight:500;">−110.000 đ</span>
+              </div>
+            </div>
+            <div class="total-divider">
+              <span class="section-title" style="margin:0;">Hoàn trả người thuê</span>
+              <span class="price-text lg primary">2.562.000 đ</span>
+            </div>
+          </div>
+        </main>
+
+        <div class="bottom-cta-wrap">
+          <div class="btn-full btn-primary">Xác nhận trả phòng</div>
+        </div>
+      </div>
+    </div>
+
+        <div class="screen-wrapper">
+          <div class="screen-caption">Module 2 · Thêm phòng mới</div>
+      <div class="phone-screen">
+        <header class="app-header">
+          <div class="header-left">
+            <span class="icon-back">&lt;</span>
+            <span class="header-title">Thêm phòng mới</span>
+          </div>
+        </header>
+
+        <main class="app-content has-bottom-cta">
+          <div class="card">
+            <div class="section-title">Thông tin phòng</div>
+
+            <div class="form-group">
+              <label class="input-label">Tên / Mã phòng</label>
+              <input type="text" class="input-field" placeholder="VD: P.303" />
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group" style="margin:0;">
+                <label class="input-label">Tầng</label>
+                <select class="select-field">
+                  <option>Tầng 1</option>
+                  <option>Tầng 2</option>
+                  <option selected>Tầng 3</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="input-label">Diện tích (m²)</label>
+                <input type="text" class="input-field" value="25" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="input-label">Giá thuê mặc định (đ/tháng)</label>
+              <input type="text" class="input-field" value="3.000.000" />
+            </div>
+
+            <div class="form-group">
+              <label class="input-label">Mô tả / Tiện ích</label>
+              <textarea class="textarea-field" placeholder="VD: Có ban công, máy lạnh, gác lửng..."></textarea>
+            </div>
+          </div>
+        </main>
+
+        <div class="bottom-cta-wrap">
+          <div class="btn-full btn-primary">Lưu phòng mới</div>
+        </div>
+      </div>
+    </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MODULE 3 · QUẢN LÝ NỘI THẤT
+    ========================================================= -->
+    <section class="module-section">
+      <div class="module-header">
+        <h2 class="module-title">Module 3 · Quản lý Nội thất</h2>
+        <p class="module-flow">Flow: Danh sách nội thất theo phòng → Thêm / Cập nhật đồ vật</p>
+      </div>
+      <div class="module-grid">
+        <div class="screen-wrapper">
+          <div class="screen-caption">Module 3 · Danh sách nội thất phòng</div>
+      <div class="phone-screen">
+        <header class="app-header">
+          <div class="header-left">
+            <span class="icon-back">&lt;</span>
+            <span class="header-title">Nội thất · P.203</span>
+          </div>
+        </header>
+
+        <main class="app-content has-bottom-cta">
+          <div class="card">
+            <div class="list-group">
+              <div class="list-row">
+                <div class="row-left">
+                  <div class="thumb-box"></div>
+                  <div class="row-info">
+                    <div class="row-title">Tủ lạnh mini</div>
+                    <div class="row-sub">SL 1</div>
+                  </div>
+                </div>
+                <div class="row-right" style="flex-direction:row; align-items:center; gap:8px;">
+                  <span class="badge badge-ok">Đang sử dụng</span>
+                  <span class="chevron">&gt;</span>
+                </div>
+              </div>
+
+              <div class="list-row">
+                <div class="row-left">
+                  <div class="thumb-box"></div>
+                  <div class="row-info">
+                    <div class="row-title">Quạt trần</div>
+                    <div class="row-sub">SL 1</div>
+                  </div>
+                </div>
+                <div class="row-right" style="flex-direction:row; align-items:center; gap:8px;">
+                  <span class="badge badge-warn">Bị hư</span>
+                  <span class="chevron">&gt;</span>
+                </div>
+              </div>
+
+              <div class="list-row">
+                <div class="row-left">
+                  <div class="thumb-box"></div>
+                  <div class="row-info">
+                    <div class="row-title">Chìa khóa phòng</div>
+                    <div class="row-sub">SL 2</div>
+                  </div>
+                </div>
+                <div class="row-right" style="flex-direction:row; align-items:center; gap:8px;">
+                  <span class="badge badge-err">Mất</span>
+                  <span class="chevron">&gt;</span>
+                </div>
+              </div>
+
+              <div class="list-row">
+                <div class="row-left">
+                  <div class="thumb-box"></div>
+                  <div class="row-info">
+                    <div class="row-title">Nồi cơm điện</div>
+                    <div class="row-sub">SL 1</div>
+                  </div>
+                </div>
+                <div class="row-right" style="flex-direction:row; align-items:center; gap:8px;">
+                  <span class="badge badge-ok">Đang sử dụng</span>
+                  <span class="chevron">&gt;</span>
+                </div>
+              </div>
+
+              <div class="list-row">
+                <div class="row-left">
+                  <div class="thumb-box"></div>
+                  <div class="row-info">
+                    <div class="row-title">Ghế gấp</div>
+                    <div class="row-sub">SL 3</div>
+                  </div>
+                </div>
+                <div class="row-right" style="flex-direction:row; align-items:center; gap:8px;">
+                  <span class="badge badge-ok">Đang sử dụng</span>
+                  <span class="chevron">&gt;</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <div class="fab-pill bottom-right">Thêm đồ vật</div>
+      </div>
+    </div>
+
+        <div class="screen-wrapper">
+          <div class="screen-caption">Module 3 · Thêm / Cập nhật đồ vật</div>
+      <div class="phone-screen">
+        <header class="app-header">
+          <div class="header-left">
+            <span class="icon-back">&lt;</span>
+            <span class="header-title">Thêm đồ vật · P.203</span>
+          </div>
+        </header>
+
+        <main class="app-content has-bottom-cta">
+          <div class="card">
+            <div class="section-title">Thông tin đồ vật</div>
+
+            <div class="form-group">
+              <label class="input-label">Tên đồ vật</label>
+              <input type="text" class="input-field" placeholder="VD: Máy lạnh, Tủ quần áo..." />
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group" style="margin:0;">
+                <label class="input-label">Số lượng</label>
+                <input type="text" class="input-field" value="1" />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="input-label">Tình trạng</label>
+                <select class="select-field">
+                  <option selected>Đang sử dụng</option>
+                  <option>Bị hư</option>
+                  <option>Mất</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="input-label">Hình ảnh minh họa</label>
+              <div class="upload-box">
+                <div class="upload-icon-box">+</div>
+                <span>Chọn hoặc chụp ảnh đồ vật</span>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <div class="bottom-cta-wrap">
+          <div class="btn-full btn-primary">Lưu đồ vật</div>
+        </div>
+      </div>
+    </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MODULE 4 · QUẢN LÝ ĐIỆN & NƯỚC
+    ========================================================= -->
+    <section class="module-section">
+      <div class="module-header">
+        <h2 class="module-title">Module 4 · Quản lý Điện &amp; Nước</h2>
+        <p class="module-flow">Flow: Danh sách theo tháng → Nhập &amp; tính chỉ số từng phòng</p>
+      </div>
+      <div class="module-grid">
+        <div class="screen-wrapper">
+          <div class="screen-caption">Module 4 · Danh sách điện nước</div>
+      <div class="phone-screen">
+        <header class="app-header">
+          <div class="header-title">Điện nước</div>
+          <div class="header-right">Tháng 12/2026</div>
+        </header>
+
+        <main class="app-content has-nav">
+          <div class="hero-card">
+            <div class="hero-label">Đã nhập chỉ số</div>
+            <div class="hero-value">4/6 phòng</div>
+          </div>
+
+          <div class="card">
+            <div class="list-group">
+              <div class="list-row">
+                <div class="row-info">
+                  <div class="row-title">P.101 · Trần Thị Mai</div>
+                  <div class="row-sub">Chưa nhập chỉ số</div>
+                </div>
+                <div class="row-right" style="flex-direction:row; align-items:center; gap:8px;">
+                  <span class="badge badge-warn">Chưa nhập</span>
+                  <span class="chevron">&gt;</span>
+                </div>
+              </div>
+              <div class="list-row">
+                <div class="row-info">
+                  <div class="row-title">P.301 · Đặng Bảo Ngọc</div>
+                  <div class="row-sub">Chưa nhập chỉ số</div>
+                </div>
+                <div class="row-right" style="flex-direction:row; align-items:center; gap:8px;">
+                  <span class="badge badge-warn">Chưa nhập</span>
+                  <span class="chevron">&gt;</span>
+                </div>
+              </div>
+              <div class="list-row">
+                <div class="row-info">
+                  <div class="row-title">P.203 · Nguyễn Văn An</div>
+                  <div class="row-sub">67 kWh · 5 m³</div>
+                </div>
+                <div class="row-right" style="flex-direction:row; align-items:center; gap:8px;">
+                  <span class="price-text">324.500 đ</span>
+                  <span class="chevron">&gt;</span>
+                </div>
+              </div>
+              <div class="list-row">
+                <div class="row-info">
+                  <div class="row-title">P.201 · Phạm Thu Hà</div>
+                  <div class="row-sub">62 kWh · 4 m³</div>
+                </div>
+                <div class="row-right" style="flex-direction:row; align-items:center; gap:8px;">
+                  <span class="price-text">289.000 đ</span>
+                  <span class="chevron">&gt;</span>
+                </div>
+              </div>
+              <div class="list-row">
+                <div class="row-info">
+                  <div class="row-title">P.102 · Lê Minh Tuấn</div>
+                  <div class="row-sub">55 kWh · 4 m³</div>
+                </div>
+                <div class="row-right" style="flex-direction:row; align-items:center; gap:8px;">
+                  <span class="price-text">264.500 đ</span>
+                  <span class="chevron">&gt;</span>
+                </div>
+              </div>
+              <div class="list-row">
+                <div class="row-info">
+                  <div class="row-title">P.202 · Hoàng Thị Lan</div>
+                  <div class="row-sub">70 kWh · 5 m³</div>
+                </div>
+                <div class="row-right" style="flex-direction:row; align-items:center; gap:8px;">
+                  <span class="price-text">335.000 đ</span>
+                  <span class="chevron">&gt;</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <nav class="bottom-nav">
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+            <span>Tổng quan</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="1"/><circle cx="15" cy="12" r="1"/></svg>
+            <span>Phòng</span>
+          </div>
+          <div class="nav-item active">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Điện nước</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span>Chi phí</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>Sửa chữa</span>
+          </div>
+        </nav>
+      </div>
+    </div>
+
+        <div class="screen-wrapper">
+          <div class="screen-caption">Module 4 · Nhập chỉ số điện nước</div>
+      <div class="phone-screen">
+        <header class="app-header">
+          <div class="header-left">
+            <span class="icon-back">&lt;</span>
+            <span class="header-title">Điện nước · P.203</span>
+          </div>
+          <div class="header-right">12/2026</div>
+        </header>
+
+        <main class="app-content has-bottom-cta">
+          <!-- Điện -->
+          <div class="card">
+            <div class="section-title">Điện</div>
+            <div class="form-grid-2">
+              <div class="form-group" style="margin:0;">
+                <label class="input-label">Chỉ số cũ</label>
+                <input type="text" class="input-field" value="1 245" />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="input-label">Chỉ số mới</label>
+                <input type="text" class="input-field" value="1 312" />
+              </div>
+            </div>
+            <div class="calc-summary-row">
+              <span>67 kWh × 3.500 đ</span>
+              <span class="price-text">234.500 đ</span>
+            </div>
+          </div>
+
+          <!-- Nước -->
+          <div class="card">
+            <div class="section-title">Nước</div>
+            <div class="form-grid-2">
+              <div class="form-group" style="margin:0;">
+                <label class="input-label">Chỉ số cũ</label>
+                <input type="text" class="input-field" value="87" />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="input-label">Chỉ số mới</label>
+                <input type="text" class="input-field" value="92" />
+              </div>
+            </div>
+            <div class="calc-summary-row">
+              <span>5 m³ × 18.000 đ</span>
+              <span class="price-text">90.000 đ</span>
+            </div>
+          </div>
+
+          <!-- Tổng điện + nước -->
+          <div class="blue-banner">
+            <span class="blue-banner-label">Tổng điện + nước</span>
+            <span class="blue-banner-val">324.500 đ</span>
+          </div>
+
+          <!-- Chart -->
+          <div class="card">
+            <div class="section-title">Điện tiêu thụ 5 tháng (kWh)</div>
+            <div class="chart-bars">
+              <div class="bar-col">
+                <span class="bar-val">58</span>
+                <div class="bar-rect" style="height: 54px;"></div>
+                <span class="bar-label">T8</span>
+              </div>
+              <div class="bar-col">
+                <span class="bar-val">71</span>
+                <div class="bar-rect" style="height: 66px;"></div>
+                <span class="bar-label">T9</span>
+              </div>
+              <div class="bar-col">
+                <span class="bar-val">64</span>
+                <div class="bar-rect" style="height: 60px;"></div>
+                <span class="bar-label">T10</span>
+              </div>
+              <div class="bar-col">
+                <span class="bar-val">80</span>
+                <div class="bar-rect" style="height: 74px;"></div>
+                <span class="bar-label">T11</span>
+              </div>
+              <div class="bar-col">
+                <span class="bar-val active">67</span>
+                <div class="bar-rect active" style="height: 62px;"></div>
+                <span class="bar-label active">T12</span>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <div class="bottom-cta-wrap">
+          <div class="btn-full btn-primary">Lưu chỉ số</div>
+        </div>
+      </div>
+    </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MODULE 5 · QUẢN LÝ CHI PHÍ & HÓA ĐƠN
+    ========================================================= -->
+    <section class="module-section">
+      <div class="module-header">
+        <h2 class="module-title">Module 5 · Quản lý Chi phí &amp; Hóa đơn</h2>
+        <p class="module-flow">Flow: Danh sách chi phí theo tháng → Xem chi tiết khoản thu &amp; xác nhận thanh toán</p>
+      </div>
+      <div class="module-grid">
+        <div class="screen-wrapper">
+          <div class="screen-caption">Module 5 · Danh sách chi phí thuê phòng</div>
+      <div class="phone-screen">
+        <header class="app-header">
+          <div class="header-title">Chi phí</div>
+          <div class="header-right">Tháng 12/2026</div>
+        </header>
+
+        <main class="app-content has-nav">
+          <div class="hero-card">
+            <div class="hero-label">Còn phải thu tháng này</div>
+            <div class="hero-value-row" style="align-items: center;">
+              <span class="hero-value">6.870.000 đ</span>
+              <span class="badge badge-warn">2/6 chưa thu</span>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <select class="select-field" aria-label="Lọc trạng thái thanh toán">
+              <option value="all" selected>Tất cả (6 phòng)</option>
+              <option value="unpaid">Chưa thanh toán (2)</option>
+              <option value="paid">Đã thanh toán (4)</option>
+            </select>
+          </div>
+
+          <div class="card">
+            <div class="list-group">
+              <div class="list-row">
+                <div class="row-info">
+                  <div class="row-title">P.203 · Nguyễn Văn An</div>
+                  <div class="row-sub">3.574.500 đ</div>
+                </div>
+                <div class="row-right" style="flex-direction:row; align-items:center; gap:8px;">
+                  <span class="badge badge-warn">Chưa thanh toán</span>
+                  <span class="chevron">&gt;</span>
+                </div>
+              </div>
+              <div class="list-row">
+                <div class="row-info">
+                  <div class="row-title">P.201 · Phạm Thu Hà</div>
+                  <div class="row-sub">3.295.500 đ</div>
+                </div>
+                <div class="row-right" style="flex-direction:row; align-items:center; gap:8px;">
+                  <span class="badge badge-warn">Chưa thanh toán</span>
+                  <span class="chevron">&gt;</span>
+                </div>
+              </div>
+              <div class="list-row">
+                <div class="row-info">
+                  <div class="row-title">P.101 · Trần Thị Mai</div>
+                  <div class="row-sub">3.410.000 đ</div>
+                </div>
+                <div class="row-right" style="flex-direction:row; align-items:center; gap:8px;">
+                  <span class="badge badge-ok">Đã thanh toán</span>
+                  <span class="chevron">&gt;</span>
+                </div>
+              </div>
+              <div class="list-row">
+                <div class="row-info">
+                  <div class="row-title">P.102 · Lê Minh Tuấn</div>
+                  <div class="row-sub">3.364.500 đ</div>
+                </div>
+                <div class="row-right" style="flex-direction:row; align-items:center; gap:8px;">
+                  <span class="badge badge-ok">Đã thanh toán</span>
+                  <span class="chevron">&gt;</span>
+                </div>
+              </div>
+              <div class="list-row">
+                <div class="row-info">
+                  <div class="row-title">P.202 · Hoàng Thị Lan</div>
+                  <div class="row-sub">3.435.000 đ</div>
+                </div>
+                <div class="row-right" style="flex-direction:row; align-items:center; gap:8px;">
+                  <span class="badge badge-ok">Đã thanh toán</span>
+                  <span class="chevron">&gt;</span>
+                </div>
+              </div>
+              <div class="list-row">
+                <div class="row-info">
+                  <div class="row-title">P.301 · Đặng Bảo Ngọc</div>
+                  <div class="row-sub">3.440.500 đ</div>
+                </div>
+                <div class="row-right" style="flex-direction:row; align-items:center; gap:8px;">
+                  <span class="badge badge-ok">Đã thanh toán</span>
+                  <span class="chevron">&gt;</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <nav class="bottom-nav">
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+            <span>Tổng quan</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="1"/><circle cx="15" cy="12" r="1"/></svg>
+            <span>Phòng</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Điện nước</span>
+          </div>
+          <div class="nav-item active">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span>Chi phí</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>Sửa chữa</span>
+          </div>
+        </nav>
+      </div>
+    </div>
+
+        <div class="screen-wrapper">
+          <div class="screen-caption">Module 5 · Chi tiết chi phí thuê phòng</div>
+      <div class="phone-screen">
+        <header class="app-header">
+          <div class="header-left">
+            <span class="icon-back">&lt;</span>
+            <span class="header-title">Chi phí thuê phòng</span>
+          </div>
+        </header>
+
+        <main class="app-content has-bottom-cta">
+          <div class="hero-card">
+            <div class="hero-label">Tháng 12/2026 · P.203</div>
+            <div class="hero-value-row" style="align-items: center;">
+              <span class="hero-value">3.574.500 đ</span>
+              <span class="badge badge-warn">Chưa thanh toán</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Chi tiết khoản thu</div>
+            <div class="list-group">
+              <div class="list-row compact">
+                <span class="kv-label">Tiền phòng</span>
+                <span class="kv-value">3.000.000 đ</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Tiền điện (67 kWh)</span>
+                <span class="kv-value">234.500 đ</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Tiền nước (5 m³)</span>
+                <span class="kv-value">90.000 đ</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Internet</span>
+                <span class="kv-value">100.000 đ</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Gửi xe</span>
+                <span class="kv-value">100.000 đ</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Vệ sinh</span>
+                <span class="kv-value">50.000 đ</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Các tháng trước</div>
+            <div class="list-group">
+              <div class="list-row">
+                <div class="row-info">
+                  <div class="row-title">Tháng 11/2026</div>
+                  <div class="row-sub">3.612.000 đ</div>
+                </div>
+                <span class="badge badge-ok">Đã thanh toán</span>
+              </div>
+              <div class="list-row">
+                <div class="row-info">
+                  <div class="row-title">Tháng 10/2026</div>
+                  <div class="row-sub">3.540.000 đ</div>
+                </div>
+                <span class="badge badge-ok">Đã thanh toán</span>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <div class="bottom-cta-wrap">
+          <div class="btn-full btn-primary">Đánh dấu đã thanh toán</div>
+        </div>
+      </div>
+    </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MODULE 6 · QUẢN LÝ SỬA CHỮA
+    ========================================================= -->
+    <section class="module-section">
+      <div class="module-header">
+        <h2 class="module-title">Module 6 · Quản lý Sửa chữa</h2>
+        <p class="module-flow">Flow: Danh sách yêu cầu → Chi tiết &amp; cập nhật xử lý / Tạo báo cáo mới</p>
+      </div>
+      <div class="module-grid">
+        <div class="screen-wrapper">
+          <div class="screen-caption">Module 6 · Danh sách sửa chữa</div>
+      <div class="phone-screen">
+        <header class="app-header">
+          <div class="header-title">Sửa chữa</div>
+        </header>
+
+        <main class="app-content has-nav-fab">
+          <div class="card">
+            <div class="list-group">
+              <div class="list-row">
+                <div class="row-left">
+                  <div class="thumb-box"></div>
+                  <div class="row-info">
+                    <div class="row-title">Chìa khóa phòng</div>
+                    <div class="row-sub">P.203 · Mất 1 chìa, cần làm lại</div>
+                  </div>
+                </div>
+                <div class="row-right">
+                  <span class="price-text">60.000 đ</span>
+                  <span class="badge badge-warn">Chưa sửa</span>
+                </div>
+              </div>
+
+              <div class="list-row">
+                <div class="row-left">
+                  <div class="thumb-box"></div>
+                  <div class="row-info">
+                    <div class="row-title">Quạt trần</div>
+                    <div class="row-sub">P.203 · Quay chậm, kêu to</div>
+                  </div>
+                </div>
+                <div class="row-right">
+                  <span class="price-text">50.000 đ</span>
+                  <span class="badge badge-warn">Chưa sửa</span>
+                </div>
+              </div>
+
+              <div class="list-row">
+                <div class="row-left">
+                  <div class="thumb-box"></div>
+                  <div class="row-info">
+                    <div class="row-title">Nồi cơm điện</div>
+                    <div class="row-sub">P.201 · Hư</div>
+                  </div>
+                </div>
+                <div class="row-right">
+                  <span class="price-muted">Chưa có chi phí</span>
+                  <span class="badge badge-warn">Chưa sửa</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex; align-items:center; justify-content:space-between;">
+            <span class="kv-label">Tổng chi phí sửa chữa</span>
+            <span class="price-text lg">110.000 đ</span>
+          </div>
+        </main>
+
+        <div class="fab-pill above-nav">Báo sửa chữa</div>
+
+        <nav class="bottom-nav">
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+            <span>Tổng quan</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="1"/><circle cx="15" cy="12" r="1"/></svg>
+            <span>Phòng</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Điện nước</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span>Chi phí</span>
+          </div>
+          <div class="nav-item active">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>Sửa chữa</span>
+          </div>
+        </nav>
+      </div>
+    </div>
+
+        <div class="screen-wrapper">
+          <div class="screen-caption">Module 6 · Chi tiết &amp; Xử lý sửa chữa</div>
+      <div class="phone-screen">
+        <header class="app-header">
+          <div class="header-left">
+            <span class="icon-back">&lt;</span>
+            <span class="header-title">Chi tiết sửa chữa</span>
+          </div>
+        </header>
+
+        <main class="app-content has-bottom-cta">
+          <div class="card">
+            <div class="section-title">Thông tin yêu cầu</div>
+            <div class="list-group">
+              <div class="list-row compact">
+                <span class="kv-label">Phòng</span>
+                <span class="kv-value">P.201 · Phạm Thu Hà</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Đồ vật / Hạng mục</span>
+                <span class="kv-value">Nồi cơm điện</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Tình trạng</span>
+                <span class="badge badge-warn">Bị hư</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Mô tả</span>
+                <span class="kv-value">Không vào điện</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Cập nhật xử lý</div>
+
+            <div class="form-grid-2">
+              <div class="form-group" style="margin:0;">
+                <label class="input-label">Trạng thái</label>
+                <select class="select-field">
+                  <option>Chưa sửa</option>
+                  <option selected>Đã sửa</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="input-label">Chi phí thực tế (đ)</label>
+                <input type="text" class="input-field" value="80.000" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="input-label">Ghi chú xử lý</label>
+              <textarea class="textarea-field" placeholder="Nhập ghi chú sau khi sửa chữa...">Đã thay dây nguồn mới</textarea>
+            </div>
+          </div>
+        </main>
+
+        <div class="bottom-cta-wrap">
+          <div class="btn-full btn-primary">Cập nhật sửa chữa</div>
+        </div>
+      </div>
+    </div>
+
+        <div class="screen-wrapper">
+          <div class="screen-caption">Module 6 · Tạo báo cáo sửa chữa</div>
+      <div class="phone-screen">
+        <header class="app-header">
+          <div class="header-left">
+            <span class="icon-back">&lt;</span>
+            <span class="header-title">Báo cáo sửa chữa</span>
+          </div>
+        </header>
+
+        <main class="app-content has-bottom-cta">
+          <!-- Card 1: Thông tin báo cáo -->
+          <div class="card">
+            <div class="section-title">Thông tin báo cáo</div>
+
+            <div class="form-group">
+              <label class="input-label">Phòng</label>
+              <select class="select-field">
+                <option>P.203 · Nguyễn Văn An</option>
+                <option>P.201 · Phạm Thu Hà</option>
+                <option>P.101 · Trần Thị Mai</option>
+                <option>P.301 · Đặng Bảo Ngọc</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="input-label">Đồ vật / Hạng mục</label>
+              <select class="select-field">
+                <option>Quạt trần</option>
+                <option>Chìa khóa phòng</option>
+                <option>Nồi cơm điện</option>
+                <option>Tủ lạnh mini</option>
+                <option>Ghế gấp</option>
+              </select>
+            </div>
+
+            <div class="form-grid-2" style="margin-bottom: 14px;">
+              <div class="form-group" style="margin:0;">
+                <label class="input-label">Tình trạng</label>
+                <select class="select-field">
+                  <option>Bị hư</option>
+                  <option>Mất</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="input-label">Chi phí dự kiến (đ)</label>
+                <input type="text" class="input-field" placeholder="0" value="50.000" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="input-label">Mô tả tình trạng</label>
+              <textarea class="textarea-field" placeholder="Nhập mô tả hư hỏng hoặc chi tiết xử lý...">Quay chậm, kêu to</textarea>
+            </div>
+          </div>
+        </main>
+
+        <div class="bottom-cta-wrap">
+          <div class="btn-full btn-primary">Lưu báo cáo sửa chữa</div>
+        </div>
+      </div>
+    </div>
+      </div>
+    </section>
+
+  </div>
+
+</body>
+</html>

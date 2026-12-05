@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hệ thống UI Người thuê trọ - Theo Module & Flow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Colors */
+      --bg-canvas: #dce4ee;
+      --bg-app: #edf3fa;
+      --bg-card: #ffffff;
+      --bg-subcard: #f8fafd;
+      --bg-thumb: #dce8f8;
+      --primary: #1a5ec4;
+      --primary-light: #a4c4f4;
+      --text-main: #0f172a;
+      --text-sub: #64748b;
+      --text-placeholder: #94a3b8;
+      --text-white: #ffffff;
+      --border-light: #edf2f7;
+      --border-chip: #cbd5e1;
+      --border-input: #cbd5e1;
+
+      /* Status Badges */
+      --badge-warn-bg: #fef3c7;
+      --badge-warn-text: #92400e;
+      --badge-ok-bg: #dcfce7;
+      --badge-ok-text: #166534;
+      --badge-err-bg: #fee2e2;
+      --badge-err-text: #991b1b;
+
+      /* Spacing & Sizing */
+      --screen-w: 390px;
+      --screen-h: 844px;
+      --header-h: 64px;
+      --nav-h: 68px;
+      --pad-screen: 16px;
+      --gap-card: 16px;
+      --radius-card: 20px;
+      --radius-input: 12px;
+      --radius-btn: 14px;
+      --radius-thumb: 12px;
+      --radius-pill: 999px;
+
+      /* Shadow */
+      --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.03);
+      --shadow-fab: 0 6px 16px rgba(26, 94, 196, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background: var(--bg-canvas);
+      padding: 32px 24px;
+      color: var(--text-main);
+    }
+
+    .showcase-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .module-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .module-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #cbd5e1;
+    }
+
+    .module-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .module-flow {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-sub);
+    }
+
+    .module-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      justify-content: flex-start;
+      align-items: flex-start;
+    }
+
+    .screen-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .screen-caption {
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Mobile Frame */
+    .phone-screen {
+      width: var(--screen-w);
+      min-height: var(--screen-h);
+      background: var(--bg-app);
+      border-radius: 32px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Header */
+    .app-header {
+      height: var(--header-h);
+      background: var(--primary);
+      color: var(--text-white);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .header-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .icon-back {
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Content Area */
+    .app-content {
+      flex: 1;
+      padding: var(--pad-screen);
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-card);
+    }
+
+    .app-content.has-nav {
+      padding-bottom: calc(var(--nav-h) + 24px);
+    }
+
+    .app-content.has-nav-cta {
+      padding-bottom: calc(var(--nav-h) + 84px);
+    }
+
+    .app-content.has-nav-fab {
+      padding-bottom: calc(var(--nav-h) + 84px);
+    }
+
+    .app-content.has-bottom-cta {
+      padding-bottom: 100px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .hero-card {
+      background: var(--primary);
+      border-radius: var(--radius-card);
+      padding: 18px 20px;
+      color: var(--text-white);
+    }
+
+    .hero-top-split {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .hero-room-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .hero-room-sub {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .hero-deposit-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .hero-deposit-label {
+      font-size: 12px;
+      opacity: 0.85;
+      margin-bottom: 2px;
+    }
+
+    .hero-deposit-val {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .hero-label {
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0.9;
+      margin-bottom: 6px;
+    }
+
+    .hero-value-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hero-value {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      line-height: 1.15;
+    }
+
+    .hero-footnote {
+      font-size: 13px;
+      opacity: 0.9;
+      margin-top: 6px;
+    }
+
+    /* Quick Action Grid (Trang chủ) */
+    .quick-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .quick-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .quick-icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-thumb);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .quick-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Metric Grid (Điện / Nước tháng này) */
+    .metric-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .metric-label {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .metric-val {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .metric-sub {
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    /* Section Title */
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    /* List Rows */
+    .list-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-light);
+      gap: 12px;
+    }
+
+    .list-row:first-child {
+      padding-top: 0;
+    }
+
+    .list-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .list-row.compact {
+      padding: 10px 0;
+    }
+
+    .list-row.compact:first-child {
+      padding-top: 0;
+    }
+
+    .list-row.compact:last-child {
+      padding-bottom: 0;
+    }
+
+    .row-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .thumb-box {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-thumb);
+      background: var(--bg-thumb);
+      flex-shrink: 0;
+    }
+
+    .row-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .row-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .row-sub {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-sub);
+      line-height: 1.3;
+    }
+
+    .row-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .kv-label {
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    .kv-value {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .kv-value.primary {
+      color: var(--primary);
+    }
+
+    .price-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .price-text.lg {
+      font-size: 18px;
+    }
+
+    .price-text.primary {
+      color: var(--primary);
+    }
+
+    .total-divider {
+      border-top: 1.5px solid var(--text-main);
+      margin-top: 12px;
+      padding-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Form Inputs & Upload Box (Báo sửa chữa) */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .input-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-sub);
+    }
+
+    .input-field,
+    .select-field,
+    .textarea-field {
+      width: 100%;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border-input);
+      background: var(--bg-card);
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .input-field,
+    .select-field {
+      height: 48px;
+      padding: 0 14px;
+    }
+
+    .textarea-field {
+      min-height: 96px;
+      padding: 12px 14px;
+      resize: none;
+      line-height: 1.4;
+    }
+
+    .input-field::placeholder,
+    .textarea-field::placeholder {
+      color: var(--text-placeholder);
+      font-weight: 400;
+    }
+
+    .input-field:focus,
+    .select-field:focus,
+    .textarea-field:focus {
+      border-color: var(--primary);
+    }
+
+    .upload-box {
+      height: 112px;
+      border-radius: 14px;
+      background: var(--bg-subcard);
+      border: 1px dashed var(--border-chip);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .upload-icon-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-thumb);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* QR Transfer Card (Simulated) */
+    .qr-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--bg-subcard);
+      border: 1px dashed var(--border-chip);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .qr-frame {
+      width: 164px;
+      height: 164px;
+      background: var(--bg-card);
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid var(--border-light);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-hint {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .copy-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg-thumb);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Badges */
+    .badge {
+      height: 24px;
+      min-width: 84px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .badge-warn {
+      background: var(--badge-warn-bg);
+      color: var(--badge-warn-text);
+    }
+
+    .badge-ok {
+      background: var(--badge-ok-bg);
+      color: var(--badge-ok-text);
+    }
+
+    .badge-err {
+      background: var(--badge-err-bg);
+      color: var(--badge-err-text);
+    }
+
+    /* Filter Chips (Người thuê · Sửa chữa) */
+    .chip-scroll {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .chip-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      height: 36px;
+      padding: 0 16px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-chip);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: var(--text-white);
+      border-color: var(--primary);
+    }
+
+    /* Bar Chart */
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 8px;
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bar-val {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-sub);
+    }
+
+    .bar-val.active {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .bar-rect {
+      width: 100%;
+      background: var(--primary-light);
+      border-radius: 8px 8px 2px 2px;
+    }
+
+    .bar-rect.active {
+      background: var(--primary);
+    }
+
+    .bar-label {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .bar-label.active {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Bottom CTA & FAB */
+    .bottom-cta-wrap {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: calc(var(--nav-h) + 16px);
+      z-index: 10;
+    }
+
+    .bottom-cta-wrap.no-nav {
+      bottom: 20px;
+    }
+
+    .btn-full {
+      width: 100%;
+      height: 52px;
+      border-radius: var(--radius-btn);
+      background: var(--primary);
+      color: var(--text-white);
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fab-pill {
+      align-self: flex-end;
+      height: 48px;
+      padding: 0 24px;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      color: var(--text-white);
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-fab);
+      margin-top: 4px;
+    }
+
+    .fab-pill.above-nav {
+      position: absolute;
+      right: 16px;
+      bottom: calc(var(--nav-h) + 16px);
+      z-index: 5;
+    }
+
+    /* Bottom Navigation (3 Tabs) */
+    .bottom-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--nav-h);
+      background: var(--bg-card);
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .nav-item {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text-sub);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-icon {
+      width: 22px;
+      height: 22px;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 16px 12px;
+      }
+
+      .module-grid {
+        justify-content: center;
+      }
+
+      .phone-screen {
+        width: 100%;
+        max-width: 390px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="showcase-grid">
+
+    <!-- =========================================================
+         MODULE 1 · TRANG CHỦ NGƯỜI THUÊ (DASHBOARD)
+    ========================================================= -->
+    <section class="module-section">
+      <div class="module-header">
+        <h2 class="module-title">Module 1 · Trang chủ Người thuê (Dashboard)</h2>
+        <p class="module-flow">Flow: Xem thông tin phòng, tiền cần thanh toán &amp; điện nước tiêu thụ</p>
+      </div>
+      <div class="module-grid">
+        <div class="screen-wrapper">
+          <div class="screen-caption">Module 1 · Trang chủ người thuê</div>
+      <div class="phone-screen">
+        <header class="app-header">
+          <div class="header-title">Trang chủ</div>
+        </header>
+
+        <main class="app-content has-nav">
+          <!-- Hero Card -->
+          <div class="hero-card">
+            <div class="hero-top-split">
+              <div>
+                <div class="hero-room-title">P.203, Tầng 2</div>
+                <div class="hero-room-sub">Nguyễn Văn An</div>
+              </div>
+              <div class="hero-deposit-right">
+                <div class="hero-deposit-label">Tiền cọc</div>
+                <div class="hero-deposit-val">3.000.000 đ</div>
+              </div>
+            </div>
+
+            <div class="hero-label">Cần thanh toán tháng 12/2026</div>
+            <div class="hero-value-row">
+              <span class="hero-value">3.574.500 đ</span>
+              <span class="badge badge-warn">Chưa thanh toán</span>
+            </div>
+          </div>
+
+          <!-- 2 Quick Action Cards -->
+          <div class="quick-grid-2">
+            <div class="quick-card">
+              <div class="quick-icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16l4-2 4 2 4-2 4 2V8z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg>
+              </div>
+              <div class="quick-title">Xem hóa đơn</div>
+            </div>
+            <div class="quick-card">
+              <div class="quick-icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+              </div>
+              <div class="quick-title">Báo hư hỏng</div>
+            </div>
+          </div>
+
+          <!-- Điện / Nước tháng này -->
+          <div class="quick-grid-2">
+            <div class="metric-card">
+              <div class="metric-label">Điện tháng này</div>
+              <div class="metric-val">67 kWh</div>
+              <div class="metric-sub">234.500 đ</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Nước tháng này</div>
+              <div class="metric-val">5 m³</div>
+              <div class="metric-sub">90.000 đ</div>
+            </div>
+          </div>
+
+          <!-- Biểu đồ điện 5 tháng -->
+          <div class="card">
+            <div class="section-title">Điện bạn dùng 5 tháng (kWh)</div>
+            <div class="chart-bars">
+              <div class="bar-col">
+                <span class="bar-val">58</span>
+                <div class="bar-rect" style="height: 54px;"></div>
+                <span class="bar-label">T8</span>
+              </div>
+              <div class="bar-col">
+                <span class="bar-val">71</span>
+                <div class="bar-rect" style="height: 66px;"></div>
+                <span class="bar-label">T9</span>
+              </div>
+              <div class="bar-col">
+                <span class="bar-val">64</span>
+                <div class="bar-rect" style="height: 60px;"></div>
+                <span class="bar-label">T10</span>
+              </div>
+              <div class="bar-col">
+                <span class="bar-val">80</span>
+                <div class="bar-rect" style="height: 74px;"></div>
+                <span class="bar-label">T11</span>
+              </div>
+              <div class="bar-col">
+                <span class="bar-val active">67</span>
+                <div class="bar-rect active" style="height: 62px;"></div>
+                <span class="bar-label active">T12</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Yêu cầu sửa chữa -->
+          <div class="card">
+            <div class="section-title">Yêu cầu sửa chữa</div>
+            <div class="list-group">
+              <div class="list-row compact">
+                <span class="row-title">Chìa khóa phòng</span>
+                <span class="badge badge-warn">Chưa sửa</span>
+              </div>
+              <div class="list-row compact">
+                <span class="row-title">Quạt trần</span>
+                <span class="badge badge-warn">Chưa sửa</span>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <nav class="bottom-nav">
+          <div class="nav-item active">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+            <span>Trang chủ</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16l4-2 4 2 4-2 4 2V8z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg>
+            <span>Hóa đơn</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>Sửa chữa</span>
+          </div>
+        </nav>
+      </div>
+    </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MODULE 2 · HÓA ĐƠN & THANH TOÁN
+    ========================================================= -->
+    <section class="module-section">
+      <div class="module-header">
+        <h2 class="module-title">Module 2 · Hóa đơn &amp; Thanh toán</h2>
+        <p class="module-flow">Flow: Xem chi tiết khoản thu → Quét QR chuyển khoản &amp; lịch sử thanh toán</p>
+      </div>
+      <div class="module-grid">
+        <div class="screen-wrapper">
+          <div class="screen-caption">Module 2 · Chi tiết hóa đơn &amp; Thanh toán QR</div>
+      <div class="phone-screen">
+        <header class="app-header">
+          <div class="header-title">Hóa đơn</div>
+        </header>
+
+        <main class="app-content has-nav">
+          <div class="hero-card">
+            <div class="hero-label">Tháng 12/2026 · P.203</div>
+            <div class="hero-value-row">
+              <span class="hero-value">3.574.500 đ</span>
+              <span class="badge badge-warn">Chưa thanh toán</span>
+            </div>
+          </div>
+
+          <!-- Chi tiết khoản thu -->
+          <div class="card">
+            <div class="section-title">Chi tiết khoản thu</div>
+            <div class="list-group">
+              <div class="list-row compact">
+                <span class="kv-label">Tiền phòng</span>
+                <span class="kv-value">3.000.000 đ</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Tiền điện (67 kWh)</span>
+                <span class="kv-value">234.500 đ</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Tiền nước (5 m³)</span>
+                <span class="kv-value">90.000 đ</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Internet</span>
+                <span class="kv-value">100.000 đ</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Gửi xe</span>
+                <span class="kv-value">100.000 đ</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Vệ sinh</span>
+                <span class="kv-value">50.000 đ</span>
+              </div>
+            </div>
+            <div class="total-divider">
+              <span class="section-title" style="margin:0;">Tổng cộng</span>
+              <span class="price-text lg primary">3.574.500 đ</span>
+            </div>
+          </div>
+
+          <!-- Mã QR chuyển khoản của chủ trọ (Mô phỏng) -->
+          <div class="card">
+            <div class="section-title">Chuyển khoản cho chủ trọ</div>
+
+            <div class="qr-wrapper">
+              <div class="qr-frame">
+                <svg width="140" height="140" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="140" height="140" fill="white"/>
+                  <rect x="6" y="6" width="36" height="36" rx="4" stroke="#0F172A" stroke-width="5"/>
+                  <rect x="16" y="16" width="16" height="16" rx="2" fill="#0F172A"/>
+                  <rect x="98" y="6" width="36" height="36" rx="4" stroke="#0F172A" stroke-width="5"/>
+                  <rect x="108" y="16" width="16" height="16" rx="2" fill="#0F172A"/>
+                  <rect x="6" y="98" width="36" height="36" rx="4" stroke="#0F172A" stroke-width="5"/>
+                  <rect x="16" y="108" width="16" height="16" rx="2" fill="#0F172A"/>
+                  <rect x="52" y="8" width="8" height="8" fill="#0F172A"/>
+                  <rect x="68" y="8" width="8" height="16" fill="#0F172A"/>
+                  <rect x="82" y="16" width="8" height="8" fill="#0F172A"/>
+                  <rect x="52" y="24" width="8" height="16" fill="#0F172A"/>
+                  <rect x="68" y="32" width="16" height="8" fill="#0F172A"/>
+                  <rect x="8" y="52" width="16" height="8" fill="#0F172A"/>
+                  <rect x="32" y="52" width="8" height="16" fill="#0F172A"/>
+                  <rect x="8" y="68" width="8" height="16" fill="#0F172A"/>
+                  <rect x="20" y="76" width="12" height="8" fill="#0F172A"/>
+                  <rect x="98" y="52" width="16" height="8" fill="#0F172A"/>
+                  <rect x="122" y="52" width="12" height="16" fill="#0F172A"/>
+                  <rect x="98" y="68" width="8" height="16" fill="#0F172A"/>
+                  <rect x="114" y="76" width="12" height="8" fill="#0F172A"/>
+                  <rect x="52" y="98" width="8" height="16" fill="#0F172A"/>
+                  <rect x="68" y="98" width="16" height="8" fill="#0F172A"/>
+                  <rect x="68" y="114" width="8" height="20" fill="#0F172A"/>
+                  <rect x="84" y="114" width="16" height="8" fill="#0F172A"/>
+                  <rect x="108" y="98" width="24" height="8" fill="#0F172A"/>
+                  <rect x="108" y="114" width="8" height="20" fill="#0F172A"/>
+                  <rect x="124" y="122" width="10" height="12" fill="#0F172A"/>
+                  <rect x="52" y="52" width="36" height="36" rx="8" fill="#1A5EC4"/>
+                  <text x="70" y="74" text-anchor="middle" fill="white" font-size="12" font-weight="700" font-family="Inter, sans-serif">QR</text>
+                </svg>
+              </div>
+              <div class="qr-hint">Quét mã bằng ứng dụng Ngân hàng hoặc Ví điện tử</div>
+            </div>
+
+            <div class="list-group">
+              <div class="list-row compact">
+                <span class="kv-label">Ngân hàng</span>
+                <span class="kv-value">Vietcombank</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Số tài khoản</span>
+                <span class="kv-value">
+                  0123 4567 8999
+                </span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Chủ tài khoản</span>
+                <span class="kv-value">TRẦN MINH QUÂN</span>
+              </div>
+              <div class="list-row compact">
+                <span class="kv-label">Nội dung CK</span>
+                <span class="kv-value primary">P203 T12/2026</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Các tháng trước -->
+          <div class="card">
+            <div class="section-title">Các tháng trước</div>
+            <div class="list-group">
+              <div class="list-row">
+                <div class="row-info">
+                  <div class="row-title">Tháng 11/2026</div>
+                  <div class="row-sub">3.612.000 đ</div>
+                </div>
+                <span class="badge badge-ok">Đã thanh toán</span>
+              </div>
+              <div class="list-row">
+                <div class="row-info">
+                  <div class="row-title">Tháng 10/2026</div>
+                  <div class="row-sub">3.540.000 đ</div>
+                </div>
+                <span class="badge badge-ok">Đã thanh toán</span>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <nav class="bottom-nav">
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+            <span>Trang chủ</span>
+          </div>
+          <div class="nav-item active">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16l4-2 4 2 4-2 4 2V8z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg>
+            <span>Hóa đơn</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>Sửa chữa</span>
+          </div>
+        </nav>
+      </div>
+    </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MODULE 3 · SỬA CHỮA & BÁO HỎNG
+    ========================================================= -->
+    <section class="module-section">
+      <div class="module-header">
+        <h2 class="module-title">Module 3 · Sửa chữa &amp; Báo hỏng</h2>
+        <p class="module-flow">Flow: Danh sách yêu cầu sửa chữa → Gửi báo cáo hư hỏng mới</p>
+      </div>
+      <div class="module-grid">
+        <div class="screen-wrapper">
+          <div class="screen-caption">Module 3 · Danh sách sửa chữa</div>
+      <div class="phone-screen">
+        <header class="app-header">
+          <div class="header-title">Sửa chữa</div>
+        </header>
+
+        <main class="app-content has-nav-fab">
+
+          <div class="card">
+            <div class="list-group">
+              <div class="list-row">
+                <div class="row-left">
+                  <div class="thumb-box"></div>
+                  <div class="row-info">
+                    <div class="row-title">Chìa khóa phòng</div>
+                    <div class="row-sub">Mất 1 chìa, cần làm lại</div>
+                  </div>
+                </div>
+                <div class="row-right">
+                  <span class="badge badge-warn">Chưa sửa</span>
+                  <span class="price-text">60.000 đ</span>
+                </div>
+              </div>
+
+              <div class="list-row">
+                <div class="row-left">
+                  <div class="thumb-box"></div>
+                  <div class="row-info">
+                    <div class="row-title">Quạt trần</div>
+                    <div class="row-sub">Quay chậm, kêu to</div>
+                  </div>
+                </div>
+                <div class="row-right">
+                  <span class="badge badge-warn">Chưa sửa</span>
+                  <span class="price-text">50.000 đ</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex; align-items:center; justify-content:space-between;">
+            <span class="kv-label">Tổng chi phí sửa chữa</span>
+            <span class="price-text lg">110.000 đ</span>
+          </div>
+        </main>
+
+        <div class="fab-pill above-nav">Báo sửa chữa</div>
+
+        <nav class="bottom-nav">
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+            <span>Trang chủ</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16l4-2 4 2 4-2 4 2V8z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg>
+            <span>Hóa đơn</span>
+          </div>
+          <div class="nav-item active">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>Sửa chữa</span>
+          </div>
+        </nav>
+      </div>
+    </div>
+
+        <div class="screen-wrapper">
+          <div class="screen-caption">Module 3 · Gửi báo cáo sửa chữa</div>
+      <div class="phone-screen">
+        <header class="app-header">
+          <div class="header-left">
+            <span class="icon-back">&lt;</span>
+            <span class="header-title">Báo sửa chữa</span>
+          </div>
+        </header>
+
+        <main class="app-content has-bottom-cta">
+          <div class="card">
+            <div class="list-row compact" style="margin-bottom: 14px;">
+              <span class="kv-label">Phòng</span>
+              <span class="kv-value primary">P.203, Tầng 2</span>
+            </div>
+
+            <div class="section-title">Thông tin hư hỏng</div>
+
+            <div class="form-group">
+              <label class="input-label">Đồ vật / Hạng mục</label>
+              <select class="select-field">
+                <option>Quạt trần</option>
+                <option>Chìa khóa phòng</option>
+                <option>Tủ lạnh mini</option>
+                <option>Nồi cơm điện</option>
+                <option>Ghế gấp</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="input-label">Mô tả tình trạng</label>
+              <textarea class="textarea-field" placeholder="Mô tả chi tiết lỗi hoặc tình trạng hư hỏng..."></textarea>
+            </div>
+          </div>
+        </main>
+
+        <div class="bottom-cta-wrap no-nav">
+          <div class="btn-full">Gửi yêu cầu sửa chữa</div>
+        </div>
+      </div>
+    </div>
+      </div>
+    </section>
+
+  </div>
+
+</body>
+</html>

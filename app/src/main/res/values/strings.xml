@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">Rental App</string>
+    <string name="screen_placeholder_message">Screen under development.</string>
+    <string name="room_list_title">Rooms</string>
+    <string name="add_room_title">Add Room</string>
+    <string name="room_details_title">Room Details</string>
+    <string name="check_in_title">Check-in</string>
+    <string name="check_out_title">Check-out</string>
+    <string name="landlord_dashboard_title">Dashboard</string>
+    <string name="inventory_list_title">Inventory</string>
+    <string name="inventory_item_form_title">Add or Edit Item</string>
+    <string name="tenant_home_title">Home</string>
+    <string name="utilities_list_title">Utilities</string>
+    <string name="utility_readings_title">Utility Readings</string>
+    <string name="landlord_bill_list_title">Bills</string>
+    <string name="landlord_bill_details_title">Bill Details</string>
+    <string name="tenant_bill_details_title">Bill and Payment</string>
+    <string name="landlord_maintenance_list_title">Maintenance</string>
+    <string name="maintenance_details_title">Maintenance Details</string>
+    <string name="landlord_report_issue_title">Report Issue</string>
+    <string name="tenant_maintenance_list_title">Maintenance</string>
+    <string name="tenant_report_issue_title">Report Issue</string>
+</resources>
