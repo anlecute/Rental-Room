@@ -1,15 +1,29 @@
-*.iml
+# Gradle / Kotlin
 .gradle
-/local.properties
+.kotlin/
+build/
+local.properties
+
+# Android Studio / IntelliJ (shared project settings stay committed)
+*.iml
 /.idea/caches
 /.idea/libraries
 /.idea/modules.xml
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
-.DS_Store
-/build
+/.idea/vcs.xml
+/.idea/deploymentTargetSelector.xml
+/.idea/misc.xml
+/.idea/gradle.xml
 /captures
 .externalNativeBuild
 .cxx
-local.properties
+
+# Secrets and large local files
+*.jks
+*.keystore
+*.hprof
+
+# OS
+.DS_Store
