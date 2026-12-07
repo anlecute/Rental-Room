@@ -4,18 +4,9 @@
 build/
 local.properties
 
-# Android Studio / IntelliJ (shared project settings stay committed)
+# Android Studio / IntelliJ (IDE settings are per-machine; Gradle is the source of truth)
 *.iml
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-/.idea/vcs.xml
-/.idea/deploymentTargetSelector.xml
-/.idea/misc.xml
-/.idea/gradle.xml
+/.idea/
 /captures
 .externalNativeBuild
 .cxx
@@ -23,7 +14,14 @@ local.properties
 # Secrets and large local files
 *.jks
 *.keystore
+keystore.properties
+.env
+secrets.properties
 *.hprof
+
+# Build outputs dropped outside build/
+*.apk
+*.aab
 
 # OS
 .DS_Store
