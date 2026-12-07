@@ -22,6 +22,8 @@ secrets.properties
 # Build outputs dropped outside build/
 *.apk
 *.aab
+output-metadata.json
+*.log
 
 # OS
 .DS_Store
