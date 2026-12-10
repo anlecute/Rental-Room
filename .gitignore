@@ -1,15 +1,29 @@
-*.iml
+# Gradle / Kotlin
 .gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
+.kotlin/
+build/
+local.properties
+
+# Android Studio / IntelliJ (IDE settings are per-machine; Gradle is the source of truth)
+*.iml
+/.idea/
 /captures
 .externalNativeBuild
 .cxx
-local.properties
+
+# Secrets and large local files
+*.jks
+*.keystore
+keystore.properties
+.env
+secrets.properties
+*.hprof
+
+# Build outputs dropped outside build/
+*.apk
+*.aab
+output-metadata.json
+*.log
+
+# OS
+.DS_Store
