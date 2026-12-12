@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.input.VisualTransformation
 import com.example.rentalapp.ui.theme.AppSizes
 import com.example.rentalapp.ui.theme.AppSpacing
 import com.example.rentalapp.ui.theme.BorderLight
@@ -47,7 +48,8 @@ fun AppTextField(
     enabled: Boolean = true,
     singleLine: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    trailingIcon: @Composable (() -> Unit)? = null
+    trailingIcon: @Composable (() -> Unit)? = null,
+    visualTransformation: VisualTransformation = VisualTransformation.None
 ) {
     AppFieldContainer(label = label, errorMessage = errorMessage, modifier = modifier) {
         OutlinedTextField(
@@ -58,6 +60,7 @@ fun AppTextField(
             isError = errorMessage != null,
             singleLine = singleLine,
             keyboardOptions = keyboardOptions,
+            visualTransformation = visualTransformation,
             trailingIcon = trailingIcon,
             shape = RoundedCornerShape(AppSizes.inputRadius),
             textStyle = MaterialTheme.typography.bodyMedium,

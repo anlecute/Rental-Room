@@ -380,3 +380,55 @@ Nhóm dùng **GitHub Issues** để quản lý công việc:
 6. Quyền sở hữu đồ vật; xóa đồ vật; chi phí sửa chữa và người chịu chi phí.
 7. Quy tắc quyết toán khi trả phòng, xử lý tiền cọc và khoản nợ.
 8. Lưu ảnh, quyền camera/thư viện và nhu cầu thông báo.
+
+## Bổ sung: Đồng bộ dữ liệu giữa các module
+
+Phần này cụ thể hóa các luồng và phân công đã mô tả ở trên. Đây là **yêu cầu tích hợp và đề xuất**, không có nghĩa là các màn hình đã kết nối hoặc đã có database. Các nội dung được ghi là cần thống nhất vẫn phải được cả nhóm quyết định trước khi triển khai.
+
+Phạm vi dự án hiện tại **không lưu hình ảnh trong app**. Các đề cập trước đây về ảnh trong luồng Inventory và mục cần thống nhất về lưu ảnh, camera/thư viện là nội dung tham khảo ban đầu; không triển khai phần lưu hình ảnh. Nhu cầu thông báo vẫn là nội dung cần nhóm thống nhất.
+
+### Dữ liệu và điều hướng dùng chung
+
+- Mỗi phòng cần có `roomId` để liên kết dữ liệu và truyền khi mở màn hình theo phòng. `roomNumber` là số phòng hiển thị; không dùng số phòng thay cho mã định danh khi kết nối dữ liệu.
+- Đề xuất mỗi lượt thuê có `rentalId`, gắn với `roomId`, để phân biệt lượt thuê hiện tại với các lượt đã kết thúc. Nhóm thống nhất kiểu ID và cấu trúc model trước khi sử dụng chung.
+- Inventory, Utilities, Bills và Maintenance đọc dữ liệu theo đúng `roomId`; dữ liệu thuộc một lượt thuê cần liên kết đúng lượt thuê theo thiết kế dữ liệu được nhóm thống nhất.
+- Các màn hình liên quan đọc cùng nguồn dữ liệu được chia sẻ thông qua repository; không duy trì các bản sao độc lập rồi xem như đã đồng bộ.
+- Theo phân công phần dùng chung, **Nam** phối hợp thiết lập route và NavHost; người phụ trách mỗi module cung cấp màn hình, tham số và callback cần thiết. Điều hướng chỉ được xem là hoàn tất khi truyền đúng phòng và mở đúng dữ liệu.
+- Việc chọn database/backend, phân quyền, liên kết tài khoản Tenant và cách đồng bộ giữa các vai trò vẫn theo mục **Những việc cần thống nhất** ở trên.
+
+### Các thao tác và phần cần cập nhật
+
+| Thao tác | Người phụ trách và phối hợp | Dữ liệu hoặc trạng thái sau khi lưu thành công | Màn hình hoặc module cần cập nhật |
+| --- | --- | --- | --- |
+| Thêm phòng | An | Tạo phòng với trạng thái `Vacant`; kiểm tra số phòng không trùng trong cùng nhà trọ. | Room List; Dashboard cập nhật tổng số phòng và số phòng trống. |
+| Sửa thông tin phòng — đề xuất bổ sung | An; phối hợp cả nhóm về model | Cập nhật đúng phòng; vẫn kiểm tra dữ liệu theo quy tắc Add Room. | Room List, Room Details và các màn hình hiển thị thông tin phòng đọc dữ liệu mới. |
+| Tìm kiếm phòng — đề xuất bổ sung | An | Tìm theo số phòng hoặc tên người thuê; kết hợp với bộ lọc All / Occupied / Vacant. | Room List; không làm thay đổi dữ liệu phòng. |
+| Xóa phòng — đề xuất bổ sung | An; cả nhóm thống nhất quy tắc xóa và lịch sử | Đề xuất xác nhận trước khi xóa và không cho xóa phòng đang thuê; cần làm rõ cách xử lý phòng đã có lịch sử và dữ liệu liên quan trước khi triển khai. | Room List, Dashboard và các dữ liệu liên quan theo quy tắc nhóm chốt. |
+| Check In | An; phối hợp Nam và Cường | Tạo lượt thuê, gắn người thuê, lưu tiền cọc và chỉ số ban đầu, chuyển phòng sang `Occupied`. | Room List, Room Details, Dashboard và Utilities; Tenant Home khi việc liên kết tài khoản đã được thiết kế. |
+| Cập nhật đồ vật | Nam | Lưu đồ vật và tình trạng của đúng phòng. | Inventory; thông tin liên quan trong Room Details và Check Out. |
+| Lưu chỉ số điện nước | Cường | Lưu chỉ số của đúng phòng/kỳ; áp dụng đơn giá theo quy tắc nhóm thống nhất. | Utilities, Bills và các màn hình hiển thị dữ liệu liên quan. |
+| Cập nhật hoặc xác nhận thanh toán hóa đơn | Cường | Lưu nội dung hoặc trạng thái thanh toán của đúng hóa đơn. | Bills Landlord, Bills Tenant, Room Details và Dashboard theo dữ liệu liên quan. |
+| Cập nhật yêu cầu sửa chữa | Khôi | Lưu trạng thái, chi phí và ghi chú của đúng yêu cầu. | Maintenance Landlord/Tenant; thông tin liên quan trong Room Details và Check Out. |
+| Check Out | An; phối hợp Nam, Cường và Khôi | Lưu quyết toán, kết thúc lượt thuê, giữ lịch sử và chuyển phòng sang `Vacant`. | Room List, Room Details, Dashboard và lịch sử liên quan; thông tin Tenant theo thiết kế liên kết tài khoản. |
+
+Các mục sửa, tìm kiếm và xóa phòng là đề xuất bổ sung cho phần việc của An, chưa phải khẳng định đã được triển khai. Cảnh báo **Discard changes?** khi thoát form có thay đổi cũng thực hiện theo quy ước đã nêu trong phần điều hướng.
+
+### Checklist tích hợp Check Out
+
+| Bước | Phần chịu trách nhiệm | Yêu cầu |
+| --- | --- | --- |
+| Xác định lượt thuê | An — Rooms | Kiểm tra đúng phòng đang thuê và lượt thuê hiện tại. |
+| Kiểm tra đồ vật | Nam — Inventory; An hiển thị trong Check Out | Lấy đồ vật của đúng phòng; kiểm tra tình trạng Good, Damaged hoặc Lost. |
+| Chốt chỉ số cuối | Cường — Utilities; An sử dụng trong Check Out | Đối chiếu chỉ số trước và chỉ số cuối; tính mức tiêu thụ và chi phí theo quy tắc điện nước được thống nhất. |
+| Kiểm tra khoản chưa thanh toán | Cường — Bills | Chỉ tính các khoản chưa thanh toán đã xác nhận; tránh tính trùng chi phí điện nước đã nằm trong hóa đơn. |
+| Kiểm tra khoản khấu trừ | Khôi — Maintenance; An hiển thị trong Check Out | Chỉ đưa khoản đã thống nhất do người thuê chịu vào quyết toán; không tự trừ mọi chi phí sửa chữa. |
+| Xác nhận và lưu | An — Rooms; phối hợp các module liên quan | Hiển thị tiền cọc, khoản chưa thanh toán, khoản khấu trừ và số dư; yêu cầu xác nhận trước khi hoàn tất. |
+| Cập nhật sau lưu | An; phối hợp Nam | Kết thúc lượt thuê, giữ lịch sử, chuyển phòng sang Vacant và cập nhật Dashboard. |
+
+Số dư và ý nghĩa hoàn tiền/thu thêm thực hiện theo công thức trong phần **Check-out** ở trên. Khi triển khai lưu trữ, cần thiết kế để lưu quyết toán, kết thúc lượt thuê và cập nhật trạng thái phòng cùng thành công hoặc báo lỗi để thử lại; không hiển thị hoàn tất khi chỉ một phần được lưu.
+
+### Bàn giao và kiểm tra tích hợp
+
+Mỗi người khi bàn giao màn hình hoặc mở PR cần ghi: dữ liệu/ID đầu vào, callback hoặc route cần kết nối, dữ liệu được tạo hay cập nhật, module phụ thuộc, trạng thái dùng dữ liệu mẫu hay dữ liệu chung, và các bước kiểm tra.
+
+Cả nhóm kiểm tra tối thiểu các luồng: thêm phòng → Dashboard cập nhật; Check In → phòng Occupied và có chỉ số đầu kỳ; cập nhật hóa đơn → trạng thái nhất quán trên các màn hình liên quan; cập nhật sửa chữa → Tenant thấy trạng thái mới; Check Out → quyết toán đúng, phòng Vacant và lịch sử vẫn còn. Các luồng phụ thuộc tài khoản Tenant hoặc database chỉ được đánh dấu hoàn tất sau khi những phần đó được triển khai và kiểm tra.
