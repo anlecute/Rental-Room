@@ -11,7 +11,9 @@ object AppSpacing {
 
 object AppSizes {
     val headerHeight = 64.dp
+    val headerHorizontalPadding = 20.dp
     val bottomBarHeight = 68.dp
+    val navIcon = 22.dp
     val buttonHeight = 48.dp
     val inputHeight = 56.dp
     val icon = 24.dp
