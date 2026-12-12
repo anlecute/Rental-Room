@@ -1,6 +1,13 @@
 <resources>
     <string name="app_name">Rental App</string>
     <string name="screen_placeholder_message">Screen under development.</string>
+    <string name="go_back">Go back</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_rooms">Rooms</string>
+    <string name="nav_utilities">Utilities</string>
+    <string name="nav_bills">Bills</string>
+    <string name="nav_maintenance">Maintenance</string>
+    <string name="nav_home">Home</string>
     <string name="room_list_title">Rooms</string>
     <string name="add_room_title">Add Room</string>
     <string name="room_details_title">Room Details</string>
