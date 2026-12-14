@@ -27,4 +27,32 @@
     <string name="landlord_report_issue_title">Report Issue</string>
     <string name="tenant_maintenance_list_title">Maintenance</string>
     <string name="tenant_report_issue_title">Report Issue</string>
+
+    <!-- Utilities module strings -->
+    <string name="utilities_month">Month: %1$s</string>
+    <string name="utilities_recorded_count">Recorded: %1$d / %2$d rooms</string>
+    <string name="utilities_status_recorded">Recorded</string>
+    <string name="utilities_status_pending">Pending</string>
+    <string name="utilities_room_label">Room %1$s</string>
+    <string name="utilities_sample_recorded_summary">84 kWh • 6 m³ • 354,000 VND</string>
+    <string name="utilities_sample_not_recorded">Not recorded yet</string>
+
+    <string name="utility_readings_room_month">Room %1$s • %2$s</string>
+    <string name="utility_readings_prev_electricity">Previous Electricity: %1$d kWh (%2$s/kWh)</string>
+    <string name="utility_readings_prev_water">Previous Water: %1$d m³ (%2$s/m³)</string>
+    <string name="utility_readings_enter_section">Enter Current Readings</string>
+    <string name="utility_readings_current_electricity_label">Current Electricity Reading (kWh)</string>
+    <string name="utility_readings_current_water_label">Current Water Reading (m³)</string>
+    <string name="utility_readings_min_placeholder">Min: %1$d</string>
+    <string name="utility_readings_error_missing_electricity">Please enter electricity reading.</string>
+    <string name="utility_readings_error_low_electricity">Electricity reading cannot be lower than %1$d.</string>
+    <string name="utility_readings_error_missing_water">Please enter water reading.</string>
+    <string name="utility_readings_error_low_water">Water reading cannot be lower than %1$d.</string>
+
+    <string name="utility_summary_section">Calculated Usage &amp; Cost</string>
+    <string name="utility_summary_electricity">Electricity (%1$d kWh)</string>
+    <string name="utility_summary_water">Water (%1$d m³)</string>
+    <string name="utility_summary_total">Total Utility Cost</string>
+    <string name="utility_vnd_format">%1$s VND</string>
+    <string name="utility_save_readings">Save Readings</string>
 </resources>
