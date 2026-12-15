@@ -4,19 +4,21 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.width
 import com.example.rentalapp.data.model.MaintenanceStatus
 import com.example.rentalapp.ui.components.LandlordTab
 import com.example.rentalapp.ui.theme.RentalAppTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -66,11 +68,26 @@ class LandlordMaintenanceListScreenTest {
         val expensive = fridge.copy(cost = MaintenanceCost(1_234_567_890, isEstimate = false))
         show(content.copy(requests = listOf(expensive), totalCost = null), fontScale = 1.3f)
 
-        val screenWidth = composeRule.onRoot().getUnclippedBoundsInRoot().width
-        composeRule.onNodeWithText("Mini fridge", useUnmergedTree = true)
-            .assertWidthIsAtLeast(screenWidth / 4)
-        composeRule.onNodeWithText("1,234,567,890 VND", useUnmergedTree = true).assertIsDisplayed()
+        val name = composeRule.onNodeWithText("Mini fridge", useUnmergedTree = true)
+            .assertIsDisplayed()
+            .getUnclippedBoundsInRoot()
+        val cost = composeRule.onNodeWithText("1,234,567,890 VND", useUnmergedTree = true)
+            .assertIsDisplayed()
+            .getUnclippedBoundsInRoot()
+        assertTrue("The cost is below the name", cost.top >= name.bottom)
         composeRule.onNodeWithText("Completed", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun largestTextStillShowsTheTotalAndWhatItCovers() {
+        show(content, fontScale = 2f)
+
+        composeRule.onNode(hasScrollToNodeAction())
+            .performScrollToNode(hasText("Total Repair Cost"))
+
+        composeRule.onNodeWithText("140,000 VND").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Includes estimates").assertIsDisplayed()
+        composeRule.onNodeWithText("1 cost not specified").assertIsDisplayed()
     }
 
     @Test
