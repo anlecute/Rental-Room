@@ -35,7 +35,7 @@ if [ -z "$JAVA_HOME" ] && ! java -version >/dev/null 2>&1; then
     fi
 fi
 
-if ! sh ./gradlew ktlintCheck detekt lint --console=plain </dev/null; then
+if ! sh ./gradlew ktlintCheck detekt lint --continue --console=plain </dev/null; then
     echo
     echo "Push blocked: ktlint, detekt or Android Lint failed (see above)."
     echo "Run ./gradlew ktlintFormat to fix formatting, then commit and push again."
