@@ -11,4 +11,3 @@ import com.example.rentalapp.ui.components.ScreenPlaceholder
 fun TenantHomeScreen(modifier: Modifier = Modifier) {
     ScreenPlaceholder(title = stringResource(R.string.tenant_home_title), modifier = modifier)
 }
-

@@ -13,9 +13,9 @@ class MaintenanceStatusLabelTest {
         assertEquals(
             mapOf(
                 MaintenanceStatus.PENDING to R.string.maintenance_status_pending,
-                MaintenanceStatus.COMPLETED to R.string.maintenance_status_completed,
+                MaintenanceStatus.COMPLETED to R.string.maintenance_status_completed
             ),
-            labels,
+            labels
         )
     }
 }

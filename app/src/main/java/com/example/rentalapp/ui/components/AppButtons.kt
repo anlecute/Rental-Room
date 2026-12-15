@@ -16,7 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.example.rentalapp.ui.theme.AppSizes
 import com.example.rentalapp.ui.theme.CardBackground
 import com.example.rentalapp.ui.theme.ErrorText
@@ -35,7 +34,9 @@ fun PrimaryButton(
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier.then(if (fullWidth) Modifier.fillMaxWidth() else Modifier).heightIn(min = AppSizes.buttonHeight),
+        modifier = modifier.then(
+            if (fullWidth) Modifier.fillMaxWidth() else Modifier
+        ).heightIn(min = AppSizes.buttonHeight),
         enabled = enabled && !isLoading,
         shape = RoundedCornerShape(AppSizes.buttonRadius),
         colors = ButtonDefaults.buttonColors(
@@ -44,7 +45,10 @@ fun PrimaryButton(
             disabledContainerColor = Primary.copy(alpha = 0.38f),
             disabledContentColor = CardBackground.copy(alpha = 0.70f)
         ),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
+        contentPadding = PaddingValues(
+            horizontal = AppSizes.buttonHorizontalPadding,
+            vertical = AppSizes.buttonVerticalPadding
+        )
     ) {
         AppButtonContent(text = text, isLoading = isLoading)
     }
@@ -62,11 +66,13 @@ fun SecondaryButton(
 ) {
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier.then(if (fullWidth) Modifier.fillMaxWidth() else Modifier).heightIn(min = AppSizes.buttonHeight),
+        modifier = modifier.then(
+            if (fullWidth) Modifier.fillMaxWidth() else Modifier
+        ).heightIn(min = AppSizes.buttonHeight),
         enabled = enabled && !isLoading,
         shape = RoundedCornerShape(AppSizes.buttonRadius),
         border = BorderStroke(
-            width = 1.5.dp,
+            width = AppSizes.buttonBorder,
             color = if (enabled) Primary else Primary.copy(alpha = 0.38f)
         ),
         colors = ButtonDefaults.outlinedButtonColors(
@@ -75,7 +81,10 @@ fun SecondaryButton(
             disabledContainerColor = CardBackground,
             disabledContentColor = Primary.copy(alpha = 0.38f)
         ),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
+        contentPadding = PaddingValues(
+            horizontal = AppSizes.buttonHorizontalPadding,
+            vertical = AppSizes.buttonVerticalPadding
+        )
     ) {
         AppButtonContent(text = text, isLoading = isLoading)
     }
@@ -93,7 +102,9 @@ fun DestructiveButton(
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier.then(if (fullWidth) Modifier.fillMaxWidth() else Modifier).heightIn(min = AppSizes.buttonHeight),
+        modifier = modifier.then(
+            if (fullWidth) Modifier.fillMaxWidth() else Modifier
+        ).heightIn(min = AppSizes.buttonHeight),
         enabled = enabled && !isLoading,
         shape = RoundedCornerShape(AppSizes.buttonRadius),
         colors = ButtonDefaults.buttonColors(
@@ -102,7 +113,10 @@ fun DestructiveButton(
             disabledContainerColor = ErrorText.copy(alpha = 0.38f),
             disabledContentColor = CardBackground.copy(alpha = 0.70f)
         ),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
+        contentPadding = PaddingValues(
+            horizontal = AppSizes.buttonHorizontalPadding,
+            vertical = AppSizes.buttonVerticalPadding
+        )
     ) {
         AppButtonContent(text = text, isLoading = isLoading)
     }
@@ -112,8 +126,8 @@ fun DestructiveButton(
 private fun AppButtonContent(text: String, isLoading: Boolean) {
     if (isLoading) {
         CircularProgressIndicator(
-            modifier = Modifier.size(20.dp),
-            strokeWidth = 2.dp,
+            modifier = Modifier.size(AppSizes.buttonProgress),
+            strokeWidth = AppSizes.buttonProgressStroke,
             color = LocalContentColor.current
         )
     } else {

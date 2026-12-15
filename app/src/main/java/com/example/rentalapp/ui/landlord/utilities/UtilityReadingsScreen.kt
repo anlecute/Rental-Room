@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -25,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.example.rentalapp.R
 import com.example.rentalapp.ui.components.AppTextField
 import com.example.rentalapp.ui.components.AppTopBar
@@ -42,11 +42,14 @@ import java.text.NumberFormat
 import java.util.Locale
 
 @Composable
+@ReadOnlyComposable
 private fun formatVnd(amount: Long): String {
     val formatter = NumberFormat.getNumberInstance(Locale.US)
     return stringResource(R.string.utility_vnd_format, formatter.format(amount))
 }
 
+// Predates the detekt limit. Its logic moves to a ViewModel with the target architecture.
+@Suppress("CyclomaticComplexMethod")
 @Composable
 fun UtilityReadingsScreen(
     modifier: Modifier = Modifier,
@@ -81,7 +84,9 @@ fun UtilityReadingsScreen(
     val currentElectricity = currentElectricityInput.toLongOrNull()
     val currentWater = currentWaterInput.toLongOrNull()
 
-    val electricityUsage = if (currentElectricity != null && currentElectricity >= previousElectricityReading) {
+    val electricityUsage = if (currentElectricity != null &&
+        currentElectricity >= previousElectricityReading
+    ) {
         currentElectricity - previousElectricityReading
     } else {
         0L
@@ -117,14 +122,14 @@ fun UtilityReadingsScreen(
         containerColor = AppBackground,
         topBar = {
             AppTopBar(
-                title = "Utilities · Room $roomNumber",
+                title = stringResource(R.string.utility_readings_room_title, roomNumber),
                 onBackClick = onBackClick,
                 actions = {
                     Text(
                         text = billingMonth,
                         color = CardBackground,
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(end = 16.dp)
+                        modifier = Modifier.padding(end = AppSpacing.screen)
                     )
                 }
             )
@@ -149,7 +154,7 @@ fun UtilityReadingsScreen(
                         verticalArrangement = Arrangement.spacedBy(AppSpacing.medium)
                     ) {
                         Text(
-                            text = "Electricity",
+                            text = stringResource(R.string.electricity),
                             style = MaterialTheme.typography.titleMedium,
                             color = TextPrimary
                         )
@@ -162,7 +167,7 @@ fun UtilityReadingsScreen(
                                 AppTextField(
                                     value = previousElectricityReading.toString(),
                                     onValueChange = {},
-                                    label = "Previous Reading",
+                                    label = stringResource(R.string.utility_readings_previous),
                                     readOnly = true
                                 )
                             }
@@ -170,13 +175,16 @@ fun UtilityReadingsScreen(
                                 AppTextField(
                                     value = currentElectricityInput,
                                     onValueChange = { input ->
-                                        currentElectricityInput = input.filter { ch -> ch.isDigit() }
+                                        currentElectricityInput =
+                                            input.filter { ch -> ch.isDigit() }
                                         electricityError = null
                                     },
-                                    label = "New Reading",
-                                    placeholder = "Enter reading",
+                                    label = stringResource(R.string.utility_readings_new),
+                                    placeholder = stringResource(R.string.utility_readings_enter),
                                     errorMessage = electricityError,
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Number
+                                    )
                                 )
                             }
                         }
@@ -187,7 +195,11 @@ fun UtilityReadingsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "$electricityUsage kWh × $formattedElectricityRate",
+                                text = stringResource(
+                                    R.string.utility_electricity_usage_rate,
+                                    electricityUsage.toString(),
+                                    formattedElectricityRate
+                                ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = TextSecondary
                             )
@@ -213,7 +225,7 @@ fun UtilityReadingsScreen(
                         verticalArrangement = Arrangement.spacedBy(AppSpacing.medium)
                     ) {
                         Text(
-                            text = "Water",
+                            text = stringResource(R.string.water),
                             style = MaterialTheme.typography.titleMedium,
                             color = TextPrimary
                         )
@@ -226,7 +238,7 @@ fun UtilityReadingsScreen(
                                 AppTextField(
                                     value = previousWaterReading.toString(),
                                     onValueChange = {},
-                                    label = "Previous Reading",
+                                    label = stringResource(R.string.utility_readings_previous),
                                     readOnly = true
                                 )
                             }
@@ -237,10 +249,12 @@ fun UtilityReadingsScreen(
                                         currentWaterInput = input.filter { ch -> ch.isDigit() }
                                         waterError = null
                                     },
-                                    label = "New Reading",
-                                    placeholder = "Enter reading",
+                                    label = stringResource(R.string.utility_readings_new),
+                                    placeholder = stringResource(R.string.utility_readings_enter),
                                     errorMessage = waterError,
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Number
+                                    )
                                 )
                             }
                         }
@@ -251,7 +265,11 @@ fun UtilityReadingsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "$waterUsage m³ × $formattedWaterRate",
+                                text = stringResource(
+                                    R.string.utility_water_usage_rate,
+                                    waterUsage.toString(),
+                                    formattedWaterRate
+                                ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = TextSecondary
                             )
@@ -283,7 +301,10 @@ fun UtilityReadingsScreen(
                         )
 
                         SummaryLine(
-                            label = stringResource(R.string.utility_summary_electricity, electricityUsage),
+                            label = stringResource(
+                                R.string.utility_summary_electricity,
+                                electricityUsage
+                            ),
                             value = formatVnd(electricityCost)
                         )
                         SummaryLine(
@@ -328,9 +349,8 @@ fun UtilityReadingsScreen(
                             else -> null
                         }
 
-                        if (electricityError == null && waterError == null &&
-                            currentElectricity != null && currentWater != null
-                        ) {
+                        val valid = electricityError == null && waterError == null
+                        if (valid && currentElectricity != null && currentWater != null) {
                             onSaveReadingsClick(currentElectricity, currentWater, totalUtilityCost)
                         }
                     }
@@ -341,10 +361,7 @@ fun UtilityReadingsScreen(
 }
 
 @Composable
-private fun SummaryLine(
-    label: String,
-    value: String
-) {
+private fun SummaryLine(label: String, value: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,

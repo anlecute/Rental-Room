@@ -1,0 +1,28 @@
+# Only the differences from detekt's default config (buildUponDefaultConfig = true).
+naming:
+  FunctionNaming:
+    # Composables are named like types (PascalCase).
+    ignoreAnnotated: ['Composable']
+
+complexity:
+  LongMethod:
+    # A screen's layout is one long declarative tree. Complexity is still checked.
+    ignoreAnnotated: ['Composable']
+  LongParameterList:
+    # Composables take their state, callbacks and modifier as separate parameters.
+    ignoreAnnotated: ['Composable']
+
+coroutines:
+  InjectDispatcher:
+    # Tests choose their own dispatcher.
+    excludes: ['**/test/**', '**/androidTest/**']
+
+style:
+  UnusedPrivateFunction:
+    # Android Studio calls these.
+    ignoreAnnotated: ['Preview']
+
+Compose:
+  ParameterNaming:
+    # Material 3 uses this form too, and the shared components already expose it.
+    allowedLambdaParameterNames: onTabSelected, onOptionSelected

@@ -9,6 +9,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import com.example.rentalapp.R
 
 @Composable
 internal fun rememberFormBack(isDirty: Boolean, onBack: () -> Unit): () -> Unit {
@@ -18,10 +20,19 @@ internal fun rememberFormBack(isDirty: Boolean, onBack: () -> Unit): () -> Unit 
     if (showDialog) {
         AlertDialog(
             onDismissRequest = { showDialog = false },
-            title = { Text("Discard changes?") },
-            text = { Text("Your unsaved changes will be lost.") },
-            confirmButton = { TextButton(onClick = { showDialog = false; onBack() }) { Text("Discard") } },
-            dismissButton = { TextButton(onClick = { showDialog = false }) { Text("Keep Editing") } }
+            title = { Text(stringResource(R.string.discard_changes_title)) },
+            text = { Text(stringResource(R.string.discard_changes_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDialog = false
+                    onBack()
+                }) { Text(stringResource(R.string.discard)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showDialog = false
+                }) { Text(stringResource(R.string.keep_editing)) }
+            }
         )
     }
     return requestBack
