@@ -1,0 +1,43 @@
+#!/bin/sh
+# Blocks a push when ktlint, detekt or Android Lint fails. It checks the working tree.
+# Install once with: ./gradlew installGitHooks
+
+# Git sends one line per ref: <local ref> <local sha> <remote ref> <remote sha>.
+# Deleting a remote branch sends an all-zero local sha and needs no check.
+pushes_code=false
+while read -r _ local_sha _ _; do
+    case "$local_sha" in
+        *[!0]*) pushes_code=true ;;
+    esac
+done
+[ "$pushes_code" = true ] || exit 0
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+# Gradle needs a JDK. Without one on the PATH, use the one that comes with Android Studio.
+if [ -z "$JAVA_HOME" ] && ! java -version >/dev/null 2>&1; then
+    for jbr in \
+        "${PROGRAMFILES:-/none}/Android/Android Studio/jbr" \
+        "${LOCALAPPDATA:-/none}/Programs/Android Studio/jbr" \
+        "/Applications/Android Studio.app/Contents/jbr/Contents/Home" \
+        "/opt/android-studio/jbr" \
+        "$HOME/android-studio/jbr"; do
+        if [ -d "$jbr" ]; then
+            JAVA_HOME=$jbr
+            export JAVA_HOME
+            break
+        fi
+    done
+    if [ -z "$JAVA_HOME" ]; then
+        echo "Push blocked: no JDK found, so the checks can't run."
+        echo "Set JAVA_HOME to a JDK, for example Android Studio's jbr folder."
+        exit 1
+    fi
+fi
+
+if ! sh ./gradlew ktlintCheck detekt lint --console=plain </dev/null; then
+    echo
+    echo "Push blocked: ktlint, detekt or Android Lint failed (see above)."
+    echo "Run ./gradlew ktlintFormat to fix formatting, then commit and push again."
+    exit 1
+fi

@@ -1,0 +1,15 @@
+# Only the differences from detekt's default config (buildUponDefaultConfig = true).
+naming:
+  FunctionNaming:
+    # Composables are named like types (PascalCase).
+    ignoreAnnotated: ['Composable']
+
+complexity:
+  LongMethod:
+    # A screen's layout is one long declarative tree. Complexity is still checked.
+    ignoreAnnotated: ['Composable']
+
+Compose:
+  ParameterNaming:
+    # Material 3 uses this form too, and the shared components already expose it.
+    allowedLambdaParameterNames: onTabSelected, onOptionSelected
