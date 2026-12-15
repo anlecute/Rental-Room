@@ -56,10 +56,16 @@ private fun toUiState(
 ): LandlordMaintenanceListUiState {
     if (requests.isEmpty()) return LandlordMaintenanceListUiState.Empty
     val rows = requests.map { it.toRowUi(roomNumbers[it.roomId]) }
-    val costs = rows.mapNotNull { it.cost?.amount }
-    return LandlordMaintenanceListUiState.Content(
-        requests = rows,
-        totalCost = if (costs.isEmpty()) null else costs.sum()
+    return LandlordMaintenanceListUiState.Content(requests = rows, totalCost = rows.totalCost())
+}
+
+private fun List<MaintenanceRequestRowUi>.totalCost(): MaintenanceTotalCost? {
+    val costs = mapNotNull { it.cost }
+    if (costs.isEmpty()) return null
+    return MaintenanceTotalCost(
+        amount = costs.sumOf { it.amount },
+        includesEstimates = costs.any { it.isEstimate },
+        unspecifiedCount = size - costs.size
     )
 }
 

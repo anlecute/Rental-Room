@@ -96,7 +96,23 @@ class LandlordMaintenanceListViewModelTest {
             request("unset")
         )
 
-        assertEquals(130_000L, content().totalCost)
+        assertEquals(
+            MaintenanceTotalCost(130_000, includesEstimates = true, unspecifiedCount = 1),
+            content().totalCost
+        )
+    }
+
+    @Test
+    fun `total of actual costs only does not include estimates`() = runTest {
+        maintenance.requests.value = listOf(
+            request("a", estimatedCost = 100_000, actualCost = 80_000),
+            request("b", actualCost = 20_000)
+        )
+
+        assertEquals(
+            MaintenanceTotalCost(100_000, includesEstimates = false, unspecifiedCount = 0),
+            content().totalCost
+        )
     }
 
     @Test
@@ -113,7 +129,7 @@ class LandlordMaintenanceListViewModelTest {
         val content = content()
 
         assertEquals(MaintenanceCost(0, isEstimate = false), content.requests.single().cost)
-        assertEquals(0L, content.totalCost)
+        assertEquals(0L, content.totalCost?.amount)
     }
 
     @Test

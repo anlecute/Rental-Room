@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -60,7 +61,7 @@ import com.example.rentalapp.ui.theme.TextSecondary
 import com.example.rentalapp.ui.theme.ThumbnailBackground
 
 /** From this font scale on, a row shows its cost and status below the text. */
-private const val LARGE_FONT_SCALE = 1.5f
+private const val LARGE_FONT_SCALE = 1.3f
 
 /** Every room's maintenance requests, for the Landlord. */
 @Composable
@@ -287,7 +288,7 @@ private fun CostText(cost: MaintenanceCost?, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun TotalCostCard(totalCost: Long?, modifier: Modifier = Modifier) {
+private fun TotalCostCard(totalCost: MaintenanceTotalCost?, modifier: Modifier = Modifier) {
     FlowRow(
         modifier = modifier
             .fillMaxWidth()
@@ -296,16 +297,46 @@ private fun TotalCostCard(totalCost: Long?, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.SpaceBetween,
         itemVerticalAlignment = Alignment.CenterVertically
     ) {
+        Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.small)) {
+            Text(
+                text = stringResource(R.string.maintenance_total_cost),
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextSecondary
+            )
+            totalCost?.let { TotalCostScope(it) }
+        }
         Text(
-            text = stringResource(R.string.maintenance_total_cost),
-            style = MaterialTheme.typography.bodyMedium,
-            color = TextSecondary
-        )
-        Text(
-            text = totalCost?.let(::formatVnd) ?: stringResource(R.string.not_specified),
+            text = totalCost?.let {
+                formatVnd(it.amount)
+            } ?: stringResource(R.string.not_specified),
             style = MaterialTheme.typography.titleMedium,
             color = TextPrimary
         )
+    }
+}
+
+/** Says what the total covers: estimates count, and requests without a cost don't. */
+@Composable
+private fun TotalCostScope(totalCost: MaintenanceTotalCost, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        if (totalCost.includesEstimates) {
+            Text(
+                text = stringResource(R.string.maintenance_total_includes_estimates),
+                style = MaterialTheme.typography.bodySmall,
+                color = TextSecondary
+            )
+        }
+        if (totalCost.unspecifiedCount > 0) {
+            Text(
+                text = pluralStringResource(
+                    R.plurals.maintenance_total_unspecified,
+                    totalCost.unspecifiedCount,
+                    totalCost.unspecifiedCount
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = TextSecondary
+            )
+        }
     }
 }
 
@@ -333,7 +364,11 @@ private fun LandlordMaintenanceListPreview() {
                         cost = null
                     )
                 ),
-                totalCost = 60_000
+                totalCost = MaintenanceTotalCost(
+                    amount = 60_000,
+                    includesEstimates = true,
+                    unspecifiedCount = 1
+                )
             ),
             onRequestClick = {},
             onReportIssueClick = {},

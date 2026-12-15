@@ -34,6 +34,11 @@
     <string name="maintenance_unknown_room">Unknown room</string>
     <string name="maintenance_estimated_cost">Est. %1$s</string>
     <string name="maintenance_total_cost">Total Repair Cost</string>
+    <string name="maintenance_total_includes_estimates">Includes estimates</string>
+    <plurals name="maintenance_total_unspecified">
+        <item quantity="one">%1$d cost not specified</item>
+        <item quantity="other">%1$d costs not specified</item>
+    </plurals>
     <string name="maintenance_list_empty">No maintenance requests yet.</string>
     <string name="maintenance_list_load_failed">Could not load maintenance requests.</string>
 

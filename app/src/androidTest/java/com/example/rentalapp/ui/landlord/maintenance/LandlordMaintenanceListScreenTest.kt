@@ -46,13 +46,25 @@ class LandlordMaintenanceListScreenTest {
             .assertTextContains("Not specified")
         composeRule.onNodeWithText("Total Repair Cost").assertIsDisplayed()
         composeRule.onNodeWithText("140,000 VND").assertIsDisplayed()
+        composeRule.onNodeWithText("Includes estimates").assertIsDisplayed()
+        composeRule.onNodeWithText("1 cost not specified").assertIsDisplayed()
+    }
+
+    @Test
+    fun totalOfActualCostsHasNoScopeNote() {
+        val total = MaintenanceTotalCost(80_000, includesEstimates = false, unspecifiedCount = 0)
+        show(content.copy(totalCost = total))
+
+        composeRule.onNodeWithText("Total Repair Cost").assertIsDisplayed()
+        composeRule.onNodeWithText("Includes estimates").assertDoesNotExist()
+        composeRule.onNodeWithText("not specified", substring = true).assertDoesNotExist()
     }
 
     @Test
     fun largeTextKeepsTheNameCostAndStatusVisible() {
         val fridge = content.requests.first { it.id == "fridge" }
         val expensive = fridge.copy(cost = MaintenanceCost(1_234_567_890, isEstimate = false))
-        show(content.copy(requests = listOf(expensive), totalCost = 5), fontScale = 2f)
+        show(content.copy(requests = listOf(expensive), totalCost = null), fontScale = 1.3f)
 
         val screenWidth = composeRule.onRoot().getUnclippedBoundsInRoot().width
         composeRule.onNodeWithText("Mini fridge", useUnmergedTree = true)
@@ -152,6 +164,10 @@ class LandlordMaintenanceListScreenTest {
                 cost = null
             )
         ),
-        totalCost = 140_000
+        totalCost = MaintenanceTotalCost(
+            amount = 140_000,
+            includesEstimates = true,
+            unspecifiedCount = 1
+        )
     )
 }

@@ -13,12 +13,26 @@ sealed interface LandlordMaintenanceListUiState {
 
     /**
      * @property requests newest first, never empty.
-     * @property totalCost sum of the costs shown in [requests], or `null` when none has a cost.
+     * @property totalCost `null` when no request has a cost.
      */
     @Immutable
-    data class Content(val requests: List<MaintenanceRequestRowUi>, val totalCost: Long?) :
-        LandlordMaintenanceListUiState
+    data class Content(
+        val requests: List<MaintenanceRequestRowUi>,
+        val totalCost: MaintenanceTotalCost?
+    ) : LandlordMaintenanceListUiState
 }
+
+/**
+ * Sum of the costs shown in the list, and what that sum covers.
+ *
+ * @property includesEstimates whether any part of [amount] is an estimate.
+ * @property unspecifiedCount how many requests have no cost, so [amount] leaves them out.
+ */
+data class MaintenanceTotalCost(
+    val amount: Long,
+    val includesEstimates: Boolean,
+    val unspecifiedCount: Int
+)
 
 /**
  * One request in the list.
