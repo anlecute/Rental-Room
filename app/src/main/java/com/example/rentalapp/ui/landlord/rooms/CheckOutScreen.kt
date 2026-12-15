@@ -1,29 +1,43 @@
 package com.example.rentalapp.ui.landlord.rooms
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
+import com.example.rentalapp.R
 import com.example.rentalapp.ui.components.AppTextField
 import com.example.rentalapp.ui.components.AppTopBar
 import com.example.rentalapp.ui.components.PrimaryButton
 import com.example.rentalapp.ui.theme.AppBackground
+import com.example.rentalapp.ui.theme.AppSpacing
 import java.math.BigInteger
 import java.text.SimpleDateFormat
 import java.util.Locale
 
+// Predates the detekt limit. Its logic moves to a ViewModel with the target architecture.
+@Suppress("CyclomaticComplexMethod")
 @Composable
 fun CheckOutScreen(
+    modifier: Modifier = Modifier,
     room: RoomUiModel = RoomUiModel("", 0, 0),
     onBack: () -> Unit = {},
-    onConfirm: (RoomUiModel, String) -> Unit = { _, _ -> },
-    modifier: Modifier = Modifier
+    onConfirm: (RoomUiModel, String) -> Unit = { _, _ -> }
 ) {
     var date by rememberSaveable { mutableStateOf("") }
     var oldElectricity by rememberSaveable(room.number) {
@@ -86,60 +100,84 @@ fun CheckOutScreen(
     }
     val numeric = KeyboardOptions(keyboardType = KeyboardType.Number)
     Scaffold(modifier = modifier.fillMaxSize(), containerColor = AppBackground, topBar = {
-        AppTopBar("Check Out · ${room.number}", onBackClick = requestBack)
+        AppTopBar(
+            stringResource(R.string.check_out_room_title, room.number),
+            onBackClick = requestBack
+        )
     }) { padding ->
         Column(
             Modifier.fillMaxSize().padding(
                 padding
-            ).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            ).verticalScroll(rememberScrollState()).padding(AppSpacing.screen),
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.cardGap)
         ) {
             Text(
-                "${room.number}, Floor ${room.floor}",
+                stringResource(R.string.room_number_and_floor, room.number, room.floor),
                 style = MaterialTheme.typography.titleMedium
             )
-            Text("Tenant: ${room.tenant ?: "Not available"}")
-            Text("Check-in date: ${room.checkInDate ?: "Not available"}")
-            Text("Deposit: ${room.deposit?.let(::formatVnd) ?: "Not available"}")
+            Text(
+                stringResource(
+                    R.string.tenant_value,
+                    room.tenant ?: stringResource(R.string.not_available)
+                )
+            )
+            Text(
+                stringResource(
+                    R.string.check_in_date_value,
+                    room.checkInDate ?: stringResource(R.string.not_available)
+                )
+            )
+            Text(
+                stringResource(
+                    R.string.deposit_value,
+                    room.deposit?.let(::formatVnd) ?: stringResource(R.string.not_available)
+                )
+            )
             if (room.deposit ==
                 null
             ) {
                 Text(
-                    "Deposit is unavailable; settlement cannot be calculated.",
+                    stringResource(R.string.check_out_deposit_missing),
                     color = MaterialTheme.colorScheme.error
                 )
             }
             AppTextField(
                 value = roomDateDigits(date),
                 onValueChange = { date = formatRoomDate(it) },
-                label = "Check-out date",
-                placeholder = "dd/MM/yyyy",
+                label = stringResource(R.string.check_out_date),
+                placeholder = stringResource(R.string.date_placeholder),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 visualTransformation = RoomDateTransformation,
                 errorMessage = if (submitted &&
                     !dateOk
                 ) {
-                    "Enter a valid date on or after check-in"
+                    stringResource(R.string.check_out_date_invalid)
                 } else {
                     null
                 }
             )
-            Text("Inventory", style = MaterialTheme.typography.titleMedium)
-            Text("Inventory conditions will be available when the inventory module is connected.")
-            Text("Final Readings", style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.inventory_list_title),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(stringResource(R.string.check_out_inventory_unavailable))
+            Text(
+                stringResource(R.string.check_out_readings_section),
+                style = MaterialTheme.typography.titleMedium
+            )
             AppTextField(
                 oldElectricity,
                 {
                     oldElectricity = it
                 },
-                "Previous electricity (kWh)",
+                stringResource(R.string.check_out_previous_electricity),
                 enabled =
                     room.electricityReading == null,
                 keyboardOptions = numeric,
                 errorMessage = if (submitted &&
                     previousE == null
                 ) {
-                    "Enter a non-negative reading"
+                    stringResource(R.string.reading_invalid)
                 } else {
                     null
                 }
@@ -149,12 +187,12 @@ fun CheckOutScreen(
                 {
                     electricity = it
                 },
-                "Final electricity (kWh)",
+                stringResource(R.string.check_out_final_electricity),
                 keyboardOptions = numeric,
                 errorMessage = if (submitted &&
                     !eOk
                 ) {
-                    "Enter a reading at least as high as the previous one"
+                    stringResource(R.string.reading_too_low)
                 } else {
                     null
                 }
@@ -162,14 +200,14 @@ fun CheckOutScreen(
             AppTextField(
                 oldWater,
                 { oldWater = it },
-                "Previous water (m³)",
+                stringResource(R.string.check_out_previous_water),
                 enabled =
                     room.waterReading == null,
                 keyboardOptions = numeric,
                 errorMessage = if (submitted &&
                     previousW == null
                 ) {
-                    "Enter a non-negative reading"
+                    stringResource(R.string.reading_invalid)
                 } else {
                     null
                 }
@@ -179,29 +217,32 @@ fun CheckOutScreen(
                 {
                     water = it
                 },
-                "Final water (m³)",
+                stringResource(R.string.check_out_final_water),
                 keyboardOptions = numeric,
                 errorMessage = if (submitted &&
                     !wOk
                 ) {
-                    "Enter a reading at least as high as the previous one"
+                    stringResource(R.string.reading_too_low)
                 } else {
                     null
                 }
             )
-            Text("Settlement", style = MaterialTheme.typography.titleMedium)
-            Text("Enter agreed rates and charges. Do not include the same charge twice.")
+            Text(
+                stringResource(R.string.check_out_settlement),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(stringResource(R.string.check_out_settlement_hint))
             AppTextField(
                 electricityRate,
                 {
                     electricityRate = it
                 },
-                "Electricity rate (VND/kWh)",
+                stringResource(R.string.electricity_rate_label),
                 keyboardOptions = numeric,
                 errorMessage = if (submitted &&
                     eRate == null
                 ) {
-                    "Enter a non-negative amount"
+                    stringResource(R.string.amount_invalid)
                 } else {
                     null
                 }
@@ -211,12 +252,12 @@ fun CheckOutScreen(
                 {
                     waterRate = it
                 },
-                "Water rate (VND/m³)",
+                stringResource(R.string.water_rate_label),
                 keyboardOptions = numeric,
                 errorMessage = if (submitted &&
                     wRate == null
                 ) {
-                    "Enter a non-negative amount"
+                    stringResource(R.string.amount_invalid)
                 } else {
                     null
                 }
@@ -226,12 +267,12 @@ fun CheckOutScreen(
                 {
                     unpaid = it
                 },
-                "Other unpaid charges (VND)",
+                stringResource(R.string.check_out_unpaid_label),
                 keyboardOptions = numeric,
                 errorMessage = if (submitted &&
                     unpaidValue == null
                 ) {
-                    "Enter a non-negative amount"
+                    stringResource(R.string.amount_invalid)
                 } else {
                     null
                 }
@@ -241,34 +282,44 @@ fun CheckOutScreen(
                 {
                     deductions = it
                 },
-                "Agreed deductions (VND)",
+                stringResource(R.string.check_out_deductions_label),
                 keyboardOptions = numeric,
                 errorMessage = if (submitted &&
                     deductionsValue == null
                 ) {
-                    "Enter a non-negative amount"
+                    stringResource(R.string.amount_invalid)
                 } else {
                     null
                 }
             )
-            if (eOk) Text("Electricity used: ${finalE!! - previousE!!} kWh")
-            if (wOk) Text("Water used: ${finalW!! - previousW!!} m³")
+            if (eOk) {
+                Text(
+                    stringResource(R.string.electricity_used, (finalE!! - previousE!!).toString())
+                )
+            }
+            if (wOk) Text(stringResource(R.string.water_used, (finalW!! - previousW!!).toString()))
             if (eOk &&
                 eRate != null
             ) {
                 Text(
-                    "Electricity cost: ${BigInteger.valueOf(
-                        finalE!! - previousE!!
-                    ).multiply(BigInteger.valueOf(eRate))} VND"
+                    stringResource(
+                        R.string.electricity_cost,
+                        BigInteger.valueOf(
+                            finalE!! - previousE!!
+                        ).multiply(BigInteger.valueOf(eRate)).toString()
+                    )
                 )
             }
             if (wOk &&
                 wRate != null
             ) {
                 Text(
-                    "Water cost: ${BigInteger.valueOf(
-                        finalW!! - previousW!!
-                    ).multiply(BigInteger.valueOf(wRate))} VND"
+                    stringResource(
+                        R.string.water_cost,
+                        BigInteger.valueOf(
+                            finalW!! - previousW!!
+                        ).multiply(BigInteger.valueOf(wRate)).toString()
+                    )
                 )
             }
             if (balance !=
@@ -278,29 +329,35 @@ fun CheckOutScreen(
                     if (balance.signum() >=
                         0
                     ) {
-                        "Refund to tenant: $balance VND"
+                        stringResource(R.string.check_out_refund, balance.toString())
                     } else {
-                        "Amount due from tenant: ${balance.abs()} VND"
+                        stringResource(R.string.check_out_amount_due, balance.abs().toString())
                     },
                     style = MaterialTheme.typography.titleMedium
                 )
             }
-            PrimaryButton("Confirm Check-out", enabled = room.occupied, onClick = {
-                submitted = true
-                if (complete) {
-                    showConfirm =
-                        true
+            PrimaryButton(
+                stringResource(
+                    R.string.check_out_confirm
+                ),
+                enabled = room.occupied,
+                onClick = {
+                    submitted = true
+                    if (complete) {
+                        showConfirm =
+                            true
+                    }
                 }
-            })
+            )
         }
     }
     if (showConfirm) {
         AlertDialog(
             onDismissRequest = { showConfirm = false },
-            title = { Text("Confirm Check-out?") },
+            title = { Text(stringResource(R.string.check_out_confirm_title)) },
             text = {
                 Text(
-                    "This will save the rental history and mark ${room.number} as vacant on this device."
+                    stringResource(R.string.check_out_confirm_message, room.number)
                 )
             },
             confirmButton = {
@@ -319,9 +376,13 @@ fun CheckOutScreen(
                         ),
                         date
                     )
-                }) { Text("Confirm") }
+                }) { Text(stringResource(R.string.confirm)) }
             },
-            dismissButton = { TextButton(onClick = { showConfirm = false }) { Text("Cancel") } }
+            dismissButton = {
+                TextButton(onClick = {
+                    showConfirm = false
+                }) { Text(stringResource(R.string.cancel)) }
+            }
         )
     }
 }

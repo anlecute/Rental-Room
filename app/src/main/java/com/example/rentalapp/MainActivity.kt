@@ -6,22 +6,44 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import com.example.rentalapp.ui.components.AppTopBar
 import com.example.rentalapp.ui.components.LandlordTab
 import com.example.rentalapp.ui.landlord.bills.LandlordBillListScreen
 import com.example.rentalapp.ui.landlord.inventory.InventoryListScreen
 import com.example.rentalapp.ui.landlord.maintenance.LandlordMaintenanceListScreen
-import com.example.rentalapp.ui.landlord.rooms.*
+import com.example.rentalapp.ui.landlord.rooms.AddRoomScreen
+import com.example.rentalapp.ui.landlord.rooms.CheckInScreen
+import com.example.rentalapp.ui.landlord.rooms.CheckOutScreen
+import com.example.rentalapp.ui.landlord.rooms.LocalRoomStore
+import com.example.rentalapp.ui.landlord.rooms.RentalHistory
+import com.example.rentalapp.ui.landlord.rooms.RentalHistoryScreen
+import com.example.rentalapp.ui.landlord.rooms.RoomData
+import com.example.rentalapp.ui.landlord.rooms.RoomDetailsScreen
+import com.example.rentalapp.ui.landlord.rooms.RoomListScreen
+import com.example.rentalapp.ui.landlord.rooms.RoomSection
+import com.example.rentalapp.ui.landlord.rooms.RoomUiModel
 import com.example.rentalapp.ui.landlord.utilities.RoomUtilityRowUi
 import com.example.rentalapp.ui.landlord.utilities.UtilitiesListScreen
 import com.example.rentalapp.ui.landlord.utilities.UtilityReadingsScreen
+import com.example.rentalapp.ui.theme.AppSpacing
 import com.example.rentalapp.ui.theme.RentalAppTheme
 
 class MainActivity : ComponentActivity() {
@@ -33,16 +55,25 @@ class MainActivity : ComponentActivity() {
 }
 
 /** Local entry point until the team integrates its shared navigation and data source. */
+// Temporary entry point: Navigation Compose will replace it.
+@Suppress("CyclomaticComplexMethod")
 @Composable
 private fun RoomsApp() {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val store = remember { LocalRoomStore(context.applicationContext) }
     val loaded = remember { runCatching { store.load() } }
     if (loaded.isFailure) {
-        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
-            Text("Unable to load room data.", style = MaterialTheme.typography.titleLarge)
+        Column(
+            Modifier.fillMaxSize().padding(AppSpacing.large),
+            verticalArrangement = Arrangement.Center
+        ) {
             Text(
-                "Your existing data was not replaced. Please restart the app and check device storage."
+                stringResource(R.string.rooms_load_failed_title),
+                style = MaterialTheme.typography.titleLarge
+            )
+            Text(
+                stringResource(R.string.rooms_load_failed_message)
             )
         }
         return
@@ -52,22 +83,23 @@ private fun RoomsApp() {
     var previousScreen by rememberSaveable { mutableStateOf("list") }
     var selectedId by rememberSaveable { mutableStateOf("") }
     val selected = data.rooms.find { it.id == selectedId }
-    val unavailable: (
-        String
-    ) -> Unit = { Toast.makeText(context, "$it is not available yet", Toast.LENGTH_SHORT).show() }
+    fun toast(message: String, duration: Int = Toast.LENGTH_SHORT) =
+        Toast.makeText(context, message, duration).show()
+    fun unavailable(@StringRes name: Int) =
+        toast(resources.getString(R.string.feature_unavailable, resources.getString(name)))
     val onTab: (LandlordTab) -> Unit = { tab ->
         when (tab) {
-            LandlordTab.DASHBOARD -> unavailable("Dashboard")
+            LandlordTab.DASHBOARD -> unavailable(R.string.nav_dashboard)
             LandlordTab.ROOMS -> screen = "list"
             LandlordTab.UTILITIES -> screen = "utilities_list"
-            LandlordTab.BILLS -> unavailable("Bills")
-            LandlordTab.MAINTENANCE -> unavailable("Maintenance")
+            LandlordTab.BILLS -> unavailable(R.string.nav_bills)
+            LandlordTab.MAINTENANCE -> unavailable(R.string.nav_maintenance)
         }
     }
     fun back() {
         screen = when (screen) {
             "add", "details" -> "list"
-            "utility_readings", "Utilities" -> previousScreen
+            "utility_readings" -> previousScreen
             "utilities_list" -> "list"
             else -> "list"
         }
@@ -77,7 +109,7 @@ private fun RoomsApp() {
         data = next
         true
     } catch (_: Exception) {
-        Toast.makeText(context, "Could not save. Please try again.", Toast.LENGTH_LONG).show()
+        toast(resources.getString(R.string.save_failed), Toast.LENGTH_LONG)
         false
     }
     fun updateRoom(room: RoomUiModel): Boolean {
@@ -89,19 +121,17 @@ private fun RoomsApp() {
         "add" -> AddRoomScreen(existingRooms = data.rooms, onBack = { back() }, onSave = { room ->
             if (persist(data.copy(rooms = data.rooms + room))) {
                 screen = "list"
-                Toast.makeText(context, "Room added", Toast.LENGTH_SHORT).show()
+                toast(resources.getString(R.string.room_added))
             }
         })
 
-        "edit" -> if (selected !=
-            null
-        ) {
+        "edit" -> if (selected != null) {
             AddRoomScreen(existingRooms = data.rooms, roomToEdit = selected, onBack = {
                 back()
             }, onSave = {
                 if (updateRoom(it)) {
                     screen = "details"
-                    Toast.makeText(context, "Room updated", Toast.LENGTH_SHORT).show()
+                    toast(resources.getString(R.string.room_updated))
                 }
             })
         }
@@ -123,33 +153,30 @@ private fun RoomsApp() {
                         if (persist(data.copy(rooms = data.rooms.filterNot { it.id == room.id }))) {
                             selectedId = ""
                             screen = "list"
-                            Toast.makeText(context, "Room deleted", Toast.LENGTH_SHORT).show()
+                            toast(resources.getString(R.string.room_deleted))
                         }
                     } else {
-                        Toast.makeText(
-                            context,
-                            "This room cannot be deleted.",
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        toast(resources.getString(R.string.room_delete_blocked))
                     }
                 },
                 onSectionClick = { section ->
                     previousScreen = "details"
-                    screen = section
+                    screen = if (section == RoomSection.UTILITIES) {
+                        "utility_readings"
+                    } else {
+                        section.name
+                    }
                 },
                 onTabSelected = onTab
             )
         } else {
-            RoomListScreen(data.rooms, onAddRoom = { screen = "add" }, onRoomClick = {
-                selectedId =
-                    it.id
+            RoomListScreen(rooms = data.rooms, onAddRoom = { screen = "add" }, onRoomClick = {
+                selectedId = it.id
                 screen = "details"
             }, onTabSelected = onTab)
         }
 
-        "history" -> if (selected !=
-            null
-        ) {
+        "history" -> if (selected != null) {
             RentalHistoryScreen(
                 selected,
                 data.history.filter {
@@ -159,18 +186,14 @@ private fun RoomsApp() {
             )
         }
 
-        "checkin" -> if (selected !=
-            null
-        ) {
-            CheckInScreen(selected, onBack = { back() }, onConfirm = { updated ->
+        "checkin" -> if (selected != null) {
+            CheckInScreen(room = selected, onBack = { back() }, onConfirm = { updated ->
                 if (!selected.occupied && updateRoom(updated)) screen = "details"
             })
         }
 
-        "checkout" -> if (selected !=
-            null
-        ) {
-            CheckOutScreen(selected, onBack = { back() }, onConfirm = { updated, date ->
+        "checkout" -> if (selected != null) {
+            CheckOutScreen(room = selected, onBack = { back() }, onConfirm = { updated, date ->
                 val current = data.rooms.find { it.id == updated.id }
                 if (current != null && current.tenant != null) {
                     val record =
@@ -183,13 +206,7 @@ private fun RoomsApp() {
                         )
                     val next = data.copy(
                         rooms = data.rooms.map {
-                            if (it.id ==
-                                updated.id
-                            ) {
-                                updated
-                            } else {
-                                it
-                            }
+                            if (it.id == updated.id) updated else it
                         },
                         history = data.history + record
                     )
@@ -205,14 +222,33 @@ private fun RoomsApp() {
                         roomId = room.id,
                         roomNumber = room.number,
                         isRecorded = false,
-                        summaryText = if (room.occupied) "Tenant: ${room.tenant.orEmpty()}" else "Vacant"
+                        summaryText = if (room.occupied) {
+                            stringResource(R.string.tenant_value, room.tenant.orEmpty())
+                        } else {
+                            stringResource(R.string.room_status_vacant)
+                        }
                     )
                 }
             } else {
                 listOf(
-                    RoomUtilityRowUi("101", "101", true, "84 kWh • 6 m³ • 354,000 VND"),
-                    RoomUtilityRowUi("102", "102", false, "Not recorded yet"),
-                    RoomUtilityRowUi("201", "201", false, "Not recorded yet")
+                    RoomUtilityRowUi(
+                        "101",
+                        "101",
+                        true,
+                        stringResource(R.string.utilities_sample_recorded_summary)
+                    ),
+                    RoomUtilityRowUi(
+                        "102",
+                        "102",
+                        false,
+                        stringResource(R.string.utilities_sample_not_recorded)
+                    ),
+                    RoomUtilityRowUi(
+                        "201",
+                        "201",
+                        false,
+                        stringResource(R.string.utilities_sample_not_recorded)
+                    )
                 )
             },
             onRoomClick = { roomId ->
@@ -223,38 +259,47 @@ private fun RoomsApp() {
             onTabSelected = onTab
         )
 
-        "utility_readings", "Utilities" -> {
+        "utility_readings" -> {
             val targetRoom = selected ?: data.rooms.find { it.id == selectedId }
             UtilityReadingsScreen(
                 roomNumber = targetRoom?.number ?: "102",
                 onBackClick = { back() },
                 onSaveReadingsClick = { _, _, _ ->
-                    Toast.makeText(
-                        context,
-                        "Saved readings for Room ${targetRoom?.number ?: "102"}",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    toast(
+                        resources.getString(
+                            R.string.utility_readings_saved,
+                            targetRoom?.number ?: "102"
+                        )
+                    )
                     back()
                 }
             )
         }
 
-        "Inventory", "Bills", "Maintenance" -> {
+        RoomSection.INVENTORY.name, RoomSection.BILLS.name, RoomSection.MAINTENANCE.name -> {
+            val section = RoomSection.valueOf(screen)
             Scaffold(topBar = {
-                AppTopBar("$screen · ${selected?.number.orEmpty()}", onBackClick = { back() })
+                AppTopBar(
+                    stringResource(
+                        R.string.room_section_title,
+                        stringResource(section.labelRes),
+                        selected?.number.orEmpty()
+                    ),
+                    onBackClick = { back() }
+                )
             }) { padding ->
                 val modifier = Modifier.padding(padding)
-                when (screen) {
-                    "Inventory" -> InventoryListScreen(modifier)
-                    "Bills" -> LandlordBillListScreen(modifier)
-                    "Maintenance" -> LandlordMaintenanceListScreen(modifier)
+                when (section) {
+                    RoomSection.INVENTORY -> InventoryListScreen(modifier)
+                    RoomSection.BILLS -> LandlordBillListScreen(modifier)
+                    RoomSection.MAINTENANCE -> LandlordMaintenanceListScreen(modifier)
+                    RoomSection.UTILITIES -> Unit // Opens utility_readings instead.
                 }
             }
         }
 
-        else -> RoomListScreen(data.rooms, onAddRoom = { screen = "add" }, onRoomClick = {
-            selectedId =
-                it.id
+        else -> RoomListScreen(rooms = data.rooms, onAddRoom = { screen = "add" }, onRoomClick = {
+            selectedId = it.id
             screen = "details"
         }, onTabSelected = onTab)
     }

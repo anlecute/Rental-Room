@@ -3,6 +3,7 @@ package com.example.rentalapp.ui.landlord.rooms
 import android.content.Context
 import android.util.AtomicFile
 import java.io.File
+import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Locale
 import org.json.JSONArray
@@ -41,7 +42,7 @@ class LocalRoomStore(context: Context) {
         try {
             output.write(root.toString().toByteArray(Charsets.UTF_8))
             file.finishWrite(output)
-        } catch (error: Exception) {
+        } catch (error: IOException) {
             file.failWrite(output)
             throw error
         }
@@ -112,37 +113,40 @@ class LocalRoomStore(context: Context) {
     private fun fromIso(value: String?) = convertDate(value, "yyyy-MM-dd", "dd/MM/yyyy")
 }
 
+private const val SAMPLE_RENT = 3_000_000L
+private const val SAMPLE_DEPOSIT = 3_000_000L
+
 private fun sampleRooms() = listOf(
     RoomUiModel(
         "P.101",
-        1,
-        3000000,
+        floor = 1,
+        monthlyRent = SAMPLE_RENT,
         tenant = "Tran Thi Mai",
         checkInDate = "01/12/2026",
-        deposit = 3000000,
+        deposit = SAMPLE_DEPOSIT,
         paymentStatus = "Unpaid"
     ),
     RoomUiModel(
         "P.102",
-        1,
-        3000000,
+        floor = 1,
+        monthlyRent = SAMPLE_RENT,
         tenant = "Le Minh Tuan",
         checkInDate = "01/12/2026",
-        deposit = 3000000,
+        deposit = SAMPLE_DEPOSIT,
         paymentStatus = "Paid"
     ),
-    RoomUiModel("P.103", 1, 3000000),
-    RoomUiModel("P.201", 2, 3000000, tenant = "Pham Thu Ha"),
-    RoomUiModel("P.202", 2, 3000000, tenant = "Hoang Thi Lan"),
+    RoomUiModel("P.103", floor = 1, monthlyRent = SAMPLE_RENT),
+    RoomUiModel("P.201", floor = 2, monthlyRent = SAMPLE_RENT, tenant = "Pham Thu Ha"),
+    RoomUiModel("P.202", floor = 2, monthlyRent = SAMPLE_RENT, tenant = "Hoang Thi Lan"),
     RoomUiModel(
         "P.203",
-        2,
-        3000000,
+        floor = 2,
+        monthlyRent = SAMPLE_RENT,
         tenant = "Nguyen Van An",
         checkInDate = "01/12/2026",
-        deposit = 3000000,
+        deposit = SAMPLE_DEPOSIT,
         paymentStatus = "Unpaid"
     ),
-    RoomUiModel("P.301", 3, 3000000, tenant = "Dang Bao Ngoc"),
-    RoomUiModel("P.302", 3, 3000000)
+    RoomUiModel("P.301", floor = 3, monthlyRent = SAMPLE_RENT, tenant = "Dang Bao Ngoc"),
+    RoomUiModel("P.302", floor = 3, monthlyRent = SAMPLE_RENT)
 )

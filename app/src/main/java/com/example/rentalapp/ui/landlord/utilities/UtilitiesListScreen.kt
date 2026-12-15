@@ -28,9 +28,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.example.rentalapp.R
 import com.example.rentalapp.ui.components.AppTopBar
 import com.example.rentalapp.ui.components.LandlordBottomBar
@@ -47,13 +47,6 @@ import com.example.rentalapp.ui.theme.TextPrimary
 import com.example.rentalapp.ui.theme.TextSecondary
 import com.example.rentalapp.ui.theme.WarningBackground
 import com.example.rentalapp.ui.theme.WarningText
-
-data class RoomUtilityRowUi(
-    val roomId: String,
-    val roomNumber: String,
-    val isRecorded: Boolean,
-    val summaryText: String
-)
 
 @Composable
 fun UtilitiesListScreen(
@@ -101,8 +94,9 @@ fun UtilitiesListScreen(
                         )
                         Spacer(modifier = Modifier.height(AppSpacing.small))
                         Text(
-                            text = stringResource(
-                                R.string.utilities_recorded_count,
+                            text = pluralStringResource(
+                                R.plurals.utilities_recorded_count,
+                                totalCount,
                                 recordedCount,
                                 totalCount
                             ),
@@ -158,7 +152,10 @@ fun UtilitiesListScreen(
                         Box(
                             modifier = Modifier
                                 .background(badgeBg, RoundedCornerShape(AppSizes.inputRadius))
-                                .padding(horizontal = 10.dp, vertical = AppSpacing.small)
+                                .padding(
+                                    horizontal = AppSpacing.badgeHorizontal,
+                                    vertical = AppSpacing.small
+                                )
                         ) {
                             Text(
                                 text = badgeText,

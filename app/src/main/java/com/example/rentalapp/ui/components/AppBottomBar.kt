@@ -103,7 +103,7 @@ private fun AppBottomBar(modifier: Modifier = Modifier, content: @Composable Row
             .background(CardBackground)
             .navigationBarsPadding()
     ) {
-        HorizontalDivider(thickness = 1.dp, color = NavBorder)
+        HorizontalDivider(thickness = AppSizes.dividerThickness, color = NavBorder)
         NavigationBar(
             containerColor = CardBackground,
             tonalElevation = 0.dp,
