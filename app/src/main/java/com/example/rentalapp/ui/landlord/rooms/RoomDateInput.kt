@@ -6,8 +6,7 @@ import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 
 /** Keep up to eight ASCII digits, including when a formatted date is pasted. */
-internal fun roomDateDigits(value: String): String =
-    value.filter { it in '0'..'9' }.take(8)
+internal fun roomDateDigits(value: String): String = value.filter { it in '0'..'9' }.take(8)
 
 internal fun formatRoomDate(value: String): String {
     val digits = roomDateDigits(value)

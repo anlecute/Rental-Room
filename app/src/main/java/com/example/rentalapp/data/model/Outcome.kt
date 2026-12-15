@@ -10,5 +10,5 @@ sealed interface Outcome<out T> {
 /** Expected data failures. The UI layer maps each one to a string resource. */
 enum class DataError {
     /** No record has the requested id. */
-    NOT_FOUND,
+    NOT_FOUND
 }

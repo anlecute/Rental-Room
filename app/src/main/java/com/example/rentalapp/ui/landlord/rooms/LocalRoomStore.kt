@@ -2,11 +2,11 @@ package com.example.rentalapp.ui.landlord.rooms
 
 import android.content.Context
 import android.util.AtomicFile
-import org.json.JSONArray
-import org.json.JSONObject
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Locale
+import org.json.JSONArray
+import org.json.JSONObject
 
 data class RoomData(val rooms: List<RoomUiModel>, val history: List<RentalHistory>)
 
@@ -50,14 +50,31 @@ class LocalRoomStore(context: Context) {
     private fun roomJson(r: RoomUiModel) = JSONObject()
         .put("id", r.id).put("number", r.number).put("floor", r.floor).put("rent", r.monthlyRent)
         .put("area", r.area ?: JSONObject.NULL).put("description", r.description)
-        .put("tenant", r.tenant ?: JSONObject.NULL).put("checkInDate", toIso(r.checkInDate) ?: JSONObject.NULL)
-        .put("deposit", r.deposit ?: JSONObject.NULL).put("paymentStatus", r.paymentStatus ?: JSONObject.NULL)
+        .put("tenant", r.tenant ?: JSONObject.NULL).put(
+            "checkInDate",
+            toIso(r.checkInDate) ?: JSONObject.NULL
+        )
+        .put("deposit", r.deposit ?: JSONObject.NULL).put(
+            "paymentStatus",
+            r.paymentStatus ?: JSONObject.NULL
+        )
         .put("phone", r.phone ?: JSONObject.NULL).put("nationalId", r.nationalId ?: JSONObject.NULL)
-        .put("electricity", r.electricityReading ?: JSONObject.NULL).put("water", r.waterReading ?: JSONObject.NULL)
+        .put("electricity", r.electricityReading ?: JSONObject.NULL).put(
+            "water",
+            r.waterReading ?: JSONObject.NULL
+        )
 
     private fun readRoom(o: JSONObject) = RoomUiModel(
         number = o.getString("number"), floor = o.getInt("floor"), monthlyRent = o.getLong("rent"),
-        area = if (o.isNull("area")) null else o.getDouble("area"), description = o.getString("description"),
+        area = if (o.isNull(
+                "area"
+            )
+        ) {
+            null
+        } else {
+            o.getDouble("area")
+        },
+        description = o.getString("description"),
         tenant = o.optionalString("tenant"), checkInDate = fromIso(o.optionalString("checkInDate")),
         deposit = o.optionalLong("deposit"), paymentStatus = o.optionalString("paymentStatus"),
         phone = o.optionalString("phone"), nationalId = o.optionalString("nationalId"),
@@ -65,17 +82,26 @@ class LocalRoomStore(context: Context) {
         id = o.getString("id")
     )
 
-    private fun historyJson(h: RentalHistory) = JSONObject().put("roomId", h.roomId).put("tenant", h.tenant)
-        .put("checkInDate", toIso(h.checkInDate) ?: JSONObject.NULL).put("checkOutDate", toIso(h.checkOutDate))
-        .put("deposit", h.deposit ?: JSONObject.NULL)
+    private fun historyJson(h: RentalHistory) =
+        JSONObject().put("roomId", h.roomId).put("tenant", h.tenant)
+            .put(
+                "checkInDate",
+                toIso(h.checkInDate) ?: JSONObject.NULL
+            ).put("checkOutDate", toIso(h.checkOutDate))
+            .put("deposit", h.deposit ?: JSONObject.NULL)
 
     private fun readHistory(o: JSONObject) = RentalHistory(
-        o.getString("roomId"), o.getString("tenant"), fromIso(o.optionalString("checkInDate")),
-        requireNotNull(fromIso(o.getString("checkOutDate"))), o.optionalLong("deposit")
+        o.getString("roomId"),
+        o.getString("tenant"),
+        fromIso(o.optionalString("checkInDate")),
+        requireNotNull(fromIso(o.getString("checkOutDate"))),
+        o.optionalLong("deposit")
     )
 
-    private fun JSONObject.optionalString(key: String): String? = if (isNull(key)) null else getString(key)
-    private fun JSONObject.optionalLong(key: String): Long? = if (isNull(key)) null else getLong(key)
+    private fun JSONObject.optionalString(key: String): String? =
+        if (isNull(key)) null else getString(key)
+    private fun JSONObject.optionalLong(key: String): Long? =
+        if (isNull(key)) null else getLong(key)
 
     private fun convertDate(value: String?, from: String, to: String): String? {
         if (value == null) return null
@@ -87,12 +113,36 @@ class LocalRoomStore(context: Context) {
 }
 
 private fun sampleRooms() = listOf(
-    RoomUiModel("P.101", 1, 3000000, tenant = "Tran Thi Mai", checkInDate = "01/12/2026", deposit = 3000000, paymentStatus = "Unpaid"),
-    RoomUiModel("P.102", 1, 3000000, tenant = "Le Minh Tuan", checkInDate = "01/12/2026", deposit = 3000000, paymentStatus = "Paid"),
+    RoomUiModel(
+        "P.101",
+        1,
+        3000000,
+        tenant = "Tran Thi Mai",
+        checkInDate = "01/12/2026",
+        deposit = 3000000,
+        paymentStatus = "Unpaid"
+    ),
+    RoomUiModel(
+        "P.102",
+        1,
+        3000000,
+        tenant = "Le Minh Tuan",
+        checkInDate = "01/12/2026",
+        deposit = 3000000,
+        paymentStatus = "Paid"
+    ),
     RoomUiModel("P.103", 1, 3000000),
     RoomUiModel("P.201", 2, 3000000, tenant = "Pham Thu Ha"),
     RoomUiModel("P.202", 2, 3000000, tenant = "Hoang Thi Lan"),
-    RoomUiModel("P.203", 2, 3000000, tenant = "Nguyen Van An", checkInDate = "01/12/2026", deposit = 3000000, paymentStatus = "Unpaid"),
+    RoomUiModel(
+        "P.203",
+        2,
+        3000000,
+        tenant = "Nguyen Van An",
+        checkInDate = "01/12/2026",
+        deposit = 3000000,
+        paymentStatus = "Unpaid"
+    ),
     RoomUiModel("P.301", 3, 3000000, tenant = "Dang Bao Ngoc"),
     RoomUiModel("P.302", 3, 3000000)
 )

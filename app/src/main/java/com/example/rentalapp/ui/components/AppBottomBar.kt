@@ -96,10 +96,7 @@ fun TenantBottomBar(
 }
 
 @Composable
-private fun AppBottomBar(
-    modifier: Modifier = Modifier,
-    content: @Composable RowScope.() -> Unit
-) {
+private fun AppBottomBar(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     Column(
         modifier = modifier
             .fillMaxWidth()

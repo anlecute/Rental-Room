@@ -37,11 +37,29 @@ fun RoomDetailsScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = AppBackground,
-        topBar = { AppTopBar("${room.number}, Floor ${room.floor}", onBackClick = onBack, actions = { Text(if (room.occupied) "Occupied" else "Vacant", modifier = Modifier.padding(end = 16.dp)) }) },
+        topBar = {
+            AppTopBar("${room.number}, Floor ${room.floor}", onBackClick = onBack, actions = {
+                Text(
+                    if (room.occupied) "Occupied" else "Vacant",
+                    modifier = Modifier.padding(end = 16.dp)
+                )
+            })
+        },
         bottomBar = { LandlordBottomBar(LandlordTab.ROOMS, onTabSelected) }
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Column(Modifier.fillMaxWidth().background(CardBackground, RoundedCornerShape(20.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(
+            Modifier.fillMaxSize().padding(
+                padding
+            ).verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Column(
+                Modifier.fillMaxWidth().background(
+                    CardBackground,
+                    RoundedCornerShape(20.dp)
+                ).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
                 DetailRow("Tenant", room.tenant ?: "Vacant")
                 DetailRow("Monthly rent", formatVnd(room.monthlyRent))
                 room.area?.let { DetailRow("Area", "$it m²") }
@@ -52,22 +70,51 @@ fun RoomDetailsScreen(
                     DetailRow("Payment status", room.paymentStatus ?: "Not available")
                 }
             }
-            Column(Modifier.fillMaxWidth().background(CardBackground, RoundedCornerShape(20.dp)).padding(16.dp)) {
-                Text("Room Management", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
+            Column(
+                Modifier.fillMaxWidth().background(
+                    CardBackground,
+                    RoundedCornerShape(20.dp)
+                ).padding(16.dp)
+            ) {
+                Text(
+                    "Room Management",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
                 listOf("Inventory", "Utilities", "Bills", "Maintenance").forEach { section ->
-                    Row(Modifier.fillMaxWidth().clickable { onSectionClick(section) }.padding(vertical = 14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Row(
+                        Modifier.fillMaxWidth().clickable {
+                            onSectionClick(section)
+                        }.padding(vertical = 14.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
                         Text(section)
-                        Icon(Icons.Default.ChevronRight, contentDescription = "Open $section", tint = TextSecondary)
+                        Icon(
+                            Icons.Default.ChevronRight,
+                            contentDescription = "Open $section",
+                            tint = TextSecondary
+                        )
                     }
                 }
             }
-            if (room.occupied) SecondaryButton("Check Out", onClick = onCheckOut)
-            else PrimaryButton("Check In", onClick = onCheckIn)
+            if (room.occupied) {
+                SecondaryButton("Check Out", onClick = onCheckOut)
+            } else {
+                PrimaryButton("Check In", onClick = onCheckIn)
+            }
             SecondaryButton("Edit Room", onClick = onEdit)
             SecondaryButton("Rental History", onClick = onHistory)
-            DestructiveButton("Delete Room", onClick = { confirmDelete = true }, enabled = !room.occupied && !hasHistory)
-            if (room.occupied) Text("Occupied rooms cannot be deleted.", color = TextSecondary)
-            else if (hasHistory) Text("Rooms with rental history cannot be deleted.", color = TextSecondary)
+            DestructiveButton(
+                "Delete Room",
+                onClick = { confirmDelete = true },
+                enabled =
+                    !room.occupied && !hasHistory
+            )
+            if (room.occupied) {
+                Text("Occupied rooms cannot be deleted.", color = TextSecondary)
+            } else if (hasHistory) {
+                Text("Rooms with rental history cannot be deleted.", color = TextSecondary)
+            }
         }
     }
     if (confirmDelete) {
@@ -75,7 +122,12 @@ fun RoomDetailsScreen(
             onDismissRequest = { confirmDelete = false },
             title = { Text("Delete room?") },
             text = { Text("Delete ${room.number}? This cannot be undone.") },
-            confirmButton = { TextButton(onClick = { confirmDelete = false; onDelete() }) { Text("Delete") } },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    onDelete()
+                }) { Text("Delete") }
+            },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } }
         )
     }

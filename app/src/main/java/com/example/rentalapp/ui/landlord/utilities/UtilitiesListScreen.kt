@@ -138,7 +138,10 @@ fun UtilitiesListScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = stringResource(R.string.utilities_room_label, room.roomNumber),
+                                text = stringResource(
+                                    R.string.utilities_room_label,
+                                    room.roomNumber
+                                ),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = TextPrimary
                             )

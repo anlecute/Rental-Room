@@ -9,6 +9,8 @@ import com.example.rentalapp.ui.components.ScreenPlaceholder
 // Owner: Member 3. Replace this placeholder with the screen implementation.
 @Composable
 fun LandlordBillListScreen(modifier: Modifier = Modifier) {
-    ScreenPlaceholder(title = stringResource(R.string.landlord_bill_list_title), modifier = modifier)
+    ScreenPlaceholder(
+        title = stringResource(R.string.landlord_bill_list_title),
+        modifier = modifier
+    )
 }
-

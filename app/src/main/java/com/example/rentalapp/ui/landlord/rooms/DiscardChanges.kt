@@ -20,8 +20,15 @@ internal fun rememberFormBack(isDirty: Boolean, onBack: () -> Unit): () -> Unit 
             onDismissRequest = { showDialog = false },
             title = { Text("Discard changes?") },
             text = { Text("Your unsaved changes will be lost.") },
-            confirmButton = { TextButton(onClick = { showDialog = false; onBack() }) { Text("Discard") } },
-            dismissButton = { TextButton(onClick = { showDialog = false }) { Text("Keep Editing") } }
+            confirmButton = {
+                TextButton(onClick = {
+                    showDialog = false
+                    onBack()
+                }) { Text("Discard") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDialog = false }) { Text("Keep Editing") }
+            }
         )
     }
     return requestBack

@@ -1,10 +1,10 @@
 package com.example.rentalapp.data.model
 
+import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
-import java.time.Instant
 
 class MaintenanceRequestTest {
     private val createdAt = Instant.parse("2026-12-01T00:00:00Z")
@@ -16,9 +16,10 @@ class MaintenanceRequestTest {
             itemName = "Other",
             itemCondition = null,
             description = "Leaking tap",
-            createdAt = createdAt,
+            createdAt = createdAt
         )
-    private val newRequest = NewMaintenanceRequest(roomId = "room-a", itemName = "Other", description = "Leaking tap")
+    private val newRequest =
+        NewMaintenanceRequest(roomId = "room-a", itemName = "Other", description = "Leaking tap")
 
     @Test
     fun `request defaults to pending with null costs and notes`() {

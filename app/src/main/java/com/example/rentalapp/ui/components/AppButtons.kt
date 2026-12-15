@@ -35,7 +35,9 @@ fun PrimaryButton(
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier.then(if (fullWidth) Modifier.fillMaxWidth() else Modifier).heightIn(min = AppSizes.buttonHeight),
+        modifier = modifier.then(
+            if (fullWidth) Modifier.fillMaxWidth() else Modifier
+        ).heightIn(min = AppSizes.buttonHeight),
         enabled = enabled && !isLoading,
         shape = RoundedCornerShape(AppSizes.buttonRadius),
         colors = ButtonDefaults.buttonColors(
@@ -62,7 +64,9 @@ fun SecondaryButton(
 ) {
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier.then(if (fullWidth) Modifier.fillMaxWidth() else Modifier).heightIn(min = AppSizes.buttonHeight),
+        modifier = modifier.then(
+            if (fullWidth) Modifier.fillMaxWidth() else Modifier
+        ).heightIn(min = AppSizes.buttonHeight),
         enabled = enabled && !isLoading,
         shape = RoundedCornerShape(AppSizes.buttonRadius),
         border = BorderStroke(
@@ -93,7 +97,9 @@ fun DestructiveButton(
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier.then(if (fullWidth) Modifier.fillMaxWidth() else Modifier).heightIn(min = AppSizes.buttonHeight),
+        modifier = modifier.then(
+            if (fullWidth) Modifier.fillMaxWidth() else Modifier
+        ).heightIn(min = AppSizes.buttonHeight),
         enabled = enabled && !isLoading,
         shape = RoundedCornerShape(AppSizes.buttonRadius),
         colors = ButtonDefaults.buttonColors(

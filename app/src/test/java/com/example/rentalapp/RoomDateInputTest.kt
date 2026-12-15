@@ -23,7 +23,9 @@ class RoomDateInputTest {
     @Test
     fun cursorOffsetsStayValidAroundSeparators() {
         for (length in 0..8) {
-            val transformed = RoomDateTransformation.filter(AnnotatedString("12052026".take(length)))
+            val transformed = RoomDateTransformation.filter(
+                AnnotatedString("12052026".take(length))
+            )
             for (offset in 0..length) {
                 val visual = transformed.offsetMapping.originalToTransformed(offset)
                 assertTrue(visual in 0..transformed.text.length)

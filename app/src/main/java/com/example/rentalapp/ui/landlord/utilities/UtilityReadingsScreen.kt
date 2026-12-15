@@ -81,7 +81,9 @@ fun UtilityReadingsScreen(
     val currentElectricity = currentElectricityInput.toLongOrNull()
     val currentWater = currentWaterInput.toLongOrNull()
 
-    val electricityUsage = if (currentElectricity != null && currentElectricity >= previousElectricityReading) {
+    val electricityUsage = if (currentElectricity != null &&
+        currentElectricity >= previousElectricityReading
+    ) {
         currentElectricity - previousElectricityReading
     } else {
         0L
@@ -170,13 +172,16 @@ fun UtilityReadingsScreen(
                                 AppTextField(
                                     value = currentElectricityInput,
                                     onValueChange = { input ->
-                                        currentElectricityInput = input.filter { ch -> ch.isDigit() }
+                                        currentElectricityInput =
+                                            input.filter { ch -> ch.isDigit() }
                                         electricityError = null
                                     },
                                     label = "New Reading",
                                     placeholder = "Enter reading",
                                     errorMessage = electricityError,
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Number
+                                    )
                                 )
                             }
                         }
@@ -240,7 +245,9 @@ fun UtilityReadingsScreen(
                                     label = "New Reading",
                                     placeholder = "Enter reading",
                                     errorMessage = waterError,
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Number
+                                    )
                                 )
                             }
                         }
@@ -283,7 +290,10 @@ fun UtilityReadingsScreen(
                         )
 
                         SummaryLine(
-                            label = stringResource(R.string.utility_summary_electricity, electricityUsage),
+                            label = stringResource(
+                                R.string.utility_summary_electricity,
+                                electricityUsage
+                            ),
                             value = formatVnd(electricityCost)
                         )
                         SummaryLine(
@@ -341,10 +351,7 @@ fun UtilityReadingsScreen(
 }
 
 @Composable
-private fun SummaryLine(
-    label: String,
-    value: String
-) {
+private fun SummaryLine(label: String, value: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
