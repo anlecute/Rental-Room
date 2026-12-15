@@ -9,6 +9,9 @@ Owner: Nam. Reusable UI for every screen. Do not copy these into a module.
 | `AppButtons.kt` | `PrimaryButton`, `SecondaryButton`, `DestructiveButton` | Shared buttons; all support `enabled` and `isLoading` |
 | `AppTextField.kt` | `AppTextField` | Label above the field, error below, 56dp high |
 | `AppDropdown.kt` | `AppDropdown` | Read-only field plus menu |
+| `StatusBadge.kt` | `StatusBadge` | Status pill; `StatusTone` sets the colors |
+| `ScreenStates.kt` | `LoadingIndicator`, `EmptyState`, `ErrorState` | Full-size screen states; `ErrorState` has a Try Again button |
+| `MoneyFormat.kt` | `formatVnd` | Formats a `Long` as `3,574,500 VND` |
 | `ScreenPlaceholder.kt` | `ScreenPlaceholder` | Temporary; not an application screen |
 
 Rules:
@@ -18,6 +21,5 @@ Rules:
 - Put user-facing text in `strings.xml`.
 - Add a `@Preview` when you change a component.
 
-Not built yet: `StatusBadge`, `InfoCard`, `SummaryCard`, `ListItemRow`,
-`FilterChipRow`, `ConfirmationDialog`, `EmptyState`, `LoadingIndicator`,
-`ErrorState`.
+Not built yet: `InfoCard`, `SummaryCard`, `ListItemRow`, `FilterChipRow`,
+`ConfirmationDialog`.

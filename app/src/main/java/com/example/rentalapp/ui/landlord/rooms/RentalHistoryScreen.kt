@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.example.rentalapp.R
 import com.example.rentalapp.ui.components.AppTopBar
+import com.example.rentalapp.ui.components.formatVnd
 import com.example.rentalapp.ui.theme.AppBackground
 import com.example.rentalapp.ui.theme.AppSizes
 import com.example.rentalapp.ui.theme.AppSpacing

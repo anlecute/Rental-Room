@@ -27,6 +27,3 @@ data class RentalHistory(
     val checkOutDate: String,
     val deposit: Long?
 )
-
-internal fun formatVnd(amount: Long): String =
-    "${java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(amount)} VND"

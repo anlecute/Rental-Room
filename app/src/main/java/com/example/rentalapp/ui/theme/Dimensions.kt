@@ -39,4 +39,5 @@ object AppSizes {
     val compactCardRadius = 16.dp
     val thumbnail = 46.dp
     val thumbnailRadius = 10.dp
+    val badgeMinWidth = 84.dp
 }
