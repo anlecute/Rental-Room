@@ -1,15 +1,11 @@
 package com.example.rentalapp.ui.landlord.utilities
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,13 +18,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.example.rentalapp.R
 import com.example.rentalapp.ui.components.AppTextField
 import com.example.rentalapp.ui.components.AppTopBar
@@ -39,7 +36,6 @@ import com.example.rentalapp.ui.theme.AppSpacing
 import com.example.rentalapp.ui.theme.CardBackground
 import com.example.rentalapp.ui.theme.Primary
 import com.example.rentalapp.ui.theme.RentalAppTheme
-import com.example.rentalapp.ui.theme.SubCardBackground
 import com.example.rentalapp.ui.theme.TextPrimary
 import com.example.rentalapp.ui.theme.TextSecondary
 import java.text.NumberFormat
@@ -54,12 +50,12 @@ private fun formatVnd(amount: Long): String {
 @Composable
 fun UtilityReadingsScreen(
     modifier: Modifier = Modifier,
-    roomNumber: String = "102",
+    roomNumber: String = "203",
     billingMonth: String = "12/2026",
-    previousElectricityReading: Long = 1240L,
-    previousWaterReading: Long = 85L,
+    previousElectricityReading: Long = 1245L,
+    previousWaterReading: Long = 87L,
     electricityRate: Long = 3500L,
-    waterRate: Long = 15000L,
+    waterRate: Long = 18000L,
     onBackClick: () -> Unit = {},
     onSaveReadingsClick: (
         currentElectricity: Long,
@@ -67,10 +63,20 @@ fun UtilityReadingsScreen(
         totalUtilityCost: Long
     ) -> Unit = { _, _, _ -> }
 ) {
-    var currentElectricityInput by remember { mutableStateOf("") }
-    var currentWaterInput by remember { mutableStateOf("") }
-    var electricityError by remember { mutableStateOf<String?>(null) }
-    var waterError by remember { mutableStateOf<String?>(null) }
+    var currentElectricityInput by rememberSaveable(roomNumber) {
+        mutableStateOf("")
+    }
+
+    var currentWaterInput by rememberSaveable(roomNumber) {
+        mutableStateOf("")
+    }
+
+    var electricityError by rememberSaveable(roomNumber) {
+        mutableStateOf<String?>(null)
+    }
+    var waterError by rememberSaveable(roomNumber) {
+        mutableStateOf<String?>(null)
+    }
 
     val currentElectricity = currentElectricityInput.toLongOrNull()
     val currentWater = currentWaterInput.toLongOrNull()
@@ -111,8 +117,16 @@ fun UtilityReadingsScreen(
         containerColor = AppBackground,
         topBar = {
             AppTopBar(
-                title = stringResource(R.string.utility_readings_title),
-                onBackClick = onBackClick
+                title = "Utilities · Room $roomNumber",
+                onBackClick = onBackClick,
+                actions = {
+                    Text(
+                        text = billingMonth,
+                        color = CardBackground,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(end = 16.dp)
+                    )
+                }
             )
         }
     ) { innerPadding ->
@@ -123,45 +137,7 @@ fun UtilityReadingsScreen(
             contentPadding = PaddingValues(AppSpacing.screen),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.cardGap)
         ) {
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = cardShape,
-                    colors = CardDefaults.cardColors(containerColor = CardBackground)
-                ) {
-                    Column(modifier = Modifier.padding(AppSpacing.screen)) {
-                        Text(
-                            text = stringResource(
-                                R.string.utility_readings_room_month,
-                                roomNumber,
-                                billingMonth
-                            ),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = TextPrimary
-                        )
-                        Spacer(modifier = Modifier.height(AppSpacing.medium))
-                        Text(
-                            text = stringResource(
-                                R.string.utility_readings_prev_electricity,
-                                previousElectricityReading,
-                                formattedElectricityRate
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary
-                        )
-                        Text(
-                            text = stringResource(
-                                R.string.utility_readings_prev_water,
-                                previousWaterReading,
-                                formattedWaterRate
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary
-                        )
-                    }
-                }
-            }
-
+            // Card 1: Electricity
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -170,47 +146,126 @@ fun UtilityReadingsScreen(
                 ) {
                     Column(
                         modifier = Modifier.padding(AppSpacing.screen),
-                        verticalArrangement = Arrangement.spacedBy(AppSpacing.cardGap)
+                        verticalArrangement = Arrangement.spacedBy(AppSpacing.medium)
                     ) {
                         Text(
-                            text = stringResource(R.string.utility_readings_enter_section),
+                            text = "Electricity",
                             style = MaterialTheme.typography.titleMedium,
                             color = TextPrimary
                         )
 
-                        AppTextField(
-                            value = currentElectricityInput,
-                            onValueChange = {
-                                currentElectricityInput = it.filter { ch -> ch.isDigit() }
-                                electricityError = null
-                            },
-                            label = stringResource(R.string.utility_readings_current_electricity_label),
-                            placeholder = stringResource(
-                                R.string.utility_readings_min_placeholder,
-                                previousElectricityReading
-                            ),
-                            errorMessage = electricityError,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(AppSpacing.medium)
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                AppTextField(
+                                    value = previousElectricityReading.toString(),
+                                    onValueChange = {},
+                                    label = "Previous Reading",
+                                    readOnly = true
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                AppTextField(
+                                    value = currentElectricityInput,
+                                    onValueChange = { input ->
+                                        currentElectricityInput = input.filter { ch -> ch.isDigit() }
+                                        electricityError = null
+                                    },
+                                    label = "New Reading",
+                                    placeholder = "Enter reading",
+                                    errorMessage = electricityError,
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                )
+                            }
+                        }
 
-                        AppTextField(
-                            value = currentWaterInput,
-                            onValueChange = {
-                                currentWaterInput = it.filter { ch -> ch.isDigit() }
-                                waterError = null
-                            },
-                            label = stringResource(R.string.utility_readings_current_water_label),
-                            placeholder = stringResource(
-                                R.string.utility_readings_min_placeholder,
-                                previousWaterReading
-                            ),
-                            errorMessage = waterError,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "$electricityUsage kWh × $formattedElectricityRate",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = TextSecondary
+                            )
+                            Text(
+                                text = formatVnd(electricityCost),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = Primary
+                            )
+                        }
                     }
                 }
             }
 
+            // Card 2: Water
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = cardShape,
+                    colors = CardDefaults.cardColors(containerColor = CardBackground)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(AppSpacing.screen),
+                        verticalArrangement = Arrangement.spacedBy(AppSpacing.medium)
+                    ) {
+                        Text(
+                            text = "Water",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = TextPrimary
+                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(AppSpacing.medium)
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                AppTextField(
+                                    value = previousWaterReading.toString(),
+                                    onValueChange = {},
+                                    label = "Previous Reading",
+                                    readOnly = true
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                AppTextField(
+                                    value = currentWaterInput,
+                                    onValueChange = { input ->
+                                        currentWaterInput = input.filter { ch -> ch.isDigit() }
+                                        waterError = null
+                                    },
+                                    label = "New Reading",
+                                    placeholder = "Enter reading",
+                                    errorMessage = waterError,
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                )
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "$waterUsage m³ × $formattedWaterRate",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = TextSecondary
+                            )
+                            Text(
+                                text = formatVnd(waterCost),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = Primary
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Card 3: Total Utility Cost
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -236,33 +291,27 @@ fun UtilityReadingsScreen(
                             value = formatVnd(waterCost)
                         )
 
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(SubCardBackground, RoundedCornerShape(AppSizes.inputRadius))
-                                .padding(AppSpacing.medium)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.utility_summary_total),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = TextPrimary
-                                )
-                                Text(
-                                    text = formatVnd(totalUtilityCost),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = Primary
-                                )
-                            }
+                            Text(
+                                text = stringResource(R.string.utility_summary_total),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = TextPrimary
+                            )
+                            Text(
+                                text = formatVnd(totalUtilityCost),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = Primary
+                            )
                         }
                     }
                 }
             }
 
+            // Save Readings Button
             item {
                 PrimaryButton(
                     text = stringResource(R.string.utility_save_readings),

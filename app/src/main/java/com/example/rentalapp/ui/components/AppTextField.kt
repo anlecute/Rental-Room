@@ -35,7 +35,7 @@ import com.example.rentalapp.ui.theme.TextSecondary
 
 /**
  * Single-line text input with a label above the field.
- * States: default, focused, error, disabled.
+ * States: default, focused, error, disabled, readOnly.
  */
 @Composable
 fun AppTextField(
@@ -46,6 +46,7 @@ fun AppTextField(
     placeholder: String? = null,
     errorMessage: String? = null,
     enabled: Boolean = true,
+    readOnly: Boolean = false,
     singleLine: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     trailingIcon: @Composable (() -> Unit)? = null,
@@ -57,6 +58,7 @@ fun AppTextField(
             onValueChange = onValueChange,
             modifier = Modifier.fillMaxWidth().heightIn(min = AppSizes.inputHeight),
             enabled = enabled,
+            readOnly = readOnly,
             isError = errorMessage != null,
             singleLine = singleLine,
             keyboardOptions = keyboardOptions,

@@ -17,7 +17,9 @@ import com.example.rentalapp.ui.components.AppTopBar
 import com.example.rentalapp.ui.components.LandlordTab
 import com.example.rentalapp.ui.landlord.rooms.*
 import com.example.rentalapp.ui.landlord.inventory.InventoryListScreen
+import com.example.rentalapp.ui.landlord.utilities.UtilitiesListScreen
 import com.example.rentalapp.ui.landlord.utilities.UtilityReadingsScreen
+import com.example.rentalapp.ui.landlord.utilities.RoomUtilityRowUi
 import com.example.rentalapp.ui.landlord.bills.LandlordBillListScreen
 import com.example.rentalapp.ui.landlord.maintenance.LandlordMaintenanceListScreen
 import com.example.rentalapp.ui.theme.RentalAppTheme
@@ -45,11 +47,27 @@ private fun RoomsApp() {
     }
     var data by remember { mutableStateOf(loaded.getOrThrow()) }
     var screen by rememberSaveable { mutableStateOf("list") }
+    var previousScreen by rememberSaveable { mutableStateOf("list") }
     var selectedId by rememberSaveable { mutableStateOf("") }
     val selected = data.rooms.find { it.id == selectedId }
     val unavailable: (String) -> Unit = { Toast.makeText(context, "$it is not available yet", Toast.LENGTH_SHORT).show() }
-    val onTab: (LandlordTab) -> Unit = { if (it != LandlordTab.ROOMS) unavailable(it.name) }
-    fun back() { screen = if (screen == "add" || screen == "details") "list" else "details" }
+    val onTab: (LandlordTab) -> Unit = { tab ->
+        when (tab) {
+            LandlordTab.DASHBOARD -> unavailable("Dashboard")
+            LandlordTab.ROOMS -> screen = "list"
+            LandlordTab.UTILITIES -> screen = "utilities_list"
+            LandlordTab.BILLS -> unavailable("Bills")
+            LandlordTab.MAINTENANCE -> unavailable("Maintenance")
+        }
+    }
+    fun back() {
+        screen = when (screen) {
+            "add", "details" -> "list"
+            "utility_readings", "Utilities" -> previousScreen
+            "utilities_list" -> "list"
+            else -> "list"
+        }
+    }
     fun persist(next: RoomData): Boolean {
         return try {
             store.save(next)
@@ -93,7 +111,10 @@ private fun RoomsApp() {
                     }
                 } else Toast.makeText(context, "This room cannot be deleted.", Toast.LENGTH_SHORT).show()
             },
-            onSectionClick = { screen = it },
+            onSectionClick = { section ->
+                previousScreen = "details"
+                screen = section
+            },
             onTabSelected = onTab
         ) else RoomListScreen(data.rooms, onAddRoom = { screen = "add" }, onRoomClick = { selectedId = it.id; screen = "details" }, onTabSelected = onTab)
         "history" -> if (selected != null) RentalHistoryScreen(selected, data.history.filter { it.roomId == selected.id }, onBack = { back() })
@@ -108,12 +129,44 @@ private fun RoomsApp() {
                 if (persist(next)) screen = "details"
             }
         })
-        "Inventory", "Utilities", "Bills", "Maintenance" -> {
+        "utilities_list" -> UtilitiesListScreen(
+            rooms = if (data.rooms.isNotEmpty()) {
+                data.rooms.map { room ->
+                    RoomUtilityRowUi(
+                        roomId = room.id,
+                        roomNumber = room.number,
+                        isRecorded = false,
+                        summaryText = if (room.occupied) "Tenant: ${room.tenant.orEmpty()}" else "Vacant"
+                    )
+                }
+            } else listOf(
+                RoomUtilityRowUi("101", "101", true, "84 kWh • 6 m³ • 354,000 VND"),
+                RoomUtilityRowUi("102", "102", false, "Not recorded yet"),
+                RoomUtilityRowUi("201", "201", false, "Not recorded yet")
+            ),
+            onRoomClick = { roomId ->
+                selectedId = roomId
+                previousScreen = "utilities_list"
+                screen = "utility_readings"
+            },
+            onTabSelected = onTab
+        )
+        "utility_readings", "Utilities" -> {
+            val targetRoom = selected ?: data.rooms.find { it.id == selectedId }
+            UtilityReadingsScreen(
+                roomNumber = targetRoom?.number ?: "102",
+                onBackClick = { back() },
+                onSaveReadingsClick = { _, _, _ ->
+                    Toast.makeText(context, "Saved readings for Room ${targetRoom?.number ?: "102"}", Toast.LENGTH_SHORT).show()
+                    back()
+                }
+            )
+        }
+        "Inventory", "Bills", "Maintenance" -> {
             Scaffold(topBar = { AppTopBar("$screen · ${selected?.number.orEmpty()}", onBackClick = { back() }) }) { padding ->
                 val modifier = Modifier.padding(padding)
                 when (screen) {
                     "Inventory" -> InventoryListScreen(modifier)
-                    "Utilities" -> UtilityReadingsScreen(modifier)
                     "Bills" -> LandlordBillListScreen(modifier)
                     "Maintenance" -> LandlordMaintenanceListScreen(modifier)
                 }

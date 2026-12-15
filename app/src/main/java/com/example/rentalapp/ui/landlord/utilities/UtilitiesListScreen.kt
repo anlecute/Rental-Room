@@ -33,6 +33,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.rentalapp.R
 import com.example.rentalapp.ui.components.AppTopBar
+import com.example.rentalapp.ui.components.LandlordBottomBar
+import com.example.rentalapp.ui.components.LandlordTab
 import com.example.rentalapp.ui.theme.AppBackground
 import com.example.rentalapp.ui.theme.AppSizes
 import com.example.rentalapp.ui.theme.AppSpacing
@@ -60,7 +62,8 @@ fun UtilitiesListScreen(
     recordedCount: Int = 1,
     totalCount: Int = 3,
     rooms: List<RoomUtilityRowUi> = sampleRooms(),
-    onRoomClick: (roomId: String) -> Unit = {}
+    onRoomClick: (roomId: String) -> Unit = {},
+    onTabSelected: (LandlordTab) -> Unit = {}
 ) {
     val cardShape = RoundedCornerShape(AppSizes.cardRadius)
 
@@ -69,6 +72,12 @@ fun UtilitiesListScreen(
         containerColor = AppBackground,
         topBar = {
             AppTopBar(title = stringResource(R.string.utilities_list_title))
+        },
+        bottomBar = {
+            LandlordBottomBar(
+                selectedTab = LandlordTab.UTILITIES,
+                onTabSelected = onTabSelected
+            )
         }
     ) { innerPadding ->
         LazyColumn(
