@@ -53,21 +53,6 @@ Tất cả đường dẫn dưới đây tính từ `app/src/main/java/com/examp
 
 Để chạy project: mở thư mục project bằng Android Studio, cài Android SDK phù hợp với cấu hình Gradle, đồng bộ Gradle và chạy cấu hình `app` trên emulator hoặc thiết bị Android. Gradle wrapper, Android Gradle Plugin và SDK có thể cần phiên bản JDK phù hợp; kiểm tra thông báo đồng bộ của Android Studio nếu môi trường chưa sẵn sàng.
 
-### Kiểm tra code trước khi push
-
-```sh
-./gradlew installGitHooks               # chạy một lần sau khi clone: cài pre-push hook
-./gradlew ktlintFormat                  # tự động sửa định dạng code
-./gradlew ktlintCheck detekt lint       # các bước kiểm tra mà hook chạy
-./gradlew :lint-rules:test              # test cho các lint rule riêng của project
-```
-
-- Hook chạy `ktlintCheck detekt lint` trên code trong thư mục làm việc và chặn push nếu có lỗi. Trên Windows, hook chạy bằng `sh` đi kèm Git for Windows, không cần mở Git Bash.
-- Hook cần JDK: dùng `JAVA_HOME` hoặc `java` trong `PATH`, nếu không có thì tìm JDK đi kèm Android Studio.
-- Có thể bỏ qua hook bằng `git push --no-verify`, nên người review vẫn cần kiểm tra các lệnh trên đã pass trước khi approve.
-- Text hiển thị đặt trong `strings.xml`; màu, `dp` và `sp` đặt trong `ui/theme`. Module `lint-rules` báo lỗi khi viết trực tiếp trong composable (trừ `@Preview`).
-- Mỗi `@Suppress` hoặc lint `ignore` cần một comment giải thích lý do. Không dùng baseline.
-
 ## Vai trò và điều hướng
 
 | Vai trò      | Chức năng                                                         |

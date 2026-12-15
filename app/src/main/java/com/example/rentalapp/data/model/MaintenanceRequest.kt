@@ -26,7 +26,7 @@ data class MaintenanceRequest(
     val status: MaintenanceStatus = MaintenanceStatus.PENDING,
     val estimatedCost: Long? = null,
     val actualCost: Long? = null,
-    val resolutionNotes: String? = null
+    val resolutionNotes: String? = null,
 ) {
     init {
         require(id.isNotBlank()) { "id is blank" }
@@ -49,7 +49,7 @@ data class NewMaintenanceRequest(
     val description: String,
     val itemId: String? = null,
     val itemCondition: ItemCondition? = null,
-    val estimatedCost: Long? = null
+    val estimatedCost: Long? = null,
 ) {
     init {
         requireValidReport(roomId, itemName, description, estimatedCost)
@@ -60,7 +60,7 @@ private fun requireValidReport(
     roomId: String,
     itemName: String,
     description: String,
-    estimatedCost: Long?
+    estimatedCost: Long?,
 ) {
     require(roomId.isNotBlank()) { "roomId is blank" }
     require(itemName.isNotBlank()) { "itemName is blank" }

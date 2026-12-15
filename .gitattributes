@@ -1,6 +1,0 @@
-# Same line endings on every OS: ktlint formats to LF, and Git Bash can't run CRLF shell scripts.
-*.kt text eol=lf
-*.kts text eol=lf
-gradlew text eol=lf
-scripts/git-hooks/* text eol=lf
-*.bat text eol=crlf

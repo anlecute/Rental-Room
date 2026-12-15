@@ -33,6 +33,6 @@ interface MaintenanceRepository {
         id: String,
         status: MaintenanceStatus,
         actualCost: Long?,
-        resolutionNotes: String?
+        resolutionNotes: String?,
     ): Outcome<MaintenanceRequest>
 }

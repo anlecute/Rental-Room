@@ -24,4 +24,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "Rental App"
 include(":app")
-include(":lint-rules")

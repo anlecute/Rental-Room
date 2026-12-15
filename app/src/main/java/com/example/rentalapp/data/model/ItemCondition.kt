@@ -4,5 +4,5 @@ package com.example.rentalapp.data.model
 enum class ItemCondition {
     GOOD,
     DAMAGED,
-    LOST
+    LOST,
 }

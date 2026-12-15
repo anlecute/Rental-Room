@@ -9,8 +9,6 @@ import com.example.rentalapp.ui.components.ScreenPlaceholder
 // Owner: Member 2. Replace this placeholder with the screen implementation.
 @Composable
 fun InventoryItemFormScreen(modifier: Modifier = Modifier) {
-    ScreenPlaceholder(
-        title = stringResource(R.string.inventory_item_form_title),
-        modifier = modifier
-    )
+    ScreenPlaceholder(title = stringResource(R.string.inventory_item_form_title), modifier = modifier)
 }
+

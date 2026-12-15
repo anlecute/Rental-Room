@@ -96,14 +96,17 @@ fun TenantBottomBar(
 }
 
 @Composable
-private fun AppBottomBar(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+private fun AppBottomBar(
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit
+) {
     Column(
         modifier = modifier
             .fillMaxWidth()
             .background(CardBackground)
             .navigationBarsPadding()
     ) {
-        HorizontalDivider(thickness = AppSizes.dividerThickness, color = NavBorder)
+        HorizontalDivider(thickness = 1.dp, color = NavBorder)
         NavigationBar(
             containerColor = CardBackground,
             tonalElevation = 0.dp,

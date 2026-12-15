@@ -3,18 +3,10 @@ package com.example.rentalapp.ui.theme
 import androidx.compose.ui.unit.dp
 
 object AppSpacing {
-    val hairline = 2.dp
     val small = 4.dp
     val medium = 8.dp
-    val badgeHorizontal = 10.dp
-    val compact = 12.dp
-    val rowVertical = 14.dp
     val screen = 16.dp
     val cardGap = 16.dp
-    val large = 24.dp
-
-    /** Keeps the last list row clear of a floating action button. */
-    val fabClearance = 88.dp
 }
 
 object AppSizes {
@@ -30,13 +22,4 @@ object AppSizes {
     val cardRadius = 20.dp
     val inputRadius = 12.dp
     val buttonRadius = 14.dp
-    val buttonBorder = 1.5.dp
-    val buttonHorizontalPadding = 20.dp
-    val buttonVerticalPadding = 12.dp
-    val buttonProgress = 20.dp
-    val buttonProgressStroke = 2.dp
-    val dividerThickness = 1.dp
-    val compactCardRadius = 16.dp
-    val thumbnail = 46.dp
-    val thumbnailRadius = 10.dp
 }

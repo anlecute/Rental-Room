@@ -46,10 +46,7 @@ fun AppTopBar(
         modifier = modifier,
         navigationIcon = {
             if (onBackClick != null) {
-                IconButton(
-                    onClick = onBackClick,
-                    modifier = Modifier.size(AppSizes.minTouchTarget)
-                ) {
+                IconButton(onClick = onBackClick, modifier = Modifier.size(AppSizes.minTouchTarget)) {
                     Icon(
                         imageVector = Icons.Filled.ChevronLeft,
                         contentDescription = stringResource(R.string.go_back),

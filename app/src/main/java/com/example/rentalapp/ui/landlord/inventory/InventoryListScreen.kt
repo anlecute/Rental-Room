@@ -11,3 +11,4 @@ import com.example.rentalapp.ui.components.ScreenPlaceholder
 fun InventoryListScreen(modifier: Modifier = Modifier) {
     ScreenPlaceholder(title = stringResource(R.string.inventory_list_title), modifier = modifier)
 }
+

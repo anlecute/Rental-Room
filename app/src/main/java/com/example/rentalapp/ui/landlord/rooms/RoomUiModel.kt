@@ -28,5 +28,4 @@ data class RentalHistory(
     val deposit: Long?
 )
 
-internal fun formatVnd(amount: Long): String =
-    "${java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(amount)} VND"
+internal fun formatVnd(amount: Long): String = "${java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(amount)} VND"
