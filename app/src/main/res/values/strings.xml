@@ -27,6 +27,8 @@
     <string name="landlord_report_issue_title">Report Issue</string>
     <string name="tenant_maintenance_list_title">Maintenance</string>
     <string name="tenant_report_issue_title">Report Issue</string>
+    <string name="maintenance_status_pending">Pending</string>
+    <string name="maintenance_status_completed">Completed</string>
 
     <!-- Utilities module strings -->
     <string name="utilities_month">Month: %1$s</string>
