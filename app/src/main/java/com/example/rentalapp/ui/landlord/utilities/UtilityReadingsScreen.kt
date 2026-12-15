@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -41,6 +42,7 @@ import java.text.NumberFormat
 import java.util.Locale
 
 @Composable
+@ReadOnlyComposable
 private fun formatVnd(amount: Long): String {
     val formatter = NumberFormat.getNumberInstance(Locale.US)
     return stringResource(R.string.utility_vnd_format, formatter.format(amount))

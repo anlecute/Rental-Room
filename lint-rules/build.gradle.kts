@@ -39,3 +39,8 @@ tasks.jar {
         attributes("Lint-Registry-v2" to "com.example.rentalapp.lint.RentalAppIssueRegistry")
     }
 }
+
+// The plain detekt task skips every rule that needs type information, such as UnusedPrivateFunction.
+tasks.named("detekt") {
+    dependsOn("detektMain", "detektTest")
+}

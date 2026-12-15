@@ -86,3 +86,8 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
+
+// The plain detekt task skips every rule that needs type information, such as UnusedPrivateFunction.
+tasks.named("detekt") {
+    dependsOn("detektDebug", "detektDebugUnitTest", "detektDebugAndroidTest")
+}

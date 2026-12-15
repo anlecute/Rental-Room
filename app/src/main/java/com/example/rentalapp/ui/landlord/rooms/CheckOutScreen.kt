@@ -41,10 +41,10 @@ fun CheckOutScreen(
 ) {
     var date by rememberSaveable { mutableStateOf("") }
     var oldElectricity by rememberSaveable(room.number) {
-        mutableStateOf(room.electricityReading?.toString() ?: "")
+        mutableStateOf(room.electricityReading?.toString().orEmpty())
     }
     var oldWater by rememberSaveable(room.number) {
-        mutableStateOf(room.waterReading?.toString() ?: "")
+        mutableStateOf(room.waterReading?.toString().orEmpty())
     }
     var electricity by rememberSaveable { mutableStateOf("") }
     var water by rememberSaveable { mutableStateOf("") }
@@ -58,8 +58,8 @@ fun CheckOutScreen(
         listOf(date, electricity, water, electricityRate, waterRate, unpaid, deductions).any {
             it.isNotEmpty()
         } ||
-            oldElectricity != (room.electricityReading?.toString() ?: "") ||
-            oldWater != (room.waterReading?.toString() ?: "")
+            oldElectricity != room.electricityReading?.toString().orEmpty() ||
+            oldWater != room.waterReading?.toString().orEmpty()
     val requestBack = rememberFormBack(dirty, onBack)
     fun amount(s: String): Long? = s.toLongOrNull()?.takeIf { it >= 0 }
     val previousE = amount(oldElectricity)
@@ -85,16 +85,16 @@ fun CheckOutScreen(
             deductionsValue != null &&
             room.deposit != null
     val balance = if (complete) {
-        BigInteger.valueOf(room.deposit!!)
+        BigInteger.valueOf(room.deposit)
             .subtract(
-                BigInteger.valueOf(finalE!! - previousE!!).multiply(BigInteger.valueOf(eRate!!))
+                BigInteger.valueOf(finalE - previousE).multiply(BigInteger.valueOf(eRate))
             )
             .subtract(
-                BigInteger.valueOf(finalW!! - previousW!!).multiply(BigInteger.valueOf(wRate!!))
+                BigInteger.valueOf(finalW - previousW).multiply(BigInteger.valueOf(wRate))
             )
             .subtract(
-                BigInteger.valueOf(unpaidValue!!)
-            ).subtract(BigInteger.valueOf(deductionsValue!!))
+                BigInteger.valueOf(unpaidValue)
+            ).subtract(BigInteger.valueOf(deductionsValue))
     } else {
         null
     }
@@ -294,10 +294,10 @@ fun CheckOutScreen(
             )
             if (eOk) {
                 Text(
-                    stringResource(R.string.electricity_used, (finalE!! - previousE!!).toString())
+                    stringResource(R.string.electricity_used, (finalE - previousE).toString())
                 )
             }
-            if (wOk) Text(stringResource(R.string.water_used, (finalW!! - previousW!!).toString()))
+            if (wOk) Text(stringResource(R.string.water_used, (finalW - previousW).toString()))
             if (eOk &&
                 eRate != null
             ) {
@@ -305,7 +305,7 @@ fun CheckOutScreen(
                     stringResource(
                         R.string.electricity_cost,
                         BigInteger.valueOf(
-                            finalE!! - previousE!!
+                            finalE - previousE
                         ).multiply(BigInteger.valueOf(eRate)).toString()
                     )
                 )
@@ -317,7 +317,7 @@ fun CheckOutScreen(
                     stringResource(
                         R.string.water_cost,
                         BigInteger.valueOf(
-                            finalW!! - previousW!!
+                            finalW - previousW
                         ).multiply(BigInteger.valueOf(wRate)).toString()
                     )
                 )

@@ -33,25 +33,26 @@ fun AddRoomScreen(
     onSave: (RoomUiModel) -> Unit = {},
     roomToEdit: RoomUiModel? = null
 ) {
-    var number by rememberSaveable(roomToEdit?.id) { mutableStateOf(roomToEdit?.number ?: "") }
+    var number by rememberSaveable(roomToEdit?.id) { mutableStateOf(roomToEdit?.number.orEmpty()) }
     var floor by rememberSaveable(roomToEdit?.id) {
-        mutableStateOf(roomToEdit?.floor?.toString() ?: "")
+        mutableStateOf(roomToEdit?.floor?.toString().orEmpty())
     }
     var area by rememberSaveable(roomToEdit?.id) {
-        mutableStateOf(roomToEdit?.area?.toString() ?: "")
+        mutableStateOf(roomToEdit?.area?.toString().orEmpty())
     }
     var rent by rememberSaveable(roomToEdit?.id) {
-        mutableStateOf(roomToEdit?.monthlyRent?.toString() ?: "")
+        mutableStateOf(roomToEdit?.monthlyRent?.toString().orEmpty())
     }
     var description by rememberSaveable(roomToEdit?.id) {
-        mutableStateOf(roomToEdit?.description ?: "")
+        mutableStateOf(roomToEdit?.description.orEmpty())
     }
     var submitted by rememberSaveable { mutableStateOf(false) }
     val dirty =
-        number != (roomToEdit?.number ?: "") || floor != (roomToEdit?.floor?.toString() ?: "") ||
-            area != (roomToEdit?.area?.toString() ?: "") ||
-            rent != (roomToEdit?.monthlyRent?.toString() ?: "") ||
-            description != (roomToEdit?.description ?: "")
+        number != roomToEdit?.number.orEmpty() ||
+            floor != roomToEdit?.floor?.toString().orEmpty() ||
+            area != roomToEdit?.area?.toString().orEmpty() ||
+            rent != roomToEdit?.monthlyRent?.toString().orEmpty() ||
+            description != roomToEdit?.description.orEmpty()
     val requestBack = rememberFormBack(dirty, onBack)
     val numberError = when {
         number.isBlank() -> stringResource(R.string.room_number_required)
@@ -63,9 +64,7 @@ fun AddRoomScreen(
 
         else -> null
     }
-    val floorError = if (floor.toIntOrNull() == null ||
-        floor.toIntOrNull()!! < 0
-    ) {
+    val floorError = if ((floor.toIntOrNull() ?: -1) < 0) {
         stringResource(R.string.room_floor_invalid)
     } else {
         null
@@ -77,9 +76,7 @@ fun AddRoomScreen(
     } else {
         null
     }
-    val rentError = if (rent.toLongOrNull() == null ||
-        rent.toLongOrNull()!! < 0
-    ) {
+    val rentError = if ((rent.toLongOrNull() ?: -1) < 0) {
         stringResource(R.string.room_rent_invalid)
     } else {
         null
