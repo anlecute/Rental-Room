@@ -11,6 +11,8 @@ import java.time.Instant
  * @property itemId id of the inventory item, or `null` for a category that has none, such as "Other".
  * @property itemName name of the item or category when it was reported.
  * @property itemCondition reported condition, or `null` when the reporter didn't give one.
+ * @throws IllegalArgumentException if the id, room id, item name or description is blank, or a cost is
+ * negative.
  */
 data class MaintenanceRequest(
     val id: String,
@@ -33,7 +35,14 @@ data class MaintenanceRequest(
     }
 }
 
-/** What a Landlord or Tenant enters to report a problem. See [MaintenanceRequest] for the fields. */
+/**
+ * What a Landlord or Tenant enters to report a problem. See [MaintenanceRequest] for the fields.
+ *
+ * Forms must validate their input before creating this.
+ *
+ * @throws IllegalArgumentException if the room id, item name or description is blank, or the cost is
+ * negative.
+ */
 data class NewMaintenanceRequest(
     val roomId: String,
     val itemName: String,

@@ -6,12 +6,14 @@ import com.example.rentalapp.data.model.MaintenanceRequest
 import com.example.rentalapp.data.model.MaintenanceStatus
 import com.example.rentalapp.data.model.NewMaintenanceRequest
 import com.example.rentalapp.data.model.Outcome
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -145,6 +147,40 @@ class InMemoryMaintenanceRepositoryTest {
             runTest { repository.updateRequest("missing", MaintenanceStatus.COMPLETED, -1, null) }
         }
     }
+
+    @Test
+    fun `open observers receive added and updated requests`() =
+        runTest {
+            val all = mutableListOf<List<MaintenanceRequest>>()
+            val room = mutableListOf<List<MaintenanceRequest>>()
+            backgroundScope.launch { repository.observeRequests().toList(all) }
+            backgroundScope.launch { repository.observeRequestsForRoom("room-a").toList(room) }
+            runCurrent()
+
+            repository.addRequest(NewMaintenanceRequest("room-a", "Other", "Leaking tap"))
+            runCurrent()
+            val added = storedRequest("new-1")
+            repository.updateRequest("new-1", MaintenanceStatus.COMPLETED, 1_000, null)
+            runCurrent()
+            val completed = storedRequest("new-1")
+
+            assertEquals(listOf(listOf(newer, older), listOf(added, newer, older), listOf(completed, newer, older)), all)
+            assertEquals(listOf(listOf(older), listOf(added, older), listOf(completed, older)), room)
+        }
+
+    @Test
+    fun `requests added at the same time from several threads are all kept`() =
+        runTest {
+            val repository = InMemoryMaintenanceRepository(initialRequests = emptyList())
+
+            withContext(Dispatchers.Default) {
+                repeat(1_000) {
+                    launch { repository.addRequest(NewMaintenanceRequest("room-a", "Other", "Leaking tap")) }
+                }
+            }
+
+            assertEquals(1_000, repository.observeRequests().first().size)
+        }
 
     @Test
     fun `room observer receives its own changes and ignores other rooms`() =
