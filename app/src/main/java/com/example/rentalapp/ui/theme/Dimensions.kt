@@ -40,4 +40,7 @@ object AppSizes {
     val thumbnail = 46.dp
     val thumbnailRadius = 10.dp
     val badgeMinWidth = 84.dp
+
+    /** Below this height, such as a phone in landscape, fixed bars leave too little room. */
+    val shortWindowHeight = 480.dp
 }
