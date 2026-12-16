@@ -1,5 +1,6 @@
 package com.example.rentalapp.ui.landlord.maintenance
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.rentalapp.data.model.DataError
@@ -24,6 +25,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel(assistedFactory = MaintenanceDetailsViewModel.Factory::class)
 class MaintenanceDetailsViewModel @AssistedInject constructor(
     @Assisted private val requestId: String,
+    private val savedState: SavedStateHandle,
     private val maintenanceRepository: MaintenanceRepository,
     private val roomNumberRepository: RoomNumberRepository
 ) : ViewModel() {
@@ -94,9 +96,19 @@ class MaintenanceDetailsViewModel @AssistedInject constructor(
 
     private suspend fun contentOf(request: MaintenanceRequest): MaintenanceDetailsUiState =
         roomNumberRepository.observeRoomNumbers()
-            .map<_, MaintenanceDetailsUiState> { request.toContent(it[request.roomId]) }
+            .map<_, MaintenanceDetailsUiState> { roomNumbers ->
+                val content = request.toContent(roomNumbers[request.roomId])
+                content.copy(form = content.savedForm.withSavedEdits())
+            }
             .catch { emit(MaintenanceDetailsUiState.Error) }
             .first()
+
+    /** Puts back what was typed before the system stopped the app in the background. */
+    private fun MaintenanceUpdateForm.withSavedEdits() = MaintenanceUpdateForm(
+        status = savedState.get<String>(STATUS_KEY)?.let(MaintenanceStatus::valueOf) ?: status,
+        actualCost = savedState[ACTUAL_COST_KEY] ?: actualCost,
+        resolutionNotes = savedState[RESOLUTION_NOTES_KEY] ?: resolutionNotes
+    )
 
     /** The content, unless it is being saved or is already saved. */
     private fun editableContent(): MaintenanceDetailsUiState.Content? =
@@ -106,13 +118,23 @@ class MaintenanceDetailsViewModel @AssistedInject constructor(
     private fun edit(
         change: (MaintenanceDetailsUiState.Content) -> MaintenanceDetailsUiState.Content
     ) {
-        editableContent()?.let { mutableUiState.value = change(it) }
+        val content = change(editableContent() ?: return)
+        mutableUiState.value = content
+        savedState[STATUS_KEY] = content.form.status.name
+        savedState[ACTUAL_COST_KEY] = content.form.actualCost
+        savedState[RESOLUTION_NOTES_KEY] = content.form.resolutionNotes
     }
 
     /** Creates the ViewModel for one request. */
     @AssistedFactory
     interface Factory {
         fun create(requestId: String): MaintenanceDetailsViewModel
+    }
+
+    private companion object {
+        const val STATUS_KEY = "status"
+        const val ACTUAL_COST_KEY = "actual_cost"
+        const val RESOLUTION_NOTES_KEY = "resolution_notes"
     }
 }
 

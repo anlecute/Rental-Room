@@ -1,5 +1,6 @@
 package com.example.rentalapp.ui.landlord.maintenance
 
+import androidx.lifecycle.SavedStateHandle
 import com.example.rentalapp.data.model.DataError
 import com.example.rentalapp.data.model.ItemCondition
 import com.example.rentalapp.data.model.MaintenanceRequest
@@ -85,6 +86,7 @@ class MaintenanceDetailsViewModelTest {
         val elsewhere = stored.copy(roomId = "deleted-room")
         val viewModel = MaintenanceDetailsViewModel(
             elsewhere.id,
+            SavedStateHandle(),
             InMemoryMaintenanceRepository(initialRequests = listOf(elsewhere)),
             rooms
         )
@@ -244,8 +246,33 @@ class MaintenanceDetailsViewModelTest {
         assertEquals(1, repository.updateCalls)
     }
 
-    private fun viewModel(requestId: String = stored.id) =
-        MaintenanceDetailsViewModel(requestId, repository, rooms)
+    @Test
+    fun `edits come back after the process is recreated`() = runTest {
+        val savedState = SavedStateHandle()
+        val viewModel = viewModel(savedState = savedState)
+        advanceUntilIdle()
+        viewModel.changeStatus(MaintenanceStatus.COMPLETED)
+        viewModel.changeActualCost("80000")
+        viewModel.changeResolutionNotes("New blades")
+
+        val recreated = viewModel(savedState = savedState)
+        advanceUntilIdle()
+
+        assertEquals(
+            MaintenanceUpdateForm(MaintenanceStatus.COMPLETED, "80000", "New blades"),
+            recreated.content.form
+        )
+        assertEquals(
+            MaintenanceUpdateForm(MaintenanceStatus.PENDING, "", ""),
+            recreated.content.savedForm
+        )
+        assertTrue(recreated.content.hasUnsavedChanges)
+    }
+
+    private fun viewModel(
+        requestId: String = stored.id,
+        savedState: SavedStateHandle = SavedStateHandle()
+    ) = MaintenanceDetailsViewModel(requestId, savedState, repository, rooms)
 
     private fun TestScope.loadedViewModel() = viewModel().also { advanceUntilIdle() }
 

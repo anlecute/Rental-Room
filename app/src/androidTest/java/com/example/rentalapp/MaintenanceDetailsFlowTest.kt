@@ -1,5 +1,6 @@
 package com.example.rentalapp
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -8,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import org.junit.Rule
 import org.junit.Test
@@ -40,12 +42,19 @@ class MaintenanceDetailsFlowTest {
         composeRule.onNodeWithText("Maintenance").performClick()
         composeRule.onNodeWithText("Ceiling fan").performClick()
         costField().performScrollTo().performTextInput("45000")
-        composeRule.onNodeWithText("Update Request").performClick()
+        clickUpdateRequest()
 
         composeRule.onNodeWithText("45,000 VND", substring = true).assertIsDisplayed()
 
         composeRule.onNodeWithText("Ceiling fan").performClick()
         composeRule.onNodeWithText("45000").assertExists()
+    }
+
+    /** Doesn't tap a position, because the opening keyboard still moves the button. */
+    private fun clickUpdateRequest() {
+        composeRule.onNodeWithText(
+            "Update Request"
+        ).performSemanticsAction(SemanticsActions.OnClick)
     }
 
     private fun costField() = composeRule.onNode(hasSetTextAction() and hasText("Not specified"))

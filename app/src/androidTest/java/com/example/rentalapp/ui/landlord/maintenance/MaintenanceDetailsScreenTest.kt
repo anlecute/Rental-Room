@@ -1,7 +1,11 @@
 package com.example.rentalapp.ui.landlord.maintenance
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.WindowInfo
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -13,8 +17,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
+import androidx.lifecycle.SavedStateHandle
 import com.example.rentalapp.data.model.DataError
 import com.example.rentalapp.data.model.ItemCondition
 import com.example.rentalapp.data.model.MaintenanceRequest
@@ -46,7 +53,7 @@ class MaintenanceDetailsScreenTest {
         composeRule.onNodeWithText("Pending").performScrollTo().performClick()
         composeRule.onNodeWithText("Completed").performClick()
         costField().performScrollTo().performTextInput("80000")
-        composeRule.onNodeWithText("Update Request").performClick()
+        clickUpdateRequest()
         composeRule.waitForIdle()
 
         assertEquals(1, updates)
@@ -61,7 +68,7 @@ class MaintenanceDetailsScreenTest {
         showWithViewModel()
 
         costField().performScrollTo().performTextInput("-5")
-        composeRule.onNodeWithText("Update Request").performClick()
+        clickUpdateRequest()
 
         composeRule.onNodeWithText("Enter a valid amount of 0 or more")
             .performScrollTo()
@@ -169,13 +176,43 @@ class MaintenanceDetailsScreenTest {
         composeRule.onNodeWithText("Update Request").assertIsDisplayed()
     }
 
+    @Test
+    fun inAShortWindowTheButtonScrollsWithTheForm() {
+        val shortWindow = object : WindowInfo {
+            override val isWindowFocused = true
+            override val containerSize = IntSize(width = 800, height = 400)
+        }
+        composeRule.setContent {
+            CompositionLocalProvider(
+                LocalWindowInfo provides shortWindow,
+                LocalDensity provides Density(1f)
+            ) {
+                RentalAppTheme { Details(content.copy(form = editedForm)) }
+            }
+        }
+
+        composeRule.onNodeWithText("Update Request").performScrollTo().assertIsDisplayed()
+    }
+
+    /** Doesn't tap a position, because the opening keyboard still moves the button. */
+    private fun clickUpdateRequest() {
+        composeRule.onNodeWithText(
+            "Update Request"
+        ).performSemanticsAction(SemanticsActions.OnClick)
+    }
+
     private fun costField() = composeRule.onNode(hasSetTextAction() and hasText("Not specified"))
 
     private fun storedRequest() = runBlocking { repository.observeRequests().first().single() }
 
     private fun showWithViewModel() {
         val viewModel =
-            MaintenanceDetailsViewModel(cooker.id, repository, SampleRoomNumberRepository())
+            MaintenanceDetailsViewModel(
+                cooker.id,
+                SavedStateHandle(),
+                repository,
+                SampleRoomNumberRepository()
+            )
         composeRule.setContent {
             RentalAppTheme {
                 MaintenanceDetailsScreen(
@@ -192,19 +229,22 @@ class MaintenanceDetailsScreenTest {
         composeRule.setContent {
             val density = Density(LocalDensity.current.density, fontScale)
             CompositionLocalProvider(LocalDensity provides density) {
-                RentalAppTheme {
-                    MaintenanceDetailsContent(
-                        uiState = uiState,
-                        onBackClick = { backClicks++ },
-                        onRetryClick = { retryClicks++ },
-                        onStatusChange = {},
-                        onActualCostChange = {},
-                        onResolutionNotesChange = {},
-                        onUpdateRequestClick = {}
-                    )
-                }
+                RentalAppTheme { Details(uiState) }
             }
         }
+    }
+
+    @Composable
+    private fun Details(uiState: MaintenanceDetailsUiState) {
+        MaintenanceDetailsContent(
+            uiState = uiState,
+            onBackClick = { backClicks++ },
+            onRetryClick = { retryClicks++ },
+            onStatusChange = {},
+            onActualCostChange = {},
+            onResolutionNotesChange = {},
+            onUpdateRequestClick = {}
+        )
     }
 
     private val content = MaintenanceDetailsUiState.Content(

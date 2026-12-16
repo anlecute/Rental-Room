@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -104,6 +105,15 @@ internal fun MaintenanceDetailsContent(
 ) {
     val content = uiState as? MaintenanceDetailsUiState.Content
     val focusManager = LocalFocusManager.current
+    val updateRequest = {
+        // Closes the keyboard, which could hide the cost error.
+        focusManager.clearFocus()
+        onUpdateRequestClick()
+    }
+    // In landscape, a fixed button and the keyboard would leave no room for the field.
+    val isShortWindow = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.height.toDp() < AppSizes.shortWindowHeight
+    }
     val requestBack = rememberFormBack(
         isDirty = content?.hasUnsavedChanges == true,
         isSaving = content?.isSaving == true,
@@ -119,14 +129,14 @@ internal fun MaintenanceDetailsContent(
             )
         },
         bottomBar = {
-            if (content != null) {
-                UpdateBar(
+            if (content != null && !isShortWindow) {
+                UpdateAction(
                     content = content,
-                    onUpdateRequestClick = {
-                        // Closes the keyboard, which could hide the cost error.
-                        focusManager.clearFocus()
-                        onUpdateRequestClick()
-                    }
+                    onUpdateRequestClick = updateRequest,
+                    modifier = Modifier
+                        .background(AppBackground)
+                        .navigationBarsPadding()
+                        .padding(AppSpacing.screen)
                 )
             }
         }
@@ -160,6 +170,7 @@ internal fun MaintenanceDetailsContent(
                     onActualCostChange = onActualCostChange,
                     onResolutionNotesChange = onResolutionNotesChange
                 )
+                if (isShortWindow) UpdateAction(uiState, updateRequest)
             }
         }
     }
@@ -240,17 +251,13 @@ private fun ActualCostField(
 }
 
 @Composable
-private fun UpdateBar(
+private fun UpdateAction(
     content: MaintenanceDetailsUiState.Content,
     onUpdateRequestClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(AppBackground)
-            .navigationBarsPadding()
-            .padding(AppSpacing.screen),
+        modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(AppSpacing.medium)
     ) {
         if (content.saveError != null) {
