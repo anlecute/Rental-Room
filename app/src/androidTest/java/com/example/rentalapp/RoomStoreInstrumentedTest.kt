@@ -18,7 +18,7 @@ import org.junit.runner.RunWith
 class RoomStoreInstrumentedTest {
     @Test
     fun roomsAndHistorySurviveReloadAndRename() {
-        val base = InstrumentationRegistry.getInstrumentation().context
+        val base = InstrumentationRegistry.getInstrumentation().targetContext
         val testDir = File(base.cacheDir, "room-store-test-${UUID.randomUUID()}").apply { mkdirs() }
         val testContext = object : ContextWrapper(base) {
             override fun getNoBackupFilesDir(): File = testDir
