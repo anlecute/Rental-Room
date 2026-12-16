@@ -33,6 +33,7 @@ import com.example.rentalapp.ui.components.LandlordBottomBar
 import com.example.rentalapp.ui.components.LandlordTab
 import com.example.rentalapp.ui.components.PrimaryButton
 import com.example.rentalapp.ui.components.SecondaryButton
+import com.example.rentalapp.ui.components.formatVnd
 import com.example.rentalapp.ui.theme.AppBackground
 import com.example.rentalapp.ui.theme.AppSizes
 import com.example.rentalapp.ui.theme.AppSpacing

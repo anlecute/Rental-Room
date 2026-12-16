@@ -12,3 +12,11 @@ val MaintenanceStatus.labelRes: Int
             MaintenanceStatus.PENDING -> R.string.maintenance_status_pending
             MaintenanceStatus.COMPLETED -> R.string.maintenance_status_completed
         }
+
+/** Badge color for this status. */
+val MaintenanceStatus.tone: StatusTone
+    get() =
+        when (this) {
+            MaintenanceStatus.PENDING -> StatusTone.WARNING
+            MaintenanceStatus.COMPLETED -> StatusTone.SUCCESS
+        }

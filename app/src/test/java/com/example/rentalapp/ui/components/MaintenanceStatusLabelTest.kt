@@ -18,4 +18,10 @@ class MaintenanceStatusLabelTest {
             labels
         )
     }
+
+    @Test
+    fun `pending is a warning and completed is a success`() {
+        assertEquals(StatusTone.WARNING, MaintenanceStatus.PENDING.tone)
+        assertEquals(StatusTone.SUCCESS, MaintenanceStatus.COMPLETED.tone)
+    }
 }

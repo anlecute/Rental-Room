@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import com.example.rentalapp.ui.components.AppTopBar
 import com.example.rentalapp.ui.components.LandlordTab
+import com.example.rentalapp.ui.components.ScreenPlaceholder
 import com.example.rentalapp.ui.landlord.bills.LandlordBillListScreen
 import com.example.rentalapp.ui.landlord.inventory.InventoryListScreen
 import com.example.rentalapp.ui.landlord.maintenance.LandlordMaintenanceListScreen
@@ -45,7 +46,9 @@ import com.example.rentalapp.ui.landlord.utilities.UtilitiesListScreen
 import com.example.rentalapp.ui.landlord.utilities.UtilityReadingsScreen
 import com.example.rentalapp.ui.theme.AppSpacing
 import com.example.rentalapp.ui.theme.RentalAppTheme
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -93,7 +96,7 @@ private fun RoomsApp() {
             LandlordTab.ROOMS -> screen = "list"
             LandlordTab.UTILITIES -> screen = "utilities_list"
             LandlordTab.BILLS -> unavailable(R.string.nav_bills)
-            LandlordTab.MAINTENANCE -> unavailable(R.string.nav_maintenance)
+            LandlordTab.MAINTENANCE -> screen = "maintenance_list"
         }
     }
     fun back() {
@@ -259,6 +262,12 @@ private fun RoomsApp() {
             onTabSelected = onTab
         )
 
+        "maintenance_list" -> LandlordMaintenanceListScreen(
+            onRequestClick = { unavailable(R.string.maintenance_details_title) },
+            onReportIssueClick = { unavailable(R.string.landlord_report_issue_title) },
+            onTabSelected = onTab
+        )
+
         "utility_readings" -> {
             val targetRoom = selected ?: data.rooms.find { it.id == selectedId }
             UtilityReadingsScreen(
@@ -291,8 +300,15 @@ private fun RoomsApp() {
                 val modifier = Modifier.padding(padding)
                 when (section) {
                     RoomSection.INVENTORY -> InventoryListScreen(modifier)
+
                     RoomSection.BILLS -> LandlordBillListScreen(modifier)
-                    RoomSection.MAINTENANCE -> LandlordMaintenanceListScreen(modifier)
+
+                    // The list shows every room. One room's requests need their own screen.
+                    RoomSection.MAINTENANCE -> ScreenPlaceholder(
+                        title = stringResource(R.string.landlord_maintenance_list_title),
+                        modifier = modifier
+                    )
+
                     RoomSection.UTILITIES -> Unit // Opens utility_readings instead.
                 }
             }
