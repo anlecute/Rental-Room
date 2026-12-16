@@ -34,8 +34,10 @@ import com.example.rentalapp.ui.theme.TextPrimary
 import com.example.rentalapp.ui.theme.TextSecondary
 
 /**
- * Single-line text input with a label above the field.
+ * Text input with a label above the field, single-line by default.
  * States: default, focused, error, disabled, readOnly.
+ *
+ * @param minLines height of the empty field in lines. Above 1 it needs `singleLine = false`.
  */
 @Composable
 fun AppTextField(
@@ -48,6 +50,7 @@ fun AppTextField(
     enabled: Boolean = true,
     readOnly: Boolean = false,
     singleLine: Boolean = true,
+    minLines: Int = 1,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     trailingIcon: @Composable (() -> Unit)? = null,
     visualTransformation: VisualTransformation = VisualTransformation.None
@@ -61,6 +64,7 @@ fun AppTextField(
             readOnly = readOnly,
             isError = errorMessage != null,
             singleLine = singleLine,
+            minLines = minLines,
             keyboardOptions = keyboardOptions,
             visualTransformation = visualTransformation,
             trailingIcon = trailingIcon,

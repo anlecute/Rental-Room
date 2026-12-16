@@ -1,4 +1,4 @@
-package com.example.rentalapp.ui.landlord.rooms
+package com.example.rentalapp.ui.components
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.AlertDialog
@@ -12,10 +12,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.example.rentalapp.R
 
+/**
+ * Back action of a form, for both the top bar and the system back button.
+ *
+ * With unsaved changes it asks "Discard changes?" before it calls [onBack]. It does nothing while
+ * [isSaving], because leaving then could cancel the save.
+ */
 @Composable
-internal fun rememberFormBack(isDirty: Boolean, onBack: () -> Unit): () -> Unit {
+fun rememberFormBack(isDirty: Boolean, onBack: () -> Unit, isSaving: Boolean = false): () -> Unit {
     var showDialog by rememberSaveable { mutableStateOf(false) }
-    val requestBack = { if (isDirty) showDialog = true else onBack() }
+    val requestBack = {
+        when {
+            isSaving -> Unit
+            isDirty -> showDialog = true
+            else -> onBack()
+        }
+    }
     BackHandler { requestBack() }
     if (showDialog) {
         AlertDialog(

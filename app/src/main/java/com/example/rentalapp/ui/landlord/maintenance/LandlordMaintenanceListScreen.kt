@@ -60,8 +60,8 @@ import com.example.rentalapp.ui.theme.TextPrimary
 import com.example.rentalapp.ui.theme.TextSecondary
 import com.example.rentalapp.ui.theme.ThumbnailBackground
 
-/** From this font scale on, a row shows its cost and status below the text. */
-private const val LARGE_FONT_SCALE = 1.3f
+/** From this font scale on, content that normally sits side by side is stacked. */
+internal const val LARGE_FONT_SCALE = 1.3f
 
 /** Every room's maintenance requests, for the Landlord. */
 @Composable

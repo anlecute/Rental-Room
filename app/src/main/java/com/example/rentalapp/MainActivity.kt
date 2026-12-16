@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,12 +25,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import com.example.rentalapp.ui.components.AppTopBar
 import com.example.rentalapp.ui.components.LandlordTab
 import com.example.rentalapp.ui.components.ScreenPlaceholder
 import com.example.rentalapp.ui.landlord.bills.LandlordBillListScreen
 import com.example.rentalapp.ui.landlord.inventory.InventoryListScreen
 import com.example.rentalapp.ui.landlord.maintenance.LandlordMaintenanceListScreen
+import com.example.rentalapp.ui.landlord.maintenance.MaintenanceDetailsScreen
 import com.example.rentalapp.ui.landlord.rooms.AddRoomScreen
 import com.example.rentalapp.ui.landlord.rooms.CheckInScreen
 import com.example.rentalapp.ui.landlord.rooms.CheckOutScreen
@@ -85,6 +89,7 @@ private fun RoomsApp() {
     var screen by rememberSaveable { mutableStateOf("list") }
     var previousScreen by rememberSaveable { mutableStateOf("list") }
     var selectedId by rememberSaveable { mutableStateOf("") }
+    var selectedRequestId by rememberSaveable { mutableStateOf("") }
     val selected = data.rooms.find { it.id == selectedId }
     fun toast(message: String, duration: Int = Toast.LENGTH_SHORT) =
         Toast.makeText(context, message, duration).show()
@@ -104,6 +109,7 @@ private fun RoomsApp() {
             "add", "details" -> "list"
             "utility_readings" -> previousScreen
             "utilities_list" -> "list"
+            "maintenance_details" -> "maintenance_list"
             else -> "list"
         }
     }
@@ -263,10 +269,27 @@ private fun RoomsApp() {
         )
 
         "maintenance_list" -> LandlordMaintenanceListScreen(
-            onRequestClick = { unavailable(R.string.maintenance_details_title) },
+            onRequestClick = { requestId ->
+                selectedRequestId = requestId
+                screen = "maintenance_details"
+            },
             onReportIssueClick = { unavailable(R.string.landlord_report_issue_title) },
             onTabSelected = onTab
         )
+
+        // Without navigation, the ViewModel would otherwise live as long as the activity.
+        "maintenance_details" -> CompositionLocalProvider(
+            LocalViewModelStoreOwner provides rememberViewModelStoreOwner()
+        ) {
+            MaintenanceDetailsScreen(
+                requestId = selectedRequestId,
+                onBackClick = { back() },
+                onUpdateSuccess = {
+                    toast(resources.getString(R.string.maintenance_request_updated))
+                    back()
+                }
+            )
+        }
 
         "utility_readings" -> {
             val targetRoom = selected ?: data.rooms.find { it.id == selectedId }
