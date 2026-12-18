@@ -31,6 +31,7 @@ import com.example.rentalapp.ui.components.ScreenPlaceholder
 import com.example.rentalapp.ui.landlord.bills.LandlordBillListScreen
 import com.example.rentalapp.ui.landlord.inventory.InventoryListScreen
 import com.example.rentalapp.ui.landlord.maintenance.LandlordMaintenanceListScreen
+import com.example.rentalapp.ui.landlord.maintenance.LandlordReportIssueScreen
 import com.example.rentalapp.ui.landlord.maintenance.MaintenanceDetailsScreen
 import com.example.rentalapp.ui.landlord.maintenance.MaintenanceDetailsViewModel
 import com.example.rentalapp.ui.landlord.rooms.AddRoomScreen
@@ -109,7 +110,7 @@ private fun RoomsApp() {
             "add", "details" -> "list"
             "utility_readings" -> previousScreen
             "utilities_list" -> "list"
-            "maintenance_details" -> "maintenance_list"
+            "maintenance_details", "report_issue" -> "maintenance_list"
             else -> "list"
         }
     }
@@ -273,7 +274,7 @@ private fun RoomsApp() {
                 selectedRequestId = requestId
                 screen = "maintenance_details"
             },
-            onReportIssueClick = { unavailable(R.string.landlord_report_issue_title) },
+            onReportIssueClick = { screen = "report_issue" },
             onTabSelected = onTab
         )
 
@@ -292,6 +293,19 @@ private fun RoomsApp() {
                     MaintenanceDetailsViewModel,
                     MaintenanceDetailsViewModel.Factory
                     >(key = visitId) { factory -> factory.create(selectedRequestId) }
+            )
+        }
+
+        "report_issue" -> {
+            // Each visit starts with an empty form, for the same reason as in "maintenance_details".
+            val visitId = rememberSaveable { UUID.randomUUID().toString() }
+            LandlordReportIssueScreen(
+                onBackClick = { back() },
+                onSaveSuccess = {
+                    toast(resources.getString(R.string.report_issue_saved))
+                    back()
+                },
+                viewModel = hiltViewModel(key = visitId)
             )
         }
 
