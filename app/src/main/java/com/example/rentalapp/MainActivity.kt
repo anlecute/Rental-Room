@@ -40,6 +40,7 @@ import com.example.rentalapp.ui.landlord.rooms.CheckOutScreen
 import com.example.rentalapp.ui.landlord.rooms.LocalRoomStore
 import com.example.rentalapp.ui.landlord.rooms.RentalHistory
 import com.example.rentalapp.ui.landlord.rooms.RentalHistoryScreen
+import com.example.rentalapp.ui.landlord.rooms.RentalWorkspace
 import com.example.rentalapp.ui.landlord.rooms.RoomData
 import com.example.rentalapp.ui.landlord.rooms.RoomDetailsScreen
 import com.example.rentalapp.ui.landlord.rooms.RoomListScreen
@@ -58,7 +59,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { RentalAppTheme { RoomsApp() } }
+        setContent { RentalAppTheme { RentalWorkspace() } }
     }
 }
 
@@ -66,7 +67,8 @@ class MainActivity : ComponentActivity() {
 // Temporary entry point: Navigation Compose will replace it.
 @Suppress("CyclomaticComplexMethod")
 @Composable
-private fun RoomsApp() {
+@Deprecated("Legacy JSON entry point. Use RentalWorkspace for the shared database.")
+internal fun RoomsApp() {
     val context = LocalContext.current
     val resources = LocalResources.current
     val store = remember { LocalRoomStore(context.applicationContext) }
