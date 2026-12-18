@@ -116,7 +116,7 @@ class LocalRoomStore(context: Context) {
 private const val SAMPLE_RENT = 3_000_000L
 private const val SAMPLE_DEPOSIT = 3_000_000L
 
-private fun sampleRooms() = listOf(
+internal fun sampleRooms() = listOf(
     RoomUiModel(
         "P.101",
         floor = 1,
