@@ -124,7 +124,8 @@ internal fun sampleRooms() = listOf(
         tenant = "Tran Thi Mai",
         checkInDate = "01/12/2026",
         deposit = SAMPLE_DEPOSIT,
-        paymentStatus = "Unpaid"
+        paymentStatus = "Unpaid",
+        id = "room-101"
     ),
     RoomUiModel(
         "P.102",
@@ -133,11 +134,24 @@ internal fun sampleRooms() = listOf(
         tenant = "Le Minh Tuan",
         checkInDate = "01/12/2026",
         deposit = SAMPLE_DEPOSIT,
-        paymentStatus = "Paid"
+        paymentStatus = "Paid",
+        id = "room-102"
     ),
-    RoomUiModel("P.103", floor = 1, monthlyRent = SAMPLE_RENT),
-    RoomUiModel("P.201", floor = 2, monthlyRent = SAMPLE_RENT, tenant = "Pham Thu Ha"),
-    RoomUiModel("P.202", floor = 2, monthlyRent = SAMPLE_RENT, tenant = "Hoang Thi Lan"),
+    RoomUiModel("P.103", floor = 1, monthlyRent = SAMPLE_RENT, id = "room-103"),
+    RoomUiModel(
+        "P.201",
+        floor = 2,
+        monthlyRent = SAMPLE_RENT,
+        tenant = "Pham Thu Ha",
+        id = "room-201"
+    ),
+    RoomUiModel(
+        "P.202",
+        floor = 2,
+        monthlyRent = SAMPLE_RENT,
+        tenant = "Hoang Thi Lan",
+        id = "room-202"
+    ),
     RoomUiModel(
         "P.203",
         floor = 2,
@@ -145,8 +159,15 @@ internal fun sampleRooms() = listOf(
         tenant = "Nguyen Van An",
         checkInDate = "01/12/2026",
         deposit = SAMPLE_DEPOSIT,
-        paymentStatus = "Unpaid"
+        paymentStatus = "Unpaid",
+        id = "room-203"
     ),
-    RoomUiModel("P.301", floor = 3, monthlyRent = SAMPLE_RENT, tenant = "Dang Bao Ngoc"),
-    RoomUiModel("P.302", floor = 3, monthlyRent = SAMPLE_RENT)
+    RoomUiModel(
+        "P.301",
+        floor = 3,
+        monthlyRent = SAMPLE_RENT,
+        tenant = "Dang Bao Ngoc",
+        id = "room-301"
+    ),
+    RoomUiModel("P.302", floor = 3, monthlyRent = SAMPLE_RENT, id = "room-302")
 )

@@ -40,6 +40,16 @@ object AppSizes {
     val thumbnail = 46.dp
     val thumbnailRadius = 10.dp
     val badgeMinWidth = 84.dp
+    val countBadgeMinWidth = 28.dp
+    val progressHeight = 6.dp
+    val chartBarMaxHeight = 80.dp
+    val chartBarMinHeight = 4.dp
+    val chartBarRadius = 8.dp
+    val chartBarBottomRadius = 2.dp
+    val statCardGap = 14.dp
+    val innerBoxRadius = 14.dp
+    val iconBox = 36.dp
+    val iconBoxRadius = 10.dp
 
     /** Below this height, such as a phone in landscape, fixed bars leave too little room. */
     val shortWindowHeight = 480.dp
