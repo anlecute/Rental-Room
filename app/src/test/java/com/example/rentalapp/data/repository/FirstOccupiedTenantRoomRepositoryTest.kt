@@ -26,6 +26,15 @@ class FirstOccupiedTenantRoomRepositoryTest {
     }
 
     @Test
+    fun `compares room numbers as text`() = runTest {
+        snapshots.value = snapshot(room("nine", "P.9", "An"), room("ten", "P.10", "Binh"))
+
+        repository.observeTenantRoomId().test {
+            assertEquals("ten", awaitItem())
+        }
+    }
+
+    @Test
     fun `links no room when every room is vacant`() = runTest {
         snapshots.value = snapshot(room("vacant", "P.101", tenant = null))
 

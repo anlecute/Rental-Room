@@ -11,8 +11,8 @@ interface TenantRoomRepository {
 }
 
 /**
- * Stand-in until Tenant accounts exist: the Tenant is whoever rents the first occupied room, by room
- * number.
+ * Stand-in until Tenant accounts exist: the Tenant is whoever rents the occupied room whose number
+ * comes first as text, so "P.10" comes before "P.9".
  */
 class FirstOccupiedTenantRoomRepository(private val snapshots: Flow<RentalSnapshot>) :
     TenantRoomRepository {
