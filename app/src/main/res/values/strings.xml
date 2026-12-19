@@ -12,7 +12,6 @@
     <string name="add_room_title">Add Room</string>
     <string name="landlord_dashboard_title">Dashboard</string>
     <string name="inventory_list_title">Inventory</string>
-    <string name="inventory_item_form_title">Add or Edit Item</string>
     <string name="tenant_home_title">Home</string>
     <string name="utilities_list_title">Utilities</string>
     <string name="landlord_bill_list_title">Bills</string>
@@ -236,4 +235,72 @@
     <string name="rooms_load_failed_title">Unable to load room data.</string>
     <string name="rooms_load_failed_message">Your existing data was not replaced. Please restart the app and check device storage.</string>
     <string name="room_section_title">%1$s · %2$s</string>
+
+    <!-- Inventory module strings -->
+    <string name="inventory_room_title">Inventory · %1$s</string>
+    <string name="inventory_add_item_title">Add Item · %1$s</string>
+    <string name="inventory_edit_item_title">Edit Item · %1$s</string>
+    <string name="inventory_add_item">Add Item</string>
+    <string name="inventory_item_quantity">Qty %1$d</string>
+    <string name="inventory_list_empty">No items in this room yet.</string>
+    <string name="inventory_list_load_failed">Could not load inventory items.</string>
+    <string name="inventory_item_information">Item Information</string>
+    <string name="inventory_item_name">Item name</string>
+    <string name="inventory_item_name_placeholder">e.g. Air conditioner, Wardrobe…</string>
+    <string name="inventory_item_name_required">Item name is required</string>
+    <string name="inventory_quantity">Quantity</string>
+    <string name="inventory_quantity_invalid">Enter a whole number greater than 0</string>
+    <string name="inventory_condition">Condition</string>
+    <string name="inventory_owner">Owner</string>
+    <string name="inventory_notes">Notes</string>
+    <string name="inventory_save_item">Save Item</string>
+    <string name="inventory_save_changes">Save Changes</string>
+    <string name="inventory_item_saved">Item saved</string>
+    <string name="inventory_item_not_found">This item no longer exists.</string>
+    <string name="inventory_item_load_failed">Could not load this item.</string>
+
+    <!-- Dashboard strings -->
+    <string name="dashboard_collected_label">Collected this month</string>
+    <string name="dashboard_total_due_format">/ %1$s</string>
+    <plurals name="dashboard_unpaid_rooms_count">
+        <item quantity="one">%1$d of %2$d room unpaid</item>
+        <item quantity="other">%1$d of %2$d rooms unpaid</item>
+    </plurals>
+    <string name="dashboard_occupied">Occupied</string>
+    <string name="dashboard_occupied_value">%1$d/%2$d</string>
+    <string name="dashboard_vacant">Vacant</string>
+    <string name="dashboard_rooms_unit">rooms</string>
+    <string name="dashboard_none">None</string>
+    <string name="dashboard_unpaid_rooms_title">Unpaid Rooms</string>
+    <string name="dashboard_all_paid">All rooms are paid.</string>
+    <string name="dashboard_total">Total</string>
+    <string name="dashboard_needs_attention_title">Needs Attention</string>
+    <string name="dashboard_missing_utilities_title">Rooms without utility readings</string>
+    <string name="dashboard_damaged_items_title">Damaged or lost items</string>
+    <string name="dashboard_electricity_title">Building Electricity (kWh)</string>
+    <string name="dashboard_expand">Expand</string>
+    <string name="dashboard_collapse">Collapse</string>
+    <string name="dashboard_tenant_view">Tenant view</string>
+    <string name="dashboard_load_failed">Could not load the dashboard.</string>
+    <string name="dashboard_room_and_tenant">%1$s · %2$s</string>
+    <string name="dashboard_item_condition_format">%1$s (%2$s)</string>
+    <string name="unknown_room">Unknown room</string>
+
+    <!-- Tenant Home strings -->
+    <string name="tenant_home_amount_due_label">Amount due for %1$s</string>
+    <string name="tenant_home_no_bill">No bill for this month.</string>
+    <string name="payment_paid">Paid</string>
+    <string name="payment_unpaid">Unpaid</string>
+    <string name="tenant_home_view_bill">View Bill</string>
+    <string name="tenant_home_electricity_this_month">Electricity this month</string>
+    <string name="tenant_home_water_this_month">Water this month</string>
+    <string name="tenant_home_kwh_value">%1$d kWh</string>
+    <string name="tenant_home_m3_value">%1$d m³</string>
+    <string name="tenant_home_not_recorded">Not recorded</string>
+    <string name="tenant_home_electricity_chart_title">Your Electricity (kWh), Last 5 Months</string>
+    <string name="tenant_home_maintenance_title">Maintenance Requests</string>
+    <string name="tenant_home_no_maintenance">No maintenance requests yet.</string>
+    <string name="tenant_home_load_failed">Could not load your home.</string>
+    <string name="tenant_home_room_not_found">This room no longer exists.</string>
+    <string name="electricity_chart_empty">No data yet.</string>
 </resources>

@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import com.example.rentalapp.R
 import com.example.rentalapp.ui.components.StatusBadge
+import com.example.rentalapp.ui.components.cardSliceShape
 import com.example.rentalapp.ui.components.formatVnd
 import com.example.rentalapp.ui.components.labelRes
 import com.example.rentalapp.ui.components.tone
@@ -96,20 +97,6 @@ fun MaintenanceRequestList(
             )
         }
     }
-}
-
-/** The rows are separate lazy items that look like one card, so only its outer corners are round. */
-private fun cardSliceShape(isFirst: Boolean, isLast: Boolean): Shape {
-    val square = RoundedCornerShape(0)
-    val round = RoundedCornerShape(AppSizes.cardRadius)
-    val top = if (isFirst) round else square
-    val bottom = if (isLast) round else square
-    return RoundedCornerShape(
-        topStart = top.topStart,
-        topEnd = top.topEnd,
-        bottomEnd = bottom.bottomEnd,
-        bottomStart = bottom.bottomStart
-    )
 }
 
 @Composable

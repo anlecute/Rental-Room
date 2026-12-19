@@ -28,8 +28,13 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.rentalapp.ui.components.AppTopBar
 import com.example.rentalapp.ui.components.LandlordTab
 import com.example.rentalapp.ui.components.ScreenPlaceholder
+import com.example.rentalapp.ui.components.TenantTab
 import com.example.rentalapp.ui.landlord.bills.LandlordBillListScreen
+import com.example.rentalapp.ui.landlord.dashboard.LandlordDashboardScreen
+import com.example.rentalapp.ui.landlord.inventory.InventoryItemFormScreen
+import com.example.rentalapp.ui.landlord.inventory.InventoryItemFormViewModel
 import com.example.rentalapp.ui.landlord.inventory.InventoryListScreen
+import com.example.rentalapp.ui.landlord.inventory.InventoryListViewModel
 import com.example.rentalapp.ui.landlord.maintenance.LandlordMaintenanceListScreen
 import com.example.rentalapp.ui.landlord.maintenance.LandlordReportIssueScreen
 import com.example.rentalapp.ui.landlord.maintenance.MaintenanceDetailsScreen
@@ -49,6 +54,8 @@ import com.example.rentalapp.ui.landlord.rooms.RoomUiModel
 import com.example.rentalapp.ui.landlord.utilities.RoomUtilityRowUi
 import com.example.rentalapp.ui.landlord.utilities.UtilitiesListScreen
 import com.example.rentalapp.ui.landlord.utilities.UtilityReadingsScreen
+import com.example.rentalapp.ui.tenant.home.TenantHomeScreen
+import com.example.rentalapp.ui.tenant.home.TenantHomeViewModel
 import com.example.rentalapp.ui.theme.AppSpacing
 import com.example.rentalapp.ui.theme.RentalAppTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -89,9 +96,10 @@ internal fun RoomsApp() {
         return
     }
     var data by remember { mutableStateOf(loaded.getOrThrow()) }
-    var screen by rememberSaveable { mutableStateOf("list") }
-    var previousScreen by rememberSaveable { mutableStateOf("list") }
+    var screen by rememberSaveable { mutableStateOf("dashboard") }
+    var previousScreen by rememberSaveable { mutableStateOf("dashboard") }
     var selectedId by rememberSaveable { mutableStateOf("") }
+    var selectedItemId by rememberSaveable { mutableStateOf("") }
     var selectedRequestId by rememberSaveable { mutableStateOf("") }
     val selected = data.rooms.find { it.id == selectedId }
     fun toast(message: String, duration: Int = Toast.LENGTH_SHORT) =
@@ -100,7 +108,7 @@ internal fun RoomsApp() {
         toast(resources.getString(R.string.feature_unavailable, resources.getString(name)))
     val onTab: (LandlordTab) -> Unit = { tab ->
         when (tab) {
-            LandlordTab.DASHBOARD -> unavailable(R.string.nav_dashboard)
+            LandlordTab.DASHBOARD -> screen = "dashboard"
             LandlordTab.ROOMS -> screen = "list"
             LandlordTab.UTILITIES -> screen = "utilities_list"
             LandlordTab.BILLS -> unavailable(R.string.nav_bills)
@@ -110,6 +118,10 @@ internal fun RoomsApp() {
     fun back() {
         screen = when (screen) {
             "add", "details" -> "list"
+            "dashboard" -> "list"
+            "inventory_list" -> previousScreen
+            "inventory_form" -> "inventory_list"
+            "tenant_home" -> "dashboard"
             "utility_readings" -> previousScreen
             "utilities_list" -> "list"
             "maintenance_details", "report_issue" -> "maintenance_list"
@@ -128,8 +140,95 @@ internal fun RoomsApp() {
         if (data.rooms.none { it.id == room.id }) return false
         return persist(data.copy(rooms = data.rooms.map { if (it.id == room.id) room else it }))
     }
-    BackHandler(enabled = screen != "list") { back() }
+    BackHandler(enabled = screen != "list" && screen != "dashboard") { back() }
     when (screen) {
+        "dashboard" -> LandlordDashboardScreen(
+            onBillClick = { unavailable(R.string.landlord_bill_details_title) },
+            onUtilityRoomClick = { roomId ->
+                selectedId = roomId
+                previousScreen = "dashboard"
+                screen = "utility_readings"
+            },
+            onItemClick = { roomId, _ ->
+                selectedId = roomId
+                previousScreen = "dashboard"
+                screen = "inventory_list"
+            },
+            onTenantViewClick = { screen = "tenant_home" },
+            onTabSelected = onTab
+        )
+
+        "tenant_home" -> {
+            val visitId = rememberSaveable { UUID.randomUUID().toString() }
+            TenantHomeScreen(
+                roomId = LINKED_TENANT_ROOM_ID,
+                onViewBillClick = { unavailable(R.string.tenant_bill_details_title) },
+                onReportIssueClick = { unavailable(R.string.tenant_report_issue_title) },
+                onTabSelected = { tab ->
+                    when (tab) {
+                        TenantTab.HOME -> Unit
+                        TenantTab.BILLS -> unavailable(R.string.nav_bills)
+                        TenantTab.MAINTENANCE -> unavailable(R.string.nav_maintenance)
+                    }
+                },
+                viewModel = hiltViewModel<
+                    TenantHomeViewModel,
+                    TenantHomeViewModel.Factory
+                    >(key = visitId) { factory -> factory.create(LINKED_TENANT_ROOM_ID) }
+            )
+        }
+
+        "inventory_list" -> if (selected != null) {
+            val visitId = rememberSaveable { UUID.randomUUID().toString() }
+            InventoryListScreen(
+                roomId = selected.id,
+                roomNumber = selected.number,
+                onBackClick = { back() },
+                onAddItemClick = {
+                    selectedItemId = ""
+                    screen = "inventory_form"
+                },
+                onItemClick = { itemId ->
+                    selectedItemId = itemId
+                    screen = "inventory_form"
+                },
+                viewModel = hiltViewModel<
+                    InventoryListViewModel,
+                    InventoryListViewModel.Factory
+                    >(key = visitId) { factory -> factory.create(selected.id) }
+            )
+        } else {
+            RoomListScreen(rooms = data.rooms, onAddRoom = { screen = "add" }, onRoomClick = {
+                selectedId = it.id
+                screen = "details"
+            }, onTabSelected = onTab)
+        }
+
+        "inventory_form" -> if (selected != null) {
+            val visitId = rememberSaveable { UUID.randomUUID().toString() }
+            InventoryItemFormScreen(
+                roomId = selected.id,
+                roomNumber = selected.number,
+                itemId = selectedItemId,
+                onBackClick = { back() },
+                onSaveSuccess = {
+                    toast(resources.getString(R.string.inventory_item_saved))
+                    back()
+                },
+                viewModel = hiltViewModel<
+                    InventoryItemFormViewModel,
+                    InventoryItemFormViewModel.Factory
+                    >(key = visitId) { factory ->
+                    factory.create(selected.id, selectedItemId)
+                }
+            )
+        } else {
+            RoomListScreen(rooms = data.rooms, onAddRoom = { screen = "add" }, onRoomClick = {
+                selectedId = it.id
+                screen = "details"
+            }, onTabSelected = onTab)
+        }
+
         "add" -> AddRoomScreen(existingRooms = data.rooms, onBack = { back() }, onSave = { room ->
             if (persist(data.copy(rooms = data.rooms + room))) {
                 screen = "list"
@@ -173,10 +272,10 @@ internal fun RoomsApp() {
                 },
                 onSectionClick = { section ->
                     previousScreen = "details"
-                    screen = if (section == RoomSection.UTILITIES) {
-                        "utility_readings"
-                    } else {
-                        section.name
+                    screen = when (section) {
+                        RoomSection.INVENTORY -> "inventory_list"
+                        RoomSection.UTILITIES -> "utility_readings"
+                        else -> section.name
                     }
                 },
                 onTabSelected = onTab
@@ -328,7 +427,7 @@ internal fun RoomsApp() {
             )
         }
 
-        RoomSection.INVENTORY.name, RoomSection.BILLS.name, RoomSection.MAINTENANCE.name -> {
+        RoomSection.BILLS.name, RoomSection.MAINTENANCE.name -> {
             val section = RoomSection.valueOf(screen)
             Scaffold(topBar = {
                 AppTopBar(
@@ -342,8 +441,6 @@ internal fun RoomsApp() {
             }) { padding ->
                 val modifier = Modifier.padding(padding)
                 when (section) {
-                    RoomSection.INVENTORY -> InventoryListScreen(modifier)
-
                     RoomSection.BILLS -> LandlordBillListScreen(modifier)
 
                     // The list shows every room. One room's requests need their own screen.
@@ -352,7 +449,7 @@ internal fun RoomsApp() {
                         modifier = modifier
                     )
 
-                    RoomSection.UTILITIES -> Unit // Opens utility_readings instead.
+                    RoomSection.INVENTORY, RoomSection.UTILITIES -> Unit
                 }
             }
         }
@@ -363,3 +460,6 @@ internal fun RoomsApp() {
         }, onTabSelected = onTab)
     }
 }
+
+/** Temporary link until login links a Tenant account to a room. */
+private const val LINKED_TENANT_ROOM_ID = "room-203"
