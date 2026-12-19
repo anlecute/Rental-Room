@@ -114,6 +114,28 @@
     <string name="utility_water_usage_rate">%1$s m³ × %2$s</string>
     <string name="utility_readings_saved">Saved readings for Room %1$s</string>
 
+    <!-- Bills module strings -->
+    <string name="bills_month">Month: %1$s</string>
+    <plurals name="bills_paid_count">
+        <item quantity="one">Paid: %1$d / %2$d bill</item>
+        <item quantity="other">Paid: %1$d / %2$d bills</item>
+    </plurals>
+    <string name="bill_status_paid">Paid</string>
+    <string name="bill_status_unpaid">Unpaid</string>
+    <string name="bill_status_overdue">Overdue</string>
+    <string name="bill_tenant_label">Tenant: %1$s</string>
+    <string name="bill_due_date">Due date: %1$s</string>
+    <string name="bill_breakdown_section">Bill Breakdown</string>
+    <string name="bill_item_rent">Room Rent</string>
+    <string name="bill_item_other">Other Fees</string>
+    <string name="bill_total">Total</string>
+    <string name="bill_mark_as_paid">Mark as Paid</string>
+    <string name="bill_payment_info_section">Payment Information</string>
+    <string name="bill_payment_bank">Bank: %1$s</string>
+    <string name="bill_payment_account_number">Account number: %1$s</string>
+    <string name="bill_payment_account_holder">Account holder: %1$s</string>
+    <string name="bill_pay_now">Confirm Payment</string>
+
     <!-- Rooms module strings -->
     <plurals name="room_count">
         <item quantity="one">%1$d room</item>
