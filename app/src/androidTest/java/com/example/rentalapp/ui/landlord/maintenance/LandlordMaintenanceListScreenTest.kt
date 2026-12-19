@@ -16,6 +16,9 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.Density
 import com.example.rentalapp.data.model.MaintenanceStatus
 import com.example.rentalapp.ui.components.LandlordTab
+import com.example.rentalapp.ui.maintenance.MaintenanceCost
+import com.example.rentalapp.ui.maintenance.MaintenanceRequestRowUi
+import com.example.rentalapp.ui.maintenance.MaintenanceTotalCost
 import com.example.rentalapp.ui.theme.RentalAppTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

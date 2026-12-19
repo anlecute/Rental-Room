@@ -43,6 +43,7 @@
     </plurals>
     <string name="maintenance_list_empty">No maintenance requests yet.</string>
     <string name="maintenance_list_load_failed">Could not load maintenance requests.</string>
+    <string name="tenant_maintenance_no_room">No room is linked to your account yet.</string>
     <string name="maintenance_request_information">Request Information</string>
     <string name="maintenance_room">Room</string>
     <string name="maintenance_item">Item / Category</string>

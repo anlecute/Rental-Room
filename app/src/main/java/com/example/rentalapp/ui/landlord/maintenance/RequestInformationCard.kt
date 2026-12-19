@@ -23,6 +23,7 @@ import com.example.rentalapp.ui.components.formatDate
 import com.example.rentalapp.ui.components.formatVnd
 import com.example.rentalapp.ui.components.labelRes
 import com.example.rentalapp.ui.components.tone
+import com.example.rentalapp.ui.maintenance.LARGE_FONT_SCALE
 import com.example.rentalapp.ui.theme.AppSizes
 import com.example.rentalapp.ui.theme.AppSpacing
 import com.example.rentalapp.ui.theme.BorderLight

@@ -47,6 +47,7 @@ import com.example.rentalapp.ui.components.LoadingIndicator
 import com.example.rentalapp.ui.components.PrimaryButton
 import com.example.rentalapp.ui.components.labelRes
 import com.example.rentalapp.ui.components.rememberFormBack
+import com.example.rentalapp.ui.maintenance.LARGE_FONT_SCALE
 import com.example.rentalapp.ui.theme.AppBackground
 import com.example.rentalapp.ui.theme.AppSizes
 import com.example.rentalapp.ui.theme.AppSpacing
