@@ -7,6 +7,8 @@ import com.example.rentalapp.data.model.NewMaintenanceRequest
 import com.example.rentalapp.data.model.Outcome
 import com.example.rentalapp.data.repository.MaintenanceRepository
 import com.example.rentalapp.data.repository.RoomNumberRepository
+import com.example.rentalapp.ui.maintenance.MaintenanceCost
+import com.example.rentalapp.ui.maintenance.MaintenanceTotalCost
 import java.io.IOException
 import java.time.Instant
 import kotlinx.coroutines.Dispatchers

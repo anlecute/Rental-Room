@@ -10,11 +10,10 @@ hoặc thử lại. Các thao tác ghi phát snapshot sau khi commit.
 
 `MainActivity.kt` vẫn giữ hàm cũ `RoomsApp` để tránh sửa các đoạn tích hợp của thành viên
 khác. Không gọi lại hàm này để mở màn hình riêng vì hàm đó vẫn dùng JSON và dữ liệu mẫu.
-`DataModule` của Maintenance vẫn có các binding in-memory cũ. Trong luồng mới,
-`RentalWorkspace` truyền repository SQLite cho các ViewModel hiện có qua constructor.
-Khi nhóm chuyển sang NavHost hoặc dùng Hilt mặc định, cần nối ba interface
-`MaintenanceRepository`, `RoomNumberRepository`, `RoomItemRepository` vào cùng instance
-trên trước khi bỏ lớp tích hợp. Dùng binding cũ sẽ tạo hai nguồn dữ liệu độc lập.
+`DataModule` nối `MaintenanceRepository`, `RoomNumberRepository`, `RoomItemRepository` và
+`TenantRoomRepository` vào cùng instance SQLite trên. `RentalWorkspace` vẫn truyền repository
+này cho các ViewModel qua constructor. ViewModel tạo bằng Hilt mặc định cũng đọc cùng nguồn dữ liệu,
+sau khi `load()` đã chạy.
 
 ## ID và thao tác
 

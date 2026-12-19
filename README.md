@@ -414,7 +414,7 @@ Nhóm dùng **GitHub Issues** để quản lý công việc:
 2. Quan sát `repository.snapshots` để lấy [RentalSnapshot](app/src/main/java/com/example/rentalapp/data/repository/RentalSnapshot.kt). Sau mỗi giao dịch thành công, repository phát trạng thái mới cho các màn hình đang theo dõi.
 3. Gửi thao tác ghi về repository qua callback. Chỉ báo thành công sau khi lưu xong. Không duy trì bản sao JSON hoặc danh sách mẫu riêng để hiển thị trong luồng này.
 
-> **Lưu ý khi chuyển sang NavHost hoặc Hilt** — `RoomsApp()` là luồng JSON cũ. [DataModule.kt](app/src/main/java/com/example/rentalapp/di/DataModule.kt) vẫn cấp repository mẫu và in-memory. Hiện `RentalWorkspace` truyền trực tiếp repository SQLite cho các ViewModel của Maintenance. Trước khi chuyển sang khởi tạo ViewModel mặc định bằng Hilt, hãy nối cả `RoomNumberRepository`, `RoomItemRepository` và `MaintenanceRepository` vào cùng instance SQLite. Nếu bỏ qua bước này, Maintenance có thể hiển thị danh sách phòng khác với Rooms.
+> **Lưu ý khi chuyển sang NavHost hoặc Hilt** — `RoomsApp()` là luồng JSON cũ. [DataModule.kt](app/src/main/java/com/example/rentalapp/di/DataModule.kt) nối `RoomNumberRepository`, `RoomItemRepository`, `MaintenanceRepository` và `TenantRoomRepository` vào cùng instance SQLite `RentalRepository.shared(context)`, nên ViewModel tạo bằng Hilt mặc định đọc cùng dữ liệu với Rooms. Dữ liệu chỉ có sau khi `load()` chạy, hiện do `RentalWorkspaceModel` gọi khi mở app. `TenantRoomRepository` tạm coi phòng đang thuê có số phòng nhỏ nhất là phòng của Tenant, cho đến khi có tài khoản Tenant.
 
 ### Khởi tạo và dữ liệu mẫu
 

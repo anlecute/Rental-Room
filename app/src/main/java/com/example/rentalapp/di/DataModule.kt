@@ -1,32 +1,42 @@
 package com.example.rentalapp.di
 
-import com.example.rentalapp.data.repository.InMemoryMaintenanceRepository
+import android.content.Context
+import com.example.rentalapp.data.repository.FirstOccupiedTenantRoomRepository
 import com.example.rentalapp.data.repository.MaintenanceRepository
+import com.example.rentalapp.data.repository.RentalRepository
 import com.example.rentalapp.data.repository.RoomItemRepository
 import com.example.rentalapp.data.repository.RoomNumberRepository
-import com.example.rentalapp.data.repository.SampleRoomItemRepository
-import com.example.rentalapp.data.repository.SampleRoomNumberRepository
-import dagger.Binds
+import com.example.rentalapp.data.repository.TenantRoomRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import javax.inject.Singleton
 
-/** Chooses the implementation of each repository. */
+/**
+ * Chooses the implementation of each repository. All of them read the one SQLite database, so every
+ * screen sees the same rooms and requests.
+ *
+ * Its data appears after `RentalRepository.load()`, which `RentalWorkspace` calls when the app starts.
+ */
 @Module
 @InstallIn(SingletonComponent::class)
-interface DataModule {
-    @Binds
-    fun bindRoomNumberRepository(repository: SampleRoomNumberRepository): RoomNumberRepository
+object DataModule {
+    @Provides
+    fun provideRentalRepository(@ApplicationContext context: Context): RentalRepository =
+        RentalRepository.shared(context)
 
-    @Binds
-    fun bindRoomItemRepository(repository: SampleRoomItemRepository): RoomItemRepository
+    @Provides
+    fun provideRoomNumberRepository(repository: RentalRepository): RoomNumberRepository = repository
 
-    companion object {
-        /** A singleton, because the requests live only in this instance. */
-        @Provides
-        @Singleton
-        fun provideMaintenanceRepository(): MaintenanceRepository = InMemoryMaintenanceRepository()
-    }
+    @Provides
+    fun provideRoomItemRepository(repository: RentalRepository): RoomItemRepository = repository
+
+    @Provides
+    fun provideMaintenanceRepository(repository: RentalRepository): MaintenanceRepository =
+        repository
+
+    @Provides
+    fun provideTenantRoomRepository(repository: RentalRepository): TenantRoomRepository =
+        FirstOccupiedTenantRoomRepository(repository.snapshots)
 }
