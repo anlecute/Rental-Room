@@ -52,13 +52,33 @@
     <string name="maintenance_created_date">Created date</string>
     <string name="maintenance_resolution">Resolution</string>
     <string name="maintenance_actual_cost_label">Actual cost (VND)</string>
-    <string name="maintenance_actual_cost_invalid">Enter a valid amount of 0 or more</string>
+    <string name="maintenance_cost_invalid">Enter a valid amount of 0 or more</string>
     <string name="maintenance_resolution_notes">Resolution notes</string>
     <string name="maintenance_resolution_notes_placeholder">Add notes after the repair</string>
     <string name="maintenance_update_request">Update Request</string>
     <string name="maintenance_request_updated">Request updated</string>
     <string name="maintenance_details_load_failed">Could not load this maintenance request.</string>
     <string name="maintenance_request_not_found">This maintenance request no longer exists.</string>
+    <string name="report_issue_information">Report Information</string>
+    <string name="report_issue_room_placeholder">Select a room</string>
+    <string name="report_issue_room_required">Room is required</string>
+    <string name="report_issue_item_needs_room">Select a room first</string>
+    <string name="report_issue_item_placeholder">Select an item</string>
+    <string name="report_issue_item_required">Item or category is required</string>
+    <string name="report_issue_item_other">Other</string>
+    <string name="report_issue_item_name">Item name</string>
+    <string name="report_issue_item_name_placeholder">e.g. Window latch</string>
+    <string name="report_issue_item_name_required">Item name is required</string>
+    <string name="report_issue_items_load_failed">Could not load this room\'s items.</string>
+    <string name="report_issue_condition_placeholder">Select</string>
+    <string name="report_issue_condition_required">Condition is required</string>
+    <string name="report_issue_estimated_cost">Estimated cost (VND)</string>
+    <string name="report_issue_description_placeholder">Describe the problem</string>
+    <string name="report_issue_description_required">Description is required</string>
+    <string name="report_issue_save">Save Report</string>
+    <string name="report_issue_saved">Report saved</string>
+    <string name="report_issue_no_rooms">Add a room before you report an issue.</string>
+    <string name="report_issue_load_failed">Could not load the rooms.</string>
 
     <!-- Utilities module strings -->
     <string name="utilities_month">Month: %1$s</string>

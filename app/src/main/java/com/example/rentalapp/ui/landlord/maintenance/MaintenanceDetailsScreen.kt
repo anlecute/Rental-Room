@@ -241,7 +241,7 @@ private fun ActualCostField(
         modifier = modifier,
         placeholder = stringResource(R.string.not_specified),
         errorMessage = if (content.isActualCostInvalid) {
-            stringResource(R.string.maintenance_actual_cost_invalid)
+            stringResource(R.string.maintenance_cost_invalid)
         } else {
             null
         },

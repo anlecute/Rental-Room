@@ -36,6 +36,7 @@ import com.example.rentalapp.ui.landlord.inventory.InventoryItemFormViewModel
 import com.example.rentalapp.ui.landlord.inventory.InventoryListScreen
 import com.example.rentalapp.ui.landlord.inventory.InventoryListViewModel
 import com.example.rentalapp.ui.landlord.maintenance.LandlordMaintenanceListScreen
+import com.example.rentalapp.ui.landlord.maintenance.LandlordReportIssueScreen
 import com.example.rentalapp.ui.landlord.maintenance.MaintenanceDetailsScreen
 import com.example.rentalapp.ui.landlord.maintenance.MaintenanceDetailsViewModel
 import com.example.rentalapp.ui.landlord.rooms.AddRoomScreen
@@ -44,6 +45,7 @@ import com.example.rentalapp.ui.landlord.rooms.CheckOutScreen
 import com.example.rentalapp.ui.landlord.rooms.LocalRoomStore
 import com.example.rentalapp.ui.landlord.rooms.RentalHistory
 import com.example.rentalapp.ui.landlord.rooms.RentalHistoryScreen
+import com.example.rentalapp.ui.landlord.rooms.RentalWorkspace
 import com.example.rentalapp.ui.landlord.rooms.RoomData
 import com.example.rentalapp.ui.landlord.rooms.RoomDetailsScreen
 import com.example.rentalapp.ui.landlord.rooms.RoomListScreen
@@ -64,7 +66,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { RentalAppTheme { RoomsApp() } }
+        setContent { RentalAppTheme { RentalWorkspace() } }
     }
 }
 
@@ -72,7 +74,8 @@ class MainActivity : ComponentActivity() {
 // Temporary entry point: Navigation Compose will replace it.
 @Suppress("CyclomaticComplexMethod")
 @Composable
-private fun RoomsApp() {
+@Deprecated("Legacy JSON entry point. Use RentalWorkspace for the shared database.")
+internal fun RoomsApp() {
     val context = LocalContext.current
     val resources = LocalResources.current
     val store = remember { LocalRoomStore(context.applicationContext) }
@@ -121,7 +124,7 @@ private fun RoomsApp() {
             "tenant_home" -> "dashboard"
             "utility_readings" -> previousScreen
             "utilities_list" -> "list"
-            "maintenance_details" -> "maintenance_list"
+            "maintenance_details", "report_issue" -> "maintenance_list"
             else -> "list"
         }
     }
@@ -372,7 +375,7 @@ private fun RoomsApp() {
                 selectedRequestId = requestId
                 screen = "maintenance_details"
             },
-            onReportIssueClick = { unavailable(R.string.landlord_report_issue_title) },
+            onReportIssueClick = { screen = "report_issue" },
             onTabSelected = onTab
         )
 
@@ -391,6 +394,19 @@ private fun RoomsApp() {
                     MaintenanceDetailsViewModel,
                     MaintenanceDetailsViewModel.Factory
                     >(key = visitId) { factory -> factory.create(selectedRequestId) }
+            )
+        }
+
+        "report_issue" -> {
+            // Each visit starts with an empty form, for the same reason as in "maintenance_details".
+            val visitId = rememberSaveable { UUID.randomUUID().toString() }
+            LandlordReportIssueScreen(
+                onBackClick = { back() },
+                onSaveSuccess = {
+                    toast(resources.getString(R.string.report_issue_saved))
+                    back()
+                },
+                viewModel = hiltViewModel(key = visitId)
             )
         }
 
