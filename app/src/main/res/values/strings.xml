@@ -78,6 +78,9 @@
     <string name="report_issue_description_required">Description is required</string>
     <string name="report_issue_save">Save Report</string>
     <string name="report_issue_saved">Report saved</string>
+    <string name="tenant_report_issue_details">Issue Information</string>
+    <string name="tenant_report_issue_submit">Submit Request</string>
+    <string name="tenant_report_issue_load_failed">Could not load your room.</string>
     <string name="report_issue_no_rooms">Add a room before you report an issue.</string>
     <string name="report_issue_load_failed">Could not load the rooms.</string>
 

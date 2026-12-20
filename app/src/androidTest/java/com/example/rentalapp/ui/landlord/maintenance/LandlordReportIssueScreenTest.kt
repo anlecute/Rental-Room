@@ -25,6 +25,8 @@ import com.example.rentalapp.data.model.RoomItem
 import com.example.rentalapp.data.repository.InMemoryMaintenanceRepository
 import com.example.rentalapp.data.repository.SampleRoomItemRepository
 import com.example.rentalapp.data.repository.SampleRoomNumberRepository
+import com.example.rentalapp.ui.maintenance.ReportedItem
+import com.example.rentalapp.ui.maintenance.RoomItemsUi
 import com.example.rentalapp.ui.theme.RentalAppTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
