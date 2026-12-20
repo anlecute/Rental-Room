@@ -3,7 +3,8 @@ package com.example.rentalapp.ui.landlord.maintenance
 import androidx.compose.runtime.Immutable
 import com.example.rentalapp.data.model.DataError
 import com.example.rentalapp.data.model.ItemCondition
-import com.example.rentalapp.data.model.RoomItem
+import com.example.rentalapp.ui.maintenance.ReportedItem
+import com.example.rentalapp.ui.maintenance.RoomItemsUi
 
 /** What the Landlord's Report Issue shows. */
 sealed interface LandlordReportIssueUiState {
@@ -39,24 +40,6 @@ sealed interface LandlordReportIssueUiState {
 
 /** A room that can be chosen. */
 data class RoomOptionUi(val id: String, val number: String)
-
-/** The items of the chosen room. They load after the room is chosen. */
-sealed interface RoomItemsUi {
-    data object Loading : RoomItemsUi
-
-    data object Error : RoomItemsUi
-
-    @Immutable
-    data class Loaded(val items: List<RoomItem>) : RoomItemsUi
-}
-
-/** What the problem is about. */
-sealed interface ReportedItem {
-    data class InRoom(val item: RoomItem) : ReportedItem
-
-    /** Something that isn't in the room's list. [ReportIssueForm.otherItemName] names it. */
-    data object Other : ReportedItem
-}
 
 /**
  * What the Landlord enters. A `null` choice hasn't been made yet.

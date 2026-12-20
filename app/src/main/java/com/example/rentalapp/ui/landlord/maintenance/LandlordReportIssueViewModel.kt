@@ -6,10 +6,15 @@ import androidx.lifecycle.viewModelScope
 import com.example.rentalapp.data.model.ItemCondition
 import com.example.rentalapp.data.model.NewMaintenanceRequest
 import com.example.rentalapp.data.model.Outcome
-import com.example.rentalapp.data.model.RoomItem
 import com.example.rentalapp.data.repository.MaintenanceRepository
 import com.example.rentalapp.data.repository.RoomItemRepository
 import com.example.rentalapp.data.repository.RoomNumberRepository
+import com.example.rentalapp.ui.maintenance.ReportedItem
+import com.example.rentalapp.ui.maintenance.RoomItemsUi
+import com.example.rentalapp.ui.maintenance.nameToStore
+import com.example.rentalapp.ui.maintenance.restoreReportedItem
+import com.example.rentalapp.ui.maintenance.roomItemId
+import com.example.rentalapp.ui.maintenance.saveReportedItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -158,11 +163,11 @@ private fun ReportIssueForm.parseEstimatedCost(): Long? =
 
 /** Only for a form without invalid fields. */
 private fun ReportIssueForm.toNewRequest(): NewMaintenanceRequest {
-    val roomItem = (item as? ReportedItem.InRoom)?.item
+    val reportedItem = requireNotNull(item)
     return NewMaintenanceRequest(
         roomId = requireNotNull(roomId),
-        itemId = roomItem?.id,
-        itemName = roomItem?.name ?: otherItemName.trim(),
+        itemId = reportedItem.roomItemId,
+        itemName = reportedItem.nameToStore(otherItemName),
         itemCondition = condition,
         description = description.trim(),
         estimatedCost = parseEstimatedCost()
@@ -170,20 +175,14 @@ private fun ReportIssueForm.toNewRequest(): NewMaintenanceRequest {
 }
 
 private const val ROOM_ID_KEY = "room_id"
-private const val IS_OTHER_ITEM_KEY = "is_other_item"
-private const val ITEM_ID_KEY = "item_id"
-private const val ITEM_NAME_KEY = "item_name"
 private const val OTHER_ITEM_NAME_KEY = "other_item_name"
 private const val CONDITION_KEY = "condition"
 private const val ESTIMATED_COST_KEY = "estimated_cost"
 private const val DESCRIPTION_KEY = "description"
 
 private fun SavedStateHandle.saveForm(form: ReportIssueForm) {
-    val roomItem = (form.item as? ReportedItem.InRoom)?.item
     this[ROOM_ID_KEY] = form.roomId
-    this[IS_OTHER_ITEM_KEY] = form.item == ReportedItem.Other
-    this[ITEM_ID_KEY] = roomItem?.id
-    this[ITEM_NAME_KEY] = roomItem?.name
+    saveReportedItem(form.item)
     this[OTHER_ITEM_NAME_KEY] = form.otherItemName
     this[CONDITION_KEY] = form.condition?.name
     this[ESTIMATED_COST_KEY] = form.estimatedCost
@@ -193,16 +192,9 @@ private fun SavedStateHandle.saveForm(form: ReportIssueForm) {
 /** What was entered before the system stopped the app in the background. */
 private fun SavedStateHandle.restoreForm() = ReportIssueForm(
     roomId = this[ROOM_ID_KEY],
-    item = restoreItem(),
+    item = restoreReportedItem(),
     otherItemName = this[OTHER_ITEM_NAME_KEY] ?: "",
     condition = get<String>(CONDITION_KEY)?.let(ItemCondition::valueOf),
     estimatedCost = this[ESTIMATED_COST_KEY] ?: "",
     description = this[DESCRIPTION_KEY] ?: ""
 )
-
-private fun SavedStateHandle.restoreItem(): ReportedItem? {
-    if (get<Boolean>(IS_OTHER_ITEM_KEY) == true) return ReportedItem.Other
-    val id = get<String>(ITEM_ID_KEY)
-    val name = get<String>(ITEM_NAME_KEY)
-    return if (id != null && name != null) ReportedItem.InRoom(RoomItem(id, name)) else null
-}
