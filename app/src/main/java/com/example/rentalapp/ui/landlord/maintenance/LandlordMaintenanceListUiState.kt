@@ -1,7 +1,8 @@
 package com.example.rentalapp.ui.landlord.maintenance
 
 import androidx.compose.runtime.Immutable
-import com.example.rentalapp.data.model.MaintenanceStatus
+import com.example.rentalapp.ui.maintenance.MaintenanceRequestRowUi
+import com.example.rentalapp.ui.maintenance.MaintenanceTotalCost
 
 /** What the Landlord Maintenance list shows. */
 sealed interface LandlordMaintenanceListUiState {
@@ -21,33 +22,3 @@ sealed interface LandlordMaintenanceListUiState {
         val totalCost: MaintenanceTotalCost?
     ) : LandlordMaintenanceListUiState
 }
-
-/**
- * Sum of the costs shown in the list, and what that sum covers.
- *
- * @property includesEstimates whether any part of [amount] is an estimate.
- * @property unspecifiedCount how many requests have no cost, so [amount] leaves them out.
- */
-data class MaintenanceTotalCost(
-    val amount: Long,
-    val includesEstimates: Boolean,
-    val unspecifiedCount: Int
-)
-
-/**
- * One request in the list.
- *
- * @property roomNumber display number of the room, or `null` when the room is unknown.
- * @property cost `null` means "Not specified", which is different from 0.
- */
-data class MaintenanceRequestRowUi(
-    val id: String,
-    val itemName: String,
-    val roomNumber: String?,
-    val description: String,
-    val status: MaintenanceStatus,
-    val cost: MaintenanceCost?
-)
-
-/** The cost shown for a request: the actual cost once it is known, the estimate until then. */
-data class MaintenanceCost(val amount: Long, val isEstimate: Boolean)

@@ -12,6 +12,8 @@ import com.example.rentalapp.data.repository.InMemoryMaintenanceRepository
 import com.example.rentalapp.data.repository.MaintenanceRepository
 import com.example.rentalapp.data.repository.RoomItemRepository
 import com.example.rentalapp.data.repository.RoomNumberRepository
+import com.example.rentalapp.ui.maintenance.ReportedItem
+import com.example.rentalapp.ui.maintenance.RoomItemsUi
 import java.io.IOException
 import java.time.Clock
 import java.time.Instant

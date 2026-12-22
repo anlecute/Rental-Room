@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.rentalapp.data.model.MaintenanceRequest
 import com.example.rentalapp.data.repository.MaintenanceRepository
 import com.example.rentalapp.data.repository.RoomNumberRepository
+import com.example.rentalapp.ui.maintenance.toRowUi
+import com.example.rentalapp.ui.maintenance.totalCost
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -58,23 +60,3 @@ private fun toUiState(
     val rows = requests.map { it.toRowUi(roomNumbers[it.roomId]) }
     return LandlordMaintenanceListUiState.Content(requests = rows, totalCost = rows.totalCost())
 }
-
-private fun List<MaintenanceRequestRowUi>.totalCost(): MaintenanceTotalCost? {
-    val costs = mapNotNull { it.cost }
-    if (costs.isEmpty()) return null
-    return MaintenanceTotalCost(
-        amount = costs.sumOf { it.amount },
-        includesEstimates = costs.any { it.isEstimate },
-        unspecifiedCount = size - costs.size
-    )
-}
-
-private fun MaintenanceRequest.toRowUi(roomNumber: String?) = MaintenanceRequestRowUi(
-    id = id,
-    itemName = itemName,
-    roomNumber = roomNumber,
-    description = description,
-    status = status,
-    cost = actualCost?.let { MaintenanceCost(amount = it, isEstimate = false) }
-        ?: estimatedCost?.let { MaintenanceCost(amount = it, isEstimate = true) }
-)

@@ -50,6 +50,10 @@ import com.example.rentalapp.ui.components.PrimaryButton
 import com.example.rentalapp.ui.components.SecondaryButton
 import com.example.rentalapp.ui.components.labelRes
 import com.example.rentalapp.ui.components.rememberFormBack
+import com.example.rentalapp.ui.maintenance.LARGE_FONT_SCALE
+import com.example.rentalapp.ui.maintenance.ReportItemField
+import com.example.rentalapp.ui.maintenance.ReportedItem
+import com.example.rentalapp.ui.maintenance.RoomItemsUi
 import com.example.rentalapp.ui.theme.AppBackground
 import com.example.rentalapp.ui.theme.AppSizes
 import com.example.rentalapp.ui.theme.AppSpacing
@@ -251,31 +255,18 @@ private fun ItemField(
     modifier: Modifier = Modifier
 ) {
     val form = content.form
-    val items = (content.items as? RoomItemsUi.Loaded)?.items.orEmpty()
-    val otherLabel = stringResource(R.string.report_issue_item_other)
-    AppDropdown(
-        label = stringResource(R.string.maintenance_item),
-        options = items.map { ReportedItem.InRoom(it) } + ReportedItem.Other,
-        selectedOption = form.item,
-        onOptionSelected = { onFormChange(form.copy(item = it)) },
+    ReportItemField(
+        items = content.items,
+        selectedItem = form.item,
+        onItemChange = { onFormChange(form.copy(item = it)) },
+        errorMessage = content.errorMessage(ReportIssueField.ITEM),
+        enabled = isEnabled && form.roomId != null,
         modifier = modifier,
-        optionLabel = {
-            when (it) {
-                is ReportedItem.InRoom -> it.item.name
-                ReportedItem.Other -> otherLabel
-            }
-        },
-        placeholder = when {
-            form.roomId == null -> stringResource(R.string.report_issue_item_needs_room)
-            content.items == RoomItemsUi.Loading -> stringResource(R.string.loading)
-            else -> stringResource(R.string.report_issue_item_placeholder)
-        },
-        errorMessage = if (content.items == RoomItemsUi.Error) {
-            stringResource(R.string.report_issue_items_load_failed)
+        placeholder = if (form.roomId == null) {
+            stringResource(R.string.report_issue_item_needs_room)
         } else {
-            content.errorMessage(ReportIssueField.ITEM)
-        },
-        enabled = isEnabled && form.roomId != null && content.items != RoomItemsUi.Loading
+            null
+        }
     )
 }
 
