@@ -1,5 +1,6 @@
 package com.example.rentalapp.data.repository
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import com.example.rentalapp.data.model.BillChargeType
@@ -16,6 +17,7 @@ import com.example.rentalapp.data.model.RentalBill
 import com.example.rentalapp.data.model.RoomItem
 import com.example.rentalapp.data.model.Settlement
 import com.example.rentalapp.data.model.chargeAt
+import com.example.rentalapp.notification.NotificationHelper
 import com.example.rentalapp.ui.landlord.rooms.RoomUiModel
 import java.time.Instant
 import java.time.LocalDate
@@ -34,7 +36,7 @@ import kotlinx.coroutines.withContext
 // One facade owns the write mutex and snapshot publication for all four repository interfaces.
 @Suppress("TooManyFunctions")
 class RentalRepository internal constructor(
-    context: Context,
+    private val context: Context,
     private val io: CoroutineDispatcher = Dispatchers.IO
 ) : RoomNumberRepository,
     RoomItemRepository,
@@ -169,7 +171,9 @@ class RentalRepository internal constructor(
         if (existing == null) {
             val rent = current.rooms.single { it.id == lease.roomId }.monthlyRent
             Math.addExact(rent, cost)
-            runSql("INSERT INTO bills VALUES(?,?,?,?,?,NULL)", newId(), leaseId, period, rent, cost)
+            val billId = newId()
+            runSql("INSERT INTO bills VALUES(?,?,?,?,?,NULL)", billId, leaseId, period, rent, cost)
+            NotificationHelper(context).showNewBill(billId, lease.roomId, leaseId)
         } else {
             updateUnpaidCost(existing, cost)
         }
@@ -342,6 +346,7 @@ class RentalRepository internal constructor(
             return@write Outcome.Failure(DataError.NOT_FOUND)
         }
         insertRepair(request, lease)
+        NotificationHelper(context).showMaintenanceRequest(request.id, request.roomId)
         Outcome.Success(request)
     }
 
@@ -367,11 +372,16 @@ class RentalRepository internal constructor(
             updated.updatedAt.toString(),
             id
         )
+        if (status == MaintenanceStatus.COMPLETED) {
+            NotificationHelper(context).showMaintenanceCompleted(id, old.roomId)
+        }
         Outcome.Success(updated)
     }
 
     companion object {
-        @Volatile private var instance: RentalRepository? = null
+        @SuppressLint("StaticFieldLeak")
+        @Volatile
+        private var instance: RentalRepository? = null
 
         fun shared(context: Context): RentalRepository = instance ?: synchronized(this) {
             instance ?: RentalRepository(context.applicationContext).also { instance = it }

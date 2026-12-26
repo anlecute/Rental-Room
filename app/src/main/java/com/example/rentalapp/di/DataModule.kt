@@ -21,6 +21,7 @@ import javax.inject.Singleton
 /**
  * Chooses the implementation of each repository. Rooms, room items and maintenance requests come from
  * the one SQLite database, so every screen sees the same rooms, bills, inventory and requests.
+ * Room owns the v5 database schema after the legacy SQLite repository completes v1-v4 migration.
  *
  * The SQLite data appears after `RentalRepository.load()`, which `RentalWorkspace` calls when the app starts.
  */

@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -62,6 +63,7 @@ fun LandlordDashboardScreen(
     onUtilityRoomClick: (roomId: String) -> Unit,
     onItemClick: (roomId: String, itemId: String) -> Unit,
     onTenantViewClick: (() -> Unit)?,
+    onSettingsClick: () -> Unit,
     onTabSelected: (LandlordTab) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LandlordDashboardViewModel = hiltViewModel()
@@ -73,6 +75,7 @@ fun LandlordDashboardScreen(
         onUtilityRoomClick = onUtilityRoomClick,
         onItemClick = onItemClick,
         onTenantViewClick = onTenantViewClick,
+        onSettingsClick = onSettingsClick,
         onRetryClick = viewModel::retry,
         onTabSelected = onTabSelected,
         modifier = modifier
@@ -86,6 +89,7 @@ internal fun LandlordDashboardContent(
     onUtilityRoomClick: (roomId: String) -> Unit,
     onItemClick: (roomId: String, itemId: String) -> Unit,
     onTenantViewClick: (() -> Unit)?,
+    onSettingsClick: () -> Unit,
     onRetryClick: () -> Unit,
     onTabSelected: (LandlordTab) -> Unit,
     modifier: Modifier = Modifier
@@ -112,6 +116,12 @@ internal fun LandlordDashboardContent(
                                 contentDescription = stringResource(R.string.dashboard_tenant_view)
                             )
                         }
+                    }
+                    IconButton(onClick = onSettingsClick) {
+                        Icon(
+                            imageVector = Icons.Filled.Settings,
+                            contentDescription = stringResource(R.string.settings_title)
+                        )
                     }
                 }
             )
@@ -437,6 +447,7 @@ private fun LandlordDashboardPreview() {
             onUtilityRoomClick = {},
             onItemClick = { _, _ -> },
             onTenantViewClick = {},
+            onSettingsClick = {},
             onRetryClick = {},
             onTabSelected = {}
         )

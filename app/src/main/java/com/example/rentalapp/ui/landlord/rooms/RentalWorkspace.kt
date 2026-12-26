@@ -1,5 +1,6 @@
 package com.example.rentalapp.ui.landlord.rooms
 
+import android.annotation.SuppressLint
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -64,6 +65,7 @@ import com.example.rentalapp.ui.landlord.utilities.UtilityRateUi
 import com.example.rentalapp.ui.landlord.utilities.UtilityRatesScreen
 import com.example.rentalapp.ui.landlord.utilities.UtilityReadingHistoryUi
 import com.example.rentalapp.ui.landlord.utilities.UtilityReadingsScreen
+import com.example.rentalapp.ui.settings.SettingsScreen
 import com.example.rentalapp.ui.tenant.TenantDemoNoActiveRental
 import com.example.rentalapp.ui.tenant.TenantDemoRoomPicker
 import com.example.rentalapp.ui.tenant.TenantDemoRoomUi
@@ -78,7 +80,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun RentalWorkspace(model: RentalWorkspaceModel = hiltViewModel()) {
+internal fun RentalWorkspace(
+    initialDestination: String = Page.DASHBOARD.route,
+    model: RentalWorkspaceModel = hiltViewModel()
+) {
     val data by model.repository.snapshots.collectAsStateWithLifecycle(initialValue = null)
     val state = data
     when {
@@ -89,15 +94,19 @@ internal fun RentalWorkspace(model: RentalWorkspaceModel = hiltViewModel()) {
 
         state == null -> LoadingIndicator()
 
-        else -> RentalRoutes(model, state)
+        else -> RentalRoutes(model, state, initialDestination)
     }
 }
 
 @Composable
-private fun RentalRoutes(model: RentalWorkspaceModel, state: RentalSnapshot) {
+private fun RentalRoutes(
+    model: RentalWorkspaceModel,
+    state: RentalSnapshot,
+    initialDestination: String
+) {
     val nav = rememberNavController()
     val latest by rememberUpdatedState(state)
-    NavHost(navController = nav, startDestination = Page.DASHBOARD.route) {
+    NavHost(navController = nav, startDestination = initialDestination) {
         Page.entries.forEach { page ->
             composable(
                 route = page.route,
@@ -116,7 +125,8 @@ private fun RentalRoutes(model: RentalWorkspaceModel, state: RentalSnapshot) {
 
 @Composable
 // Each destination is an explicit branch of the same NavHost, with callbacks scoped to its entry.
-@Suppress("CyclomaticComplexMethod")
+@SuppressLint("HardcodedComposeText")
+@Suppress("CyclomaticComplexMethod", "VarsWithoutStateBacking")
 private fun RentalDestination(
     model: RentalWorkspaceModel,
     state: RentalSnapshot,
@@ -221,7 +231,7 @@ private fun RentalDestination(
             onBack = ::back,
             onSave = { edited ->
                 save(if (page == Page.ADD) R.string.room_added else R.string.room_updated) {
-                    repository.saveRoom(edited, page == Page.ADD)
+                    model.saveRoom(edited, page == Page.ADD)
                 }
             }
         )
@@ -245,6 +255,7 @@ private fun RentalDestination(
                 open(Page.INVENTORY_FORM, id, selectedItemId)
             },
             onTenantViewClick = { open(Page.TENANT_PICKER) },
+            onSettingsClick = { open(Page.SETTINGS) },
             onRetryClick = model::reload,
             onTabSelected = onTab
         )
@@ -266,14 +277,16 @@ private fun RentalDestination(
             onTabSelected = onTab,
             onSaveRates = { period, rates ->
                 save(R.string.utility_rates_saved) {
-                    repository.saveRates(period, rates)
+                    model.saveRates(period, rates)
                 }
             }
         )
 
         Page.PAYMENT -> PaymentSettingsScreen(state.payment, model.saving, ::back) { payment ->
-            save(R.string.payment_saved) { repository.savePaymentSettings(payment) }
+            save(R.string.payment_saved) { model.savePaymentSettings(payment) }
         }
+
+        Page.SETTINGS -> SettingsScreen(onBack = ::back)
 
         Page.BILLS, Page.ROOM_BILLS -> LandlordBillListScreen(
             onPaymentSettings = { open(Page.PAYMENT) },
@@ -401,7 +414,7 @@ private fun RentalDestination(
                         ) {
                             message(R.string.ledger_linked)
                         } else {
-                            save(R.string.room_deleted) { repository.deleteRoom(room.id) }
+                            save(R.string.room_deleted) { model.deleteRoom(room.id) }
                         }
                     },
                     onSectionClick = { section ->
@@ -421,12 +434,12 @@ private fun RentalDestination(
                     room = room,
                     onBack = ::back,
                     onConfirm = { checked ->
-                        save(R.string.ledger_checked_in) { repository.checkIn(checked) }
+                        save(R.string.ledger_checked_in) { model.checkIn(checked) }
                     }
                 )
 
                 Page.CHECK_OUT -> SettlementForm(state, room, ::back, model.saving) { settlement ->
-                    save(R.string.ledger_checked_out) { repository.checkOut(settlement) }
+                    save(R.string.ledger_checked_out) { model.checkOut(settlement) }
                 }
 
                 Page.READING, Page.EDIT_READING -> RoomReading(
@@ -443,7 +456,7 @@ private fun RentalDestination(
                     },
                     save = { leaseId, date, meters, changes ->
                         save(R.string.ledger_reading_saved) {
-                            repository.recordReading(leaseId, date, meters, changes)
+                            model.recordReading(leaseId, date, meters, changes)
                         }
                     }
                 )

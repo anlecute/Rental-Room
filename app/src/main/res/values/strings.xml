@@ -386,4 +386,26 @@
     <string name="tenant_home_load_failed">Could not load your home.</string>
     <string name="tenant_home_room_not_found">This room no longer exists.</string>
     <string name="electricity_chart_empty">No data yet.</string>
+    <string name="settings_title">Settings</string>
+    <string name="enable_notifications">Enable Notifications</string>
+    <string name="payment_reminders">Payment Reminders</string>
+    <string name="utility_reminders">Utility Reminders</string>
+    <string name="maintenance_notifications">Maintenance Notifications</string>
+    <string name="reminder_day">Reminder day: %1$d</string>
+    <string name="default_room_filter">Default Room Filter</string>
+    <string name="filter_occupied">Occupied</string>
+    <string name="filter_vacant">Vacant</string>
+    <string name="notification_channel_maintenance">Maintenance</string>
+    <string name="notification_channel_bills">Bills</string>
+    <string name="notification_channel_reminders">Reminders</string>
+    <string name="notification_maintenance_new_title">New maintenance request</string>
+    <string name="notification_maintenance_new_message">A tenant submitted a new maintenance request.</string>
+    <string name="notification_maintenance_completed_title">Maintenance completed</string>
+    <string name="notification_maintenance_completed_message">Your maintenance request was completed.</string>
+    <string name="notification_bill_new_title">New bill available</string>
+    <string name="notification_bill_new_message">A new rental bill is available.</string>
+    <string name="notification_payment_reminder_title">Payment reminder</string>
+    <string name="notification_payment_reminder_message">An unpaid bill is due.</string>
+    <string name="notification_utility_reminder_title">Utility reading reminder</string>
+    <string name="notification_utility_reminder_message">Utility readings are due for an occupied room.</string>
 </resources>

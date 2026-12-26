@@ -3,6 +3,7 @@ package com.example.rentalapp.ui.landlord.rooms
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -98,7 +99,7 @@ fun AddRoomScreen(
         Column(
             Modifier.fillMaxSize().padding(
                 padding
-            ).verticalScroll(rememberScrollState()).padding(AppSpacing.screen),
+            ).verticalScroll(rememberScrollState()).padding(AppSpacing.screen).imePadding(),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.cardGap)
         ) {
             AppTextField(
