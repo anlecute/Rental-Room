@@ -1,7 +1,6 @@
 package com.example.rentalapp.data.repository
 
 import android.content.Context
-import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import com.example.rentalapp.data.model.ItemCondition
@@ -17,24 +16,12 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
+private const val SCHEMA_VERSION = 4
+private const val BILL_CHARGES_VERSION = 3
+
 internal val displayDate: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/uuuu")
 internal fun String.asDate(): LocalDate = LocalDate.parse(this, displayDate)
 internal fun newId() = UUID.randomUUID().toString()
-
-internal fun SQLiteDatabase.runSql(sql: String, vararg values: Any?) = execSQL(sql, values)
-
-internal fun <T> SQLiteDatabase.rows(
-    sql: String,
-    vararg args: String,
-    read: (Cursor) -> T
-): List<T> = rawQuery(sql, args).use { cursor ->
-    buildList { while (cursor.moveToNext()) add(read(cursor)) }
-}
-
-internal fun Cursor.text(field: String): String? = getString(getColumnIndexOrThrow(field))
-internal fun Cursor.str(field: String): String = requireNotNull(text(field))
-internal fun Cursor.num(field: String): Long = getLong(getColumnIndexOrThrow(field))
-internal fun Cursor.optional(field: String): Long? = text(field)?.toLong()
 
 /** SQLiteOpenHelper wraps onCreate, including the import, in a single transaction. */
 internal class RentalDatabase(private val context: Context) :
@@ -42,18 +29,27 @@ internal class RentalDatabase(private val context: Context) :
         context,
         File(context.noBackupFilesDir, "rental.db").absolutePath,
         null,
-        1
+        SCHEMA_VERSION
     ) {
     override fun onConfigure(db: SQLiteDatabase) {
         db.setForeignKeyConstraintsEnabled(true)
     }
 
     override fun onCreate(db: SQLiteDatabase) {
-        context.assets.open("rental_schema.sql").bufferedReader().use { reader ->
+        applySchema(db, "rental_schema.sql")
+        applySchema(db, "rental_v4.sql")
+        importRooms(db)
+    }
+
+    private fun applySchema(db: SQLiteDatabase, asset: String) {
+        context.assets.open(asset).bufferedReader().use { reader ->
             reader.readText().split(';').map(String::trim).filter(String::isNotEmpty).forEach {
                 db.execSQL(it)
             }
         }
+    }
+
+    private fun importRooms(db: SQLiteDatabase) {
         val legacy = listOf("rooms-v1.json", "rooms-v1.json.bak").any {
             File(context.noBackupFilesDir, it).exists()
         }
@@ -94,7 +90,27 @@ internal class RentalDatabase(private val context: Context) :
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        error("Missing rental database migration from $oldVersion to $newVersion")
+        if (oldVersion < 2) {
+            db.execSQL(
+                "ALTER TABLE inventory ADD COLUMN quantity INTEGER NOT NULL DEFAULT 1 CHECK(quantity > 0)"
+            )
+            db.execSQL("ALTER TABLE inventory ADD COLUMN owner TEXT")
+            db.execSQL("ALTER TABLE inventory ADD COLUMN notes TEXT")
+        }
+        if (oldVersion < BILL_CHARGES_VERSION) {
+            db.execSQL(
+                "ALTER TABLE inventory ADD COLUMN active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1))"
+            )
+            db.execSQL(
+                "CREATE TABLE bill_charges (" +
+                    "id TEXT PRIMARY KEY NOT NULL, bill_id TEXT NOT NULL REFERENCES bills(id), " +
+                    "kind TEXT NOT NULL, label TEXT NOT NULL, " +
+                    "amount INTEGER NOT NULL CHECK(amount >= 0))"
+            )
+        }
+        if (oldVersion < SCHEMA_VERSION) applySchema(db, "rental_v4.sql")
+        db.rawQuery("PRAGMA foreign_key_check", null).use { check(!it.moveToFirst()) }
+        check(newVersion == SCHEMA_VERSION) { "Missing rental database migration to $newVersion" }
     }
 }
 
@@ -132,7 +148,7 @@ internal fun SQLiteDatabase.beginRental(room: RoomUiModel, payment: String? = nu
             "INSERT INTO bills VALUES(?,?,?,?,0,?)",
             newId(),
             id,
-            date.toString().take(7),
+            java.time.YearMonth.from(date).toString(),
             room.monthlyRent,
             if (payment == "Paid") Instant.now().toString() else null
         )
@@ -160,7 +176,7 @@ private fun SQLiteDatabase.seedInventory(mapped: Map<String, String>) {
                 it.itemName == name && it.status == MaintenanceStatus.PENDING
             }
             runSql(
-                "INSERT INTO inventory VALUES(?,?,?,?)",
+                "INSERT INTO inventory(id,room_id,name,condition) VALUES(?,?,?,?)",
                 itemId,
                 id,
                 name,

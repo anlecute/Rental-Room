@@ -24,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +55,7 @@ fun RoomListScreen(
     rooms: List<RoomUiModel> = emptyList(),
     onAddRoom: () -> Unit = {},
     onRoomClick: (RoomUiModel) -> Unit = {},
+    onRentalClick: (RoomUiModel) -> Unit = onRoomClick,
     onTabSelected: (LandlordTab) -> Unit = {}
 ) {
     var filter by rememberSaveable { mutableStateOf(RoomFilter.ALL) }
@@ -169,6 +171,7 @@ fun RoomListScreen(
                                     style = MaterialTheme.typography.bodyMedium
                                 )
                             }
+                            RentalAction(room, onRentalClick)
                             Icon(
                                 Icons.Default.ChevronRight,
                                 contentDescription = stringResource(R.string.room_view),
@@ -180,4 +183,10 @@ fun RoomListScreen(
             }
         }
     }
+}
+
+@Composable
+private fun RentalAction(room: RoomUiModel, onRentalClick: (RoomUiModel) -> Unit) {
+    val label = if (room.occupied) R.string.check_out else R.string.check_in
+    TextButton(onClick = { onRentalClick(room) }) { Text(stringResource(label)) }
 }

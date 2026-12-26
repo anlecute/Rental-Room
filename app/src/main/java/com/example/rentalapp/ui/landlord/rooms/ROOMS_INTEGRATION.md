@@ -8,8 +8,8 @@
 Các màn hình cần đọc `snapshots` sau khi `load()` thành công. Chỉ gọi `load()` khi khởi tạo
 hoặc thử lại. Các thao tác ghi phát snapshot sau khi commit.
 
-`MainActivity.kt` vẫn giữ hàm cũ `RoomsApp` để tránh sửa các đoạn tích hợp của thành viên
-khác. Không gọi lại hàm này để mở màn hình riêng vì hàm đó vẫn dùng JSON và dữ liệu mẫu.
+App mở Dashboard qua Navigation Compose. Các route Tenant mang cả `roomId` và `rentalId`.
+JSON chỉ còn được đọc khi nhập dữ liệu cũ vào SQLite lần đầu.
 `DataModule` nối `MaintenanceRepository`, `RoomNumberRepository`, `RoomItemRepository` và
 `TenantRoomRepository` vào cùng instance SQLite trên. `RentalWorkspace` vẫn truyền repository
 này cho các ViewModel qua constructor. ViewModel tạo bằng Hilt mặc định cũng đọc cùng nguồn dữ liệu,
@@ -38,14 +38,13 @@ tránh tạo một repository riêng. Không sửa trực tiếp file SQLite tro
 - Đơn giá mẫu là 3.500 VND/kWh và 18.000 VND/m³. Bảng `rates` chứa kỳ bắt đầu áp dụng.
   Chỉ số tháng và quyết toán lưu lại đơn giá đã dùng. Khi chưa có hóa đơn cho kỳ,
   lưu chỉ số tạo hóa đơn tiền thuê và điện nước. Ghi lại cùng kỳ thay thế phần điện nước.
-  Hóa đơn đã thanh toán bị khóa. Chưa hỗ trợ chia tiền thuê theo ngày hoặc thay công tơ.
+  Hóa đơn đã thanh toán bị khóa. Nhập từng lần thay công tơ trong Utility Readings. Tiền thuê vẫn tính theo tháng.
 - Chỉ tính phần tiêu thụ sau chỉ số gần nhất và các hóa đơn chưa trả của đúng lượt thuê.
   Cần xác nhận khoản khấu trừ với người thuê trước khi nhập, không vượt chi phí thực tế
   của yêu cầu đã hoàn tất. Sửa tình trạng đồ vật không tự phát sinh khoản trừ.
 - Một giao dịch lưu quyết toán, chi tiết, tình trạng đồ vật, chỉ số cuối và ngày trả phòng.
   Lịch sử trước khi chuyển đổi không có chứng từ quyết toán chi tiết.
-- Chưa có tài khoản Tenant hoặc đồng bộ giữa nhiều thiết bị. Các trang tổng quan, đồ vật
-  và hóa đơn trong Rooms phục vụ tích hợp, chưa bao gồm toàn bộ chức năng riêng của từng module.
+- Chưa có tài khoản Tenant hoặc đồng bộ giữa nhiều thiết bị. Tenant View dùng chung SQLite với Landlord.
 
 ## Kiểm tra trên thiết bị dùng thử
 

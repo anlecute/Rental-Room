@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.rentalapp.ui.theme.AppSizes
 import com.example.rentalapp.ui.theme.AppSpacing
@@ -44,6 +45,7 @@ fun <T> AppDropdown(
     enabled: Boolean = true
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     AppFieldContainer(label = label, errorMessage = errorMessage, modifier = modifier) {
         Box {
@@ -82,7 +84,10 @@ fun <T> AppDropdown(
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .clickable(enabled = enabled) { expanded = true }
+                    .clickable(enabled = enabled) {
+                        keyboardController?.hide()
+                        expanded = true
+                    }
             )
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 options.forEach { option ->

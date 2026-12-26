@@ -25,9 +25,13 @@ sealed interface InventoryItemFormUiState {
         val isQuantityInvalid: Boolean = false,
         val isSaving: Boolean = false,
         val saveError: DataError? = null,
-        val isSaved: Boolean = false
+        val isSaved: Boolean = false,
+        val isDeleting: Boolean = false,
+        val isDeleted: Boolean = false,
+        val deleteError: DataError? = null
     ) : InventoryItemFormUiState {
-        val hasUnsavedChanges: Boolean get() = !isSaved && form != savedForm
+        val hasUnsavedChanges: Boolean
+            get() = !isSaved && !isDeleted && !isDeleting && form != savedForm
     }
 }
 

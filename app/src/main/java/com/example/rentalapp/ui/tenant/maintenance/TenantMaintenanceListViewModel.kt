@@ -13,6 +13,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -32,13 +33,16 @@ class TenantMaintenanceListViewModel @Inject constructor(
     private val retries = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     val uiState: StateFlow<TenantMaintenanceListUiState> =
-        tenantRoomRepository.observeTenantRoomId()
+        combine(
+            tenantRoomRepository.observeTenantRoomId(),
+            tenantRoomRepository.observeTenantRentalId()
+        ) { roomId, rentalId -> roomId to rentalId }
             .distinctUntilChanged()
-            .flatMapLatest { roomId ->
-                if (roomId == null) {
+            .flatMapLatest { (roomId, rentalId) ->
+                if (roomId == null || rentalId == null) {
                     flowOf(TenantMaintenanceListUiState.NoLinkedRoom)
                 } else {
-                    maintenanceRepository.observeRequestsForRoom(roomId)
+                    maintenanceRepository.observeRequestsForRental(roomId, rentalId)
                         .map(::toUiState)
                         // Another room's requests must not stay on screen while this room's load.
                         .onStart { emit(TenantMaintenanceListUiState.Loading) }

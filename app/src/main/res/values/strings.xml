@@ -1,4 +1,5 @@
 <resources>
+    <string name="bill_payment_not_configured">Payment details are not configured. Please contact the landlord.</string>
     <string name="app_name">Rental App</string>
     <string name="screen_placeholder_message">Screen under development.</string>
     <string name="go_back">Go back</string>
@@ -13,6 +14,13 @@
     <string name="landlord_dashboard_title">Dashboard</string>
     <string name="inventory_list_title">Inventory</string>
     <string name="tenant_home_title">Home</string>
+    <string name="tenant_demo_title">Tenant Demo</string>
+    <string name="tenant_demo_choose_room">Choose an occupied room</string>
+    <string name="tenant_demo_no_occupied_rooms">There are no occupied rooms to preview right now.</string>
+    <string name="tenant_demo_disclaimer">Single-device demo only. This is not a Tenant login or access-control feature.</string>
+    <string name="tenant_demo_room_label">Room %1$s</string>
+    <string name="tenant_demo_rental_ended">This room no longer has an active rental. Choose another occupied room or return to Landlord View.</string>
+    <string name="tenant_demo_landlord_view">Landlord</string>
     <string name="utilities_list_title">Utilities</string>
     <string name="landlord_bill_list_title">Bills</string>
     <string name="landlord_bill_details_title">Bill Details</string>
@@ -92,7 +100,29 @@
     </plurals>
     <string name="utilities_status_recorded">Recorded</string>
     <string name="utilities_status_pending">Pending</string>
+    <string name="utilities_status_vacant">Vacant</string>
     <string name="utilities_room_label">Room %1$s</string>
+    <string name="utility_rates_title">Utility Rates</string>
+    <string name="utility_rates_effective_hint">Set electricity and water rates for the billing period. Existing readings and bills keep their saved rates and amounts.</string>
+    <string name="utility_rates_period">Effective Period (MM/yyyy)</string>
+    <string name="utility_rates_electricity">Electricity rate (VND/kWh)</string>
+    <string name="utility_rates_water">Water rate (VND/m³)</string>
+    <string name="utility_rates_invalid">Enter a valid month and non-negative rates.</string>
+    <string name="utility_rates_save">Save Rates</string>
+    <string name="utility_rates_history">Saved rates</string>
+    <string name="utility_rates_values">Electricity: %1$s/kWh · Water: %2$s/m³</string>
+    <string name="utility_rates_open">Rates</string>
+    <string name="utility_rates_saved">Utility rates saved</string>
+    <string name="utility_history_title">Utility History · Room %1$s</string>
+    <string name="utility_history_open">History</string>
+    <string name="utility_history_empty">This room has no rental history yet.</string>
+    <string name="utility_history_tenant">Tenant: %1$s</string>
+    <string name="utility_history_lease_dates">From %1$s to %2$s</string>
+    <string name="utility_history_no_readings">No readings for this rental.</string>
+    <string name="utility_history_reading">%1$s · %2$s · Electricity %3$d kWh · Water %4$d m³</string>
+    <string name="utility_history_usage_cost">Usage %1$d kWh / %2$d m³ · Cost %3$s / %4$s</string>
+    <string name="utility_history_rates">Rates: %1$s/kWh electricity · %2$s/m³ water</string>
+    <string name="utility_history_incomplete">Usage or cost is unavailable for this reading.</string>
     <string name="utilities_sample_recorded_summary">84 kWh • 6 m³ • 354,000 VND</string>
     <string name="utilities_sample_not_recorded">Not recorded yet</string>
 
@@ -105,7 +135,7 @@
     <string name="utility_summary_electricity">Electricity (%1$d kWh)</string>
     <string name="utility_summary_water">Water (%1$d m³)</string>
     <string name="utility_summary_total">Total Utility Cost</string>
-    <string name="utility_vnd_format">%1$s VND</string>
+    <string name="period_hint">MM/yyyy</string>
     <string name="utility_save_readings">Save Readings</string>
 
     <string name="electricity">Electricity</string>
@@ -116,7 +146,55 @@
     <string name="utility_readings_enter">Enter reading</string>
     <string name="utility_electricity_usage_rate">%1$s kWh × %2$s</string>
     <string name="utility_water_usage_rate">%1$s m³ × %2$s</string>
-    <string name="utility_readings_saved">Saved readings for Room %1$s</string>
+
+    <!-- Bills module strings -->
+    <string name="bills_all_periods">All billing periods</string>
+    <string name="bills_month">Month: %1$s</string>
+    <plurals name="bills_paid_count">
+        <item quantity="one">Paid: %1$d / %2$d bill</item>
+        <item quantity="other">Paid: %1$d / %2$d bills</item>
+    </plurals>
+    <string name="bills_unpaid_total">Unpaid total: %1$s</string>
+    <string name="bill_filter_all">All</string>
+    <string name="bill_filter_unpaid">Unpaid</string>
+    <string name="bill_filter_paid">Paid</string>
+    <string name="bills_empty">No bills yet.</string>
+    <string name="bills_filter_empty">No matching bills.</string>
+    <string name="bill_load_failed">Could not load bills.</string>
+    <string name="bill_not_found">Bill not found.</string>
+    <string name="bill_no_linked_room">No room is linked to this tenant yet.</string>
+    <string name="bill_status_paid">Paid</string>
+    <string name="bill_status_unpaid">Unpaid</string>
+    <string name="bill_tenant_label">Tenant: %1$s</string>
+    <string name="bill_breakdown_section">Bill Breakdown</string>
+    <string name="bill_add_charge">Add charge</string>
+    <string name="bill_charge_type">Charge type</string>
+    <string name="bill_charge_internet">Internet</string>
+    <string name="bill_charge_parking">Parking</string>
+    <string name="bill_charge_cleaning">Cleaning</string>
+    <string name="bill_charge_other">Other</string>
+    <string name="bill_charge_description">Description</string>
+    <string name="bill_charge_amount">Amount (VND)</string>
+    <string name="bill_charge_invalid">Enter a description when needed and a non-negative amount.</string>
+    <string name="bill_charge_save_error">Could not save the charge. Please try again.</string>
+    <string name="bill_item_rent">Room Rent</string>
+    <string name="bill_utilities_label">Utilities</string>
+    <string name="bill_total">Total</string>
+    <string name="bill_mark_as_paid">Mark as Paid</string>
+    <string name="bill_confirm_paid_title">Confirm Payment</string>
+    <string name="bill_confirm_paid_message">Mark bill of %1$s as paid? This cannot be undone.</string>
+    <string name="bill_payment_error">Could not save payment. Please try again.</string>
+    <string name="bill_payment_info_section">Payment Information</string>
+    <string name="bill_qr_label">Scan QR to pay</string>
+    <string name="bill_payment_bank">Bank: %1$s</string>
+    <string name="bill_payment_account_number">Account number: %1$s</string>
+    <string name="bill_payment_account_holder">Account holder: %1$s</string>
+    <string name="bill_payment_transfer_note">Transfer note: %1$s</string>
+    <string name="bill_copy_account">Copy Account Number</string>
+    <string name="bill_copy_note">Copy Transfer Note</string>
+    <string name="bill_copied">Copied to clipboard</string>
+    <string name="bill_previous_months">Previous Bills</string>
+    <string name="bill_tenant_pending_notice">Status remains Unpaid until the Landlord confirms receipt.</string>
 
     <!-- Rooms module strings -->
     <plurals name="room_count">
@@ -229,14 +307,11 @@
     <string name="rental_history_check_out">Check-out: %1$s</string>
     <string name="rental_history_deposit">Security deposit: %1$s</string>
     <string name="filter_all">All</string>
-    <string name="feature_unavailable">%1$s is not available yet</string>
     <string name="save_failed">Could not save. Please try again.</string>
     <string name="room_added">Room added</string>
     <string name="room_updated">Room updated</string>
     <string name="room_deleted">Room deleted</string>
-    <string name="room_delete_blocked">This room cannot be deleted.</string>
     <string name="rooms_load_failed_title">Unable to load room data.</string>
-    <string name="rooms_load_failed_message">Your existing data was not replaced. Please restart the app and check device storage.</string>
     <string name="room_section_title">%1$s · %2$s</string>
 
     <!-- Inventory module strings -->
@@ -258,6 +333,11 @@
     <string name="inventory_notes">Notes</string>
     <string name="inventory_save_item">Save Item</string>
     <string name="inventory_save_changes">Save Changes</string>
+    <string name="inventory_delete_item">Delete Item</string>
+    <string name="inventory_delete_confirm_title">Delete this item?</string>
+    <string name="inventory_delete_confirm_message">If this item has maintenance or settlement history, it will be removed from active inventory but kept for history.</string>
+    <string name="inventory_delete_failed">Could not delete this item. Please try again.</string>
+    <string name="inventory_item_deleted">Item deleted</string>
     <string name="inventory_item_saved">Item saved</string>
     <string name="inventory_item_not_found">This item no longer exists.</string>
     <string name="inventory_item_load_failed">Could not load this item.</string>

@@ -23,5 +23,6 @@ Rules:
 - Put user-facing text in `strings.xml`.
 - Add a `@Preview` when you change a component.
 
-Not built yet: `InfoCard`, `SummaryCard`, `ListItemRow`, `FilterChipRow`,
-`ConfirmationDialog`.
+[SharedCards.kt](SharedCards.kt) contains `InfoCard` for titled sections, `SummaryCard`
+for overview metrics, `ListItemRow` for clickable list content, `FilterChipRow` for
+scrollable filters, and `ConfirmationDialog` for actions that require confirmation.

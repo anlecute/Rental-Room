@@ -208,8 +208,11 @@ private class FailingMaintenanceRepository(private val delegate: MaintenanceRepo
     MaintenanceRepository by delegate {
     var failure: Exception? = null
 
-    override fun observeRequestsForRoom(roomId: String): Flow<List<MaintenanceRequest>> = flow {
+    override fun observeRequestsForRental(
+        roomId: String,
+        rentalId: String
+    ): Flow<List<MaintenanceRequest>> = flow {
         failure?.let { throw it }
-        emitAll(delegate.observeRequestsForRoom(roomId))
+        emitAll(delegate.observeRequestsForRental(roomId, rentalId))
     }
 }

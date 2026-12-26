@@ -99,6 +99,20 @@ class InventoryItemFormViewModel @AssistedInject constructor(
         }
     }
 
+    /** Deletes an existing item after the screen confirms the destructive action. */
+    fun delete() {
+        if (itemId.isBlank()) return
+        val content = editableContent() ?: return
+        mutableUiState.value = content.copy(isDeleting = true, deleteError = null)
+        viewModelScope.launch {
+            val outcome = inventoryRepository.deleteItem(itemId)
+            mutableUiState.value = when (outcome) {
+                is Outcome.Success -> content.copy(isDeleted = true)
+                is Outcome.Failure -> content.copy(isDeleting = false, deleteError = outcome.error)
+            }
+        }
+    }
+
     private fun load() {
         if (itemId.isBlank()) {
             mutableUiState.value = InventoryItemFormUiState.Content(savedForm = emptyForm())
@@ -120,7 +134,7 @@ class InventoryItemFormViewModel @AssistedInject constructor(
     /** The content, unless it is being saved or is already saved. */
     private fun editableContent(): InventoryItemFormUiState.Content? =
         (mutableUiState.value as? InventoryItemFormUiState.Content)
-            ?.takeUnless { it.isSaving || it.isSaved }
+            ?.takeUnless { it.isSaving || it.isSaved || it.isDeleting || it.isDeleted }
 
     private fun edit(
         change: (InventoryItemFormUiState.Content) -> InventoryItemFormUiState.Content

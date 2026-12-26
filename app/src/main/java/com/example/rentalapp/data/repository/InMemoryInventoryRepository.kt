@@ -63,6 +63,12 @@ class InMemoryInventoryRepository(
                 }
             }.outcomeFor(id)
 
+    override suspend fun deleteItem(id: String): Outcome<Unit> {
+        if (items.value.none { it.id == id }) return Outcome.Failure(DataError.NOT_FOUND)
+        items.update { current -> current.filterNot { it.id == id } }
+        return Outcome.Success(Unit)
+    }
+
     private fun List<InventoryItem>.outcomeFor(id: String): Outcome<InventoryItem> =
         find { it.id == id }?.let { Outcome.Success(it) } ?: Outcome.Failure(DataError.NOT_FOUND)
 }

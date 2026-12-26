@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -68,6 +69,7 @@ fun TenantHomeScreen(
     onReportIssueClick: () -> Unit,
     onTabSelected: (TenantTab) -> Unit,
     modifier: Modifier = Modifier,
+    onLandlordViewClick: (() -> Unit)? = null,
     viewModel: TenantHomeViewModel =
         hiltViewModel<TenantHomeViewModel, TenantHomeViewModel.Factory>(
             key = roomId
@@ -80,6 +82,7 @@ fun TenantHomeScreen(
         onReportIssueClick = onReportIssueClick,
         onRetryClick = viewModel::retry,
         onTabSelected = onTabSelected,
+        onLandlordViewClick = onLandlordViewClick,
         modifier = modifier
     )
 }
@@ -91,12 +94,27 @@ internal fun TenantHomeContent(
     onReportIssueClick: () -> Unit,
     onRetryClick: () -> Unit,
     onTabSelected: (TenantTab) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onLandlordViewClick: (() -> Unit)? = null
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = AppBackground,
-        topBar = { AppTopBar(title = stringResource(R.string.tenant_home_title)) },
+        topBar = {
+            AppTopBar(
+                title = stringResource(R.string.tenant_home_title),
+                actions = {
+                    if (onLandlordViewClick != null) {
+                        TextButton(onClick = onLandlordViewClick) {
+                            Text(
+                                stringResource(R.string.tenant_demo_landlord_view),
+                                color = CardBackground
+                            )
+                        }
+                    }
+                }
+            )
+        },
         bottomBar = { TenantBottomBar(TenantTab.HOME, onTabSelected) }
     ) { padding ->
         val contentModifier = Modifier.padding(padding)

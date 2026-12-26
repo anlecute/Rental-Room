@@ -49,7 +49,8 @@ data class NewMaintenanceRequest(
     val description: String,
     val itemId: String? = null,
     val itemCondition: ItemCondition? = null,
-    val estimatedCost: Long? = null
+    val estimatedCost: Long? = null,
+    val expectedRentalId: String? = null
 ) {
     init {
         requireValidReport(roomId, itemName, description, estimatedCost)

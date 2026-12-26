@@ -38,7 +38,7 @@ object AppSizes {
     val dividerThickness = 1.dp
     val compactCardRadius = 16.dp
     val thumbnail = 46.dp
-    val thumbnailRadius = 10.dp
+    val thumbnailRadius = 12.dp
     val badgeMinWidth = 84.dp
     val countBadgeMinWidth = 28.dp
     val progressHeight = 6.dp

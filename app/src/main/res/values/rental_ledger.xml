@@ -1,22 +1,16 @@
 <resources>
     <string name="ledger_linked">This room still has inventory or maintenance records.</string>
-    <string name="ledger_occupancy">%1$d occupied · %2$d vacant</string>
     <string name="ledger_no_items">No inventory recorded for this room.</string>
     <string name="ledger_view_request">View Request</string>
     <string name="ledger_edit_reading">Edit Readings</string>
     <string name="ledger_locked">This period is paid. Readings are locked.</string>
     <string name="ledger_missing">This rental is missing its start date, deposit or initial readings. Verify the original agreement before continuing.</string>
-    <string name="ledger_no_bills">No bills recorded.</string>
-    <string name="ledger_paid">Paid</string>
-    <string name="ledger_closed">Closed rental · See rental history</string>
-    <string name="ledger_mark_paid">Mark as Paid</string>
-    <string name="ledger_confirm_paid">Confirm you have received %1$s. This locks the readings for this period.</string>
     <string name="ledger_checked_in">Check-in saved</string>
     <string name="ledger_checked_out">Settlement saved</string>
     <string name="ledger_reading_saved">Readings and bill saved</string>
-    <string name="ledger_tenant">%1$s · %2$s</string>
     <string name="ledger_invoice">%1$s · %2$s</string>
     <string name="ledger_bill_parts">Rent %1$s · Utilities %2$s</string>
+    <string name="ledger_bill_charge">%1$s: %2$s</string>
     <string name="ledger_meters">%1$d kWh · %2$d m³</string>
     <string name="ledger_lease">Rental ID %1$s</string>
     <string name="ledger_deposit">Deposit %1$s</string>

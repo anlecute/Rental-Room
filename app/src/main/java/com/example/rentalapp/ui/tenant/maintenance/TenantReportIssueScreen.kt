@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
@@ -72,6 +73,7 @@ fun TenantReportIssueScreen(
     onBackClick: () -> Unit,
     onSubmitSuccess: () -> Unit,
     modifier: Modifier = Modifier,
+    onLandlordViewClick: (() -> Unit)? = null,
     viewModel: TenantReportIssueViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -87,6 +89,7 @@ fun TenantReportIssueScreen(
         onRetryItemsClick = viewModel::retryItems,
         onFormChange = viewModel::changeForm,
         onSubmitRequestClick = viewModel::submitRequest,
+        onLandlordViewClick = onLandlordViewClick,
         modifier = modifier
     )
 }
@@ -99,7 +102,8 @@ internal fun TenantReportIssueContent(
     onRetryItemsClick: () -> Unit,
     onFormChange: (TenantReportIssueForm) -> Unit,
     onSubmitRequestClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onLandlordViewClick: (() -> Unit)? = null
 ) {
     val content = uiState as? TenantReportIssueUiState.Content
     val focusManager = LocalFocusManager.current
@@ -123,7 +127,17 @@ internal fun TenantReportIssueContent(
         topBar = {
             AppTopBar(
                 title = stringResource(R.string.tenant_report_issue_title),
-                onBackClick = requestBack
+                onBackClick = requestBack,
+                actions = {
+                    if (onLandlordViewClick != null) {
+                        TextButton(onClick = onLandlordViewClick) {
+                            Text(
+                                stringResource(R.string.tenant_demo_landlord_view),
+                                color = CardBackground
+                            )
+                        }
+                    }
+                }
             )
         },
         bottomBar = {
