@@ -24,6 +24,7 @@ ksp = "2.3.15"
 turbine = "1.2.1"
 
 [libraries]
+androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version = "2.10.2" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }

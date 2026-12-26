@@ -18,13 +18,7 @@ data class Meters(val electricity: Long, val water: Long) {
         require(electricity >= 0 && water >= 0)
     }
 
-    fun costTo(end: Meters, rates: Meters): Long {
-        require(end.electricity >= electricity && end.water >= water)
-        return Math.addExact(
-            Math.multiplyExact(end.electricity - electricity, rates.electricity),
-            Math.multiplyExact(end.water - water, rates.water)
-        )
-    }
+    fun costTo(end: Meters, rates: Meters): Long = usageTo(end, emptyList()).chargeAt(rates)
 }
 
 data class RentalBill(
@@ -33,12 +27,43 @@ data class RentalBill(
     val period: String,
     val rent: Long,
     val utilities: Long,
-    val paid: Boolean
+    val paid: Boolean,
+    val extraCharges: List<BillCharge> = emptyList()
 ) {
-    val total: Long get() = Math.addExact(rent, utilities)
+    val total: Long get() = extraCharges.fold(Math.addExact(rent, utilities)) { total, charge ->
+        Math.addExact(total, charge.amount)
+    }
 }
 
-data class RoomAsset(val id: String, val name: String, val condition: ItemCondition)
+enum class BillChargeType {
+    INTERNET,
+    PARKING,
+    CLEANING,
+    OTHER
+}
+
+data class BillCharge(
+    val id: String,
+    val billId: String,
+    val type: BillChargeType,
+    val label: String,
+    val amount: Long
+) {
+    init {
+        require(id.isNotBlank() && billId.isNotBlank())
+        require(label.isNotBlank())
+        require(amount >= 0)
+    }
+}
+
+data class RoomAsset(
+    val id: String,
+    val name: String,
+    val condition: ItemCondition,
+    val quantity: Int = 1,
+    val owner: String? = null,
+    val notes: String? = null
+)
 
 data class RentalCharges(
     val rental: Rental,

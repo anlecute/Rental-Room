@@ -25,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,7 +57,8 @@ fun UtilitiesListScreen(
     totalCount: Int = 3,
     rooms: List<RoomUtilityRowUi> = sampleRooms(),
     onRoomClick: (roomId: String) -> Unit = {},
-    onTabSelected: (LandlordTab) -> Unit = {}
+    onTabSelected: (LandlordTab) -> Unit = {},
+    onRatesClick: () -> Unit = {}
 ) {
     val cardShape = RoundedCornerShape(AppSizes.cardRadius)
 
@@ -64,7 +66,14 @@ fun UtilitiesListScreen(
         modifier = modifier.fillMaxSize(),
         containerColor = AppBackground,
         topBar = {
-            AppTopBar(title = stringResource(R.string.utilities_list_title))
+            AppTopBar(
+                title = stringResource(R.string.utilities_list_title),
+                actions = {
+                    TextButton(onClick = onRatesClick) {
+                        Text(stringResource(R.string.utility_rates_open))
+                    }
+                }
+            )
         },
         bottomBar = {
             LandlordBottomBar(
@@ -108,18 +117,34 @@ fun UtilitiesListScreen(
             }
 
             items(rooms, key = { it.roomId }) { room ->
-                val badgeBg = if (room.isRecorded) SuccessBackground else WarningBackground
-                val badgeTextColor = if (room.isRecorded) SuccessText else WarningText
-                val badgeText = if (room.isRecorded) {
-                    stringResource(R.string.utilities_status_recorded)
-                } else {
-                    stringResource(R.string.utilities_status_pending)
+                val badgeBg = when {
+                    !room.isOccupied -> WarningBackground
+                    room.isRecorded -> SuccessBackground
+                    else -> WarningBackground
+                }
+                val badgeTextColor = when {
+                    !room.isOccupied -> WarningText
+                    room.isRecorded -> SuccessText
+                    else -> WarningText
+                }
+                val badgeText = when {
+                    !room.isOccupied -> stringResource(R.string.utilities_status_vacant)
+                    room.isRecorded -> stringResource(R.string.utilities_status_recorded)
+                    else -> stringResource(R.string.utilities_status_pending)
                 }
 
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onRoomClick(room.roomId) },
+                        .then(
+                            if (room.isOccupied) {
+                                Modifier.clickable {
+                                    onRoomClick(room.roomId)
+                                }
+                            } else {
+                                Modifier
+                            }
+                        ),
                     shape = cardShape,
                     colors = CardDefaults.cardColors(containerColor = CardBackground)
                 ) {

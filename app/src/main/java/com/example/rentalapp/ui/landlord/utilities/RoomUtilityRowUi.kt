@@ -5,5 +5,6 @@ data class RoomUtilityRowUi(
     val roomId: String,
     val roomNumber: String,
     val isRecorded: Boolean,
-    val summaryText: String
+    val summaryText: String,
+    val isOccupied: Boolean = true
 )

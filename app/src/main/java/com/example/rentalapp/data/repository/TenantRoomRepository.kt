@@ -8,6 +8,9 @@ import kotlinx.coroutines.flow.map
 interface TenantRoomRepository {
     /** Emits the id of the Tenant's room, or `null` when no room is linked, and again after each change. */
     fun observeTenantRoomId(): Flow<String?>
+
+    /** Emits the active rental id for the selected room, when the implementation can resolve it. */
+    fun observeTenantRentalId(): Flow<String?> = observeTenantRoomId()
 }
 
 /**

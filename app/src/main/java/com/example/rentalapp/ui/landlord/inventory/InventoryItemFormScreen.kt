@@ -16,10 +16,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -40,6 +44,7 @@ import com.example.rentalapp.data.model.ItemCondition
 import com.example.rentalapp.ui.components.AppDropdown
 import com.example.rentalapp.ui.components.AppTextField
 import com.example.rentalapp.ui.components.AppTopBar
+import com.example.rentalapp.ui.components.ConfirmationDialog
 import com.example.rentalapp.ui.components.EmptyState
 import com.example.rentalapp.ui.components.ErrorState
 import com.example.rentalapp.ui.components.LoadingIndicator
@@ -71,6 +76,7 @@ fun InventoryItemFormScreen(
     onBackClick: () -> Unit,
     onSaveSuccess: () -> Unit,
     modifier: Modifier = Modifier,
+    onDeleteSuccess: () -> Unit = onSaveSuccess,
     viewModel: InventoryItemFormViewModel =
         hiltViewModel<InventoryItemFormViewModel, InventoryItemFormViewModel.Factory>(
             key = roomId + itemId
@@ -78,9 +84,14 @@ fun InventoryItemFormScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isSaved = (uiState as? InventoryItemFormUiState.Content)?.isSaved == true
+    val isDeleted = (uiState as? InventoryItemFormUiState.Content)?.isDeleted == true
     val currentOnSaved by rememberUpdatedState(onSaveSuccess)
+    val currentOnDeleted by rememberUpdatedState(onDeleteSuccess)
     LaunchedEffect(isSaved) {
         if (isSaved) currentOnSaved()
+    }
+    LaunchedEffect(isDeleted) {
+        if (isDeleted) currentOnDeleted()
     }
     InventoryItemFormContent(
         roomNumber = roomNumber,
@@ -94,6 +105,7 @@ fun InventoryItemFormScreen(
         onOwnerChange = viewModel::changeOwner,
         onNotesChange = viewModel::changeNotes,
         onSaveClick = viewModel::save,
+        onDeleteClick = viewModel::delete,
         modifier = modifier
     )
 }
@@ -111,6 +123,7 @@ internal fun InventoryItemFormContent(
     onOwnerChange: (String) -> Unit,
     onNotesChange: (String) -> Unit,
     onSaveClick: () -> Unit,
+    onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val content = uiState as? InventoryItemFormUiState.Content
@@ -119,6 +132,7 @@ internal fun InventoryItemFormContent(
         focusManager.clearFocus()
         onSaveClick()
     }
+    var confirmingDelete by rememberSaveable { mutableStateOf(false) }
     val isShortWindow = with(LocalDensity.current) {
         LocalWindowInfo.current.containerSize.height.toDp() < AppSizes.shortWindowHeight
     }
@@ -187,10 +201,24 @@ internal fun InventoryItemFormContent(
                     onOwnerChange = onOwnerChange,
                     onNotesChange = onNotesChange
                 )
+                if (isEditing) {
+                    DeleteItemAction(uiState, onDeleteClick = { confirmingDelete = true })
+                }
                 if (isShortWindow) {
                     SaveAction(content = uiState, isEditing = isEditing, onSaveClick = save)
                 }
             }
+        }
+        if (confirmingDelete) {
+            ConfirmationDialog(
+                title = stringResource(R.string.inventory_delete_confirm_title),
+                message = stringResource(R.string.inventory_delete_confirm_message),
+                onDismiss = { confirmingDelete = false },
+                onConfirm = {
+                    confirmingDelete = false
+                    onDeleteClick()
+                }
+            )
         }
     }
 }
@@ -206,7 +234,7 @@ private fun ItemInformationCard(
     modifier: Modifier = Modifier
 ) {
     val form = content.form
-    val isEnabled = !content.isSaving && !content.isSaved
+    val isEnabled = !content.isSaving && !content.isSaved && !content.isDeleting
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -332,7 +360,7 @@ private fun SaveAction(
                 if (isEditing) R.string.inventory_save_changes else R.string.inventory_save_item
             ),
             onClick = onSaveClick,
-            enabled = content.hasUnsavedChanges,
+            enabled = content.hasUnsavedChanges && !content.isDeleting,
             isLoading = content.isSaving
         )
     }
@@ -361,7 +389,28 @@ private fun InventoryItemFormPreview() {
             onConditionChange = {},
             onOwnerChange = {},
             onNotesChange = {},
-            onSaveClick = {}
+            onSaveClick = {},
+            onDeleteClick = {}
         )
+    }
+}
+
+@Composable
+private fun DeleteItemAction(uiState: InventoryItemFormUiState.Content, onDeleteClick: () -> Unit) {
+    if (uiState.isDeleted) return
+    Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.small)) {
+        if (uiState.deleteError != null) {
+            Text(
+                stringResource(R.string.inventory_delete_failed),
+                color = ErrorText,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+        TextButton(
+            onClick = onDeleteClick,
+            enabled = !uiState.isSaving && !uiState.isDeleting
+        ) {
+            Text(stringResource(R.string.inventory_delete_item), color = ErrorText)
+        }
     }
 }

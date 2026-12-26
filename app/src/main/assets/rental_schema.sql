@@ -16,6 +16,8 @@ CREATE UNIQUE INDEX one_active_rental ON rentals(room_id) WHERE finish IS NULL;
 CREATE TABLE inventory (
     id TEXT PRIMARY KEY NOT NULL, room_id TEXT NOT NULL REFERENCES rooms(id),
     name TEXT NOT NULL, condition TEXT NOT NULL CHECK(condition IN ('GOOD','DAMAGED','LOST')),
+    quantity INTEGER NOT NULL DEFAULT 1 CHECK(quantity > 0), owner TEXT, notes TEXT,
+    active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)),
     UNIQUE(room_id,id)
 );
 CREATE TABLE rates (
@@ -34,6 +36,10 @@ CREATE TABLE bills (
     period TEXT NOT NULL, rent INTEGER NOT NULL CHECK(rent >= 0),
     utilities INTEGER NOT NULL CHECK(utilities >= 0), paid_at TEXT,
     UNIQUE(rental_id,period)
+);
+CREATE TABLE bill_charges (
+    id TEXT PRIMARY KEY NOT NULL, bill_id TEXT NOT NULL REFERENCES bills(id),
+    kind TEXT NOT NULL, label TEXT NOT NULL, amount INTEGER NOT NULL CHECK(amount >= 0)
 );
 CREATE TABLE repairs (
     id TEXT PRIMARY KEY NOT NULL, room_id TEXT NOT NULL REFERENCES rooms(id),

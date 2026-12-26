@@ -82,6 +82,7 @@ class TenantReportIssueViewModel @Inject constructor(
             return
         }
         val newRequest = content.form.toNewRequest(content.room.id)
+            .copy(expectedRentalId = savedState["rentalId"])
         mutableUiState.value = content.copy(isSaving = true, saveError = null)
         viewModelScope.launch {
             val outcome = maintenanceRepository.addRequest(newRequest)

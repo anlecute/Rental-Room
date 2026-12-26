@@ -61,7 +61,7 @@ fun LandlordDashboardScreen(
     onBillClick: (roomId: String) -> Unit,
     onUtilityRoomClick: (roomId: String) -> Unit,
     onItemClick: (roomId: String, itemId: String) -> Unit,
-    onTenantViewClick: () -> Unit,
+    onTenantViewClick: (() -> Unit)?,
     onTabSelected: (LandlordTab) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LandlordDashboardViewModel = hiltViewModel()
@@ -85,7 +85,7 @@ internal fun LandlordDashboardContent(
     onBillClick: (roomId: String) -> Unit,
     onUtilityRoomClick: (roomId: String) -> Unit,
     onItemClick: (roomId: String, itemId: String) -> Unit,
-    onTenantViewClick: () -> Unit,
+    onTenantViewClick: (() -> Unit)?,
     onRetryClick: () -> Unit,
     onTabSelected: (LandlordTab) -> Unit,
     modifier: Modifier = Modifier
@@ -105,11 +105,13 @@ internal fun LandlordDashboardContent(
                             modifier = Modifier.padding(end = AppSpacing.medium)
                         )
                     }
-                    IconButton(onClick = onTenantViewClick) {
-                        Icon(
-                            imageVector = Icons.Filled.Person,
-                            contentDescription = stringResource(R.string.dashboard_tenant_view)
-                        )
+                    if (onTenantViewClick != null) {
+                        IconButton(onClick = onTenantViewClick) {
+                            Icon(
+                                imageVector = Icons.Filled.Person,
+                                contentDescription = stringResource(R.string.dashboard_tenant_view)
+                            )
+                        }
                     }
                 }
             )

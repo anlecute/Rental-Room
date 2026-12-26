@@ -6,8 +6,8 @@ import com.example.rentalapp.data.model.MaintenanceRequest
 import com.example.rentalapp.data.model.MonthlyElectricity
 import com.example.rentalapp.data.model.RoomBill
 import com.example.rentalapp.data.model.RoomSummary
-import com.example.rentalapp.data.repository.MaintenanceRepository
 import com.example.rentalapp.data.repository.PropertyRepository
+import com.example.rentalapp.data.repository.RentalRepository
 import com.example.rentalapp.ui.components.ElectricityBar
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.stateIn
 
@@ -26,7 +27,7 @@ import kotlinx.coroutines.flow.stateIn
 class TenantHomeViewModel @AssistedInject constructor(
     @Assisted private val roomId: String,
     propertyRepository: PropertyRepository,
-    maintenanceRepository: MaintenanceRepository
+    rentalRepository: RentalRepository
 ) : ViewModel() {
     private val retries = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
@@ -34,7 +35,7 @@ class TenantHomeViewModel @AssistedInject constructor(
         propertyRepository.observeRooms(),
         propertyRepository.observeCurrentBills(),
         propertyRepository.observeRoomElectricity(roomId),
-        maintenanceRepository.observeRequestsForRoom(roomId)
+        rentalRepository.snapshots.map { it.activeRequests(roomId) }
     ) { rooms, bills, electricity, requests ->
         toUiState(rooms, bills, electricity, requests, roomId)
     }.retryWhen { _, _ ->

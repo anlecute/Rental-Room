@@ -7,6 +7,7 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -37,6 +38,7 @@ fun TenantMaintenanceListScreen(
     onReportIssueClick: () -> Unit,
     onTabSelected: (TenantTab) -> Unit,
     modifier: Modifier = Modifier,
+    onLandlordViewClick: (() -> Unit)? = null,
     viewModel: TenantMaintenanceListViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -45,6 +47,7 @@ fun TenantMaintenanceListScreen(
         onReportIssueClick = onReportIssueClick,
         onRetryClick = viewModel::retry,
         onTabSelected = onTabSelected,
+        onLandlordViewClick = onLandlordViewClick,
         modifier = modifier
     )
 }
@@ -55,12 +58,27 @@ internal fun TenantMaintenanceListContent(
     onReportIssueClick: () -> Unit,
     onRetryClick: () -> Unit,
     onTabSelected: (TenantTab) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onLandlordViewClick: (() -> Unit)? = null
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = AppBackground,
-        topBar = { AppTopBar(title = stringResource(R.string.tenant_maintenance_list_title)) },
+        topBar = {
+            AppTopBar(
+                title = stringResource(R.string.tenant_maintenance_list_title),
+                actions = {
+                    if (onLandlordViewClick != null) {
+                        TextButton(onClick = onLandlordViewClick) {
+                            Text(
+                                stringResource(R.string.tenant_demo_landlord_view),
+                                color = CardBackground
+                            )
+                        }
+                    }
+                }
+            )
+        },
         bottomBar = { TenantBottomBar(TenantTab.MAINTENANCE, onTabSelected) },
         floatingActionButton = {
             // A report needs a room, so a Tenant without one can't start it.

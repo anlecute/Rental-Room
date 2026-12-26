@@ -25,4 +25,10 @@ interface InventoryRepository {
      * Blank owner or notes are stored as `null`.
      */
     suspend fun updateItem(id: String, input: InventoryItemInput): Outcome<InventoryItem>
+
+    /**
+     * Removes an item with no history, or deactivates it when a repair or settlement references it.
+     * Returns [DataError.NOT_FOUND] when the item is no longer active.
+     */
+    suspend fun deleteItem(id: String): Outcome<Unit>
 }

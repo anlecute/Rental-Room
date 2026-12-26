@@ -1,10 +1,8 @@
 package com.example.rentalapp.ui.landlord.rooms
 
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +19,8 @@ import com.example.rentalapp.data.repository.RentalSnapshot
 import com.example.rentalapp.data.repository.asDate
 import com.example.rentalapp.ui.components.AppDropdown
 import com.example.rentalapp.ui.components.AppTextField
+import com.example.rentalapp.ui.components.ConfirmationDialog
+import com.example.rentalapp.ui.components.InfoCard
 import com.example.rentalapp.ui.components.PrimaryButton
 import com.example.rentalapp.ui.components.formatVnd
 import com.example.rentalapp.ui.components.labelRes
@@ -28,6 +28,8 @@ import com.example.rentalapp.ui.components.rememberFormBack
 import java.time.LocalDate
 
 @Composable
+// Keep the editable inspection, live settlement preview and confirmation on one form.
+@Suppress("CyclomaticComplexMethod")
 internal fun SettlementForm(
     state: RentalSnapshot,
     room: RoomUiModel,
@@ -39,8 +41,8 @@ internal fun SettlementForm(
     var date by rememberSaveable { mutableStateOf("") }
     var electricity by rememberSaveable { mutableStateOf("") }
     var water by rememberSaveable { mutableStateOf("") }
-    var conditions by rememberSaveable { mutableStateOf(hashMapOf<String, String>()) }
-    var approvals by rememberSaveable { mutableStateOf(hashMapOf<String, String>()) }
+    var conditions by rememberSaveable { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var approvals by rememberSaveable { mutableStateOf<Map<String, String>>(emptyMap()) }
     var confirming by rememberSaveable { mutableStateOf(false) }
     val dirty =
         listOf(date, electricity, water).any { it.isNotBlank() } || conditions.isNotEmpty() ||
@@ -84,7 +86,7 @@ internal fun SettlementForm(
         null
     }
     LedgerPage(title, requestBack) {
-        LedgerCard(lease.tenant) {
+        InfoCard(lease.tenant) {
             LeaseInfo(lease)
             AppTextField(
                 value = roomDateDigits(date),
@@ -99,7 +101,7 @@ internal fun SettlementForm(
                 }
             )
         }
-        LedgerCard(stringResource(R.string.inventory_list_title)) {
+        InfoCard(stringResource(R.string.inventory_list_title)) {
             if (evaluated.isEmpty()) Text(stringResource(R.string.ledger_no_items))
             evaluated.forEach { asset ->
                 val labels = ItemCondition.entries.associateWith { stringResource(it.labelRes) }
@@ -115,7 +117,7 @@ internal fun SettlementForm(
                 )
             }
         }
-        LedgerCard(stringResource(R.string.check_out_readings_section)) {
+        InfoCard(stringResource(R.string.check_out_readings_section)) {
             Text(stringResource(R.string.ledger_previous))
             MeterLine(charges.previous)
             Text(
@@ -154,12 +156,12 @@ internal fun SettlementForm(
                 Text(stringResource(R.string.water_cost, (unitsW * charges.rates.water).toString()))
             }
         }
-        LedgerCard(stringResource(R.string.nav_bills)) {
+        InfoCard(stringResource(R.string.nav_bills)) {
             val pending = charges.bills.filterNot { it.paid }
             if (pending.isEmpty()) Text(stringResource(R.string.ledger_none_due))
             pending.forEach { BillAmounts(it) }
         }
-        LedgerCard(stringResource(R.string.check_out_deductions_label)) {
+        InfoCard(stringResource(R.string.check_out_deductions_label)) {
             Text(stringResource(R.string.ledger_agreement))
             eligible.forEach { repair ->
                 Text(repair.description)
@@ -175,7 +177,7 @@ internal fun SettlementForm(
                 ) { value -> approvals = HashMap(approvals).apply { put(repair.id, value) } }
             }
         }
-        LedgerCard(stringResource(R.string.check_out_settlement)) {
+        InfoCard(stringResource(R.string.check_out_settlement)) {
             if (quote == null) {
                 Text(
                     stringResource(R.string.ledger_check_fields),
@@ -193,20 +195,13 @@ internal fun SettlementForm(
         }
     }
     if (confirming && quote != null) {
-        AlertDialog(
-            onDismissRequest = { confirming = false },
-            title = { Text(stringResource(R.string.check_out_confirm_title)) },
-            text = { Text(stringResource(R.string.check_out_confirm_message, room.number)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirming = false
-                    onConfirm(quote)
-                }) { Text(stringResource(R.string.confirm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    confirming = false
-                }) { Text(stringResource(R.string.cancel)) }
+        ConfirmationDialog(
+            title = stringResource(R.string.check_out_confirm_title),
+            message = stringResource(R.string.check_out_confirm_message, room.number),
+            onDismiss = { confirming = false },
+            onConfirm = {
+                confirming = false
+                onConfirm(quote)
             }
         )
     }

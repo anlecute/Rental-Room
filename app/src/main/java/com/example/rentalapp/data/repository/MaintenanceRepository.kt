@@ -15,6 +15,10 @@ interface MaintenanceRepository {
     /** Emits the requests of one room, newest first, and again after each change to them. */
     fun observeRequestsForRoom(roomId: String): Flow<List<MaintenanceRequest>>
 
+    /** Emits requests for one rental. Older implementations retain room-level behavior. */
+    fun observeRequestsForRental(roomId: String, rentalId: String): Flow<List<MaintenanceRequest>> =
+        observeRequestsForRoom(roomId)
+
     /** Returns the request, or [DataError.NOT_FOUND]. */
     suspend fun getRequest(id: String): Outcome<MaintenanceRequest>
 

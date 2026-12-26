@@ -2,14 +2,20 @@ package com.example.rentalapp.data.repository
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import com.example.rentalapp.data.model.BillChargeType
 import com.example.rentalapp.data.model.DataError
+import com.example.rentalapp.data.model.InventoryItemInput
 import com.example.rentalapp.data.model.MaintenanceRequest
 import com.example.rentalapp.data.model.MaintenanceStatus
+import com.example.rentalapp.data.model.MeterChange
 import com.example.rentalapp.data.model.Meters
 import com.example.rentalapp.data.model.NewMaintenanceRequest
 import com.example.rentalapp.data.model.Outcome
+import com.example.rentalapp.data.model.PaymentSettings
+import com.example.rentalapp.data.model.RentalBill
 import com.example.rentalapp.data.model.RoomItem
 import com.example.rentalapp.data.model.Settlement
+import com.example.rentalapp.data.model.chargeAt
 import com.example.rentalapp.ui.landlord.rooms.RoomUiModel
 import java.time.Instant
 import java.time.LocalDate
@@ -25,6 +31,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** Share this instance across the room, utility and maintenance screens. */
+// One facade owns the write mutex and snapshot publication for all four repository interfaces.
+@Suppress("TooManyFunctions")
 class RentalRepository internal constructor(
     context: Context,
     private val io: CoroutineDispatcher = Dispatchers.IO
@@ -101,20 +109,41 @@ class RentalRepository internal constructor(
         updateMeters(room.id, initial)
     }
 
-    suspend fun recordReading(leaseId: String, date: LocalDate, meters: Meters) = write {
+    suspend fun recordReading(
+        leaseId: String,
+        date: LocalDate,
+        meters: Meters,
+        changes: List<MeterChange>? = null
+    ) = write {
         val current = snapshot()
         val lease = current.rentals.single { it.rentalId == leaseId && it.checkOut == null }
-        require(!date.isBefore(requireNotNull(lease.checkIn)))
+        require(!date.isBefore(requireNotNull(lease.checkIn)) && leaseId !in current.receipts)
         val period = YearMonth.from(date).toString()
-        val previous = current.readings[leaseId].orEmpty()
-        require(previous.none { it.date.isAfter(date) })
-        val prior = previous.lastOrNull { YearMonth.from(it.date).toString() < period }
-        val rates =
-            previous.lastOrNull { YearMonth.from(it.date).toString() == period }?.rates
-                ?: current.rates(date)
-        val cost = (prior?.meters ?: requireNotNull(lease.initial)).costTo(meters, rates)
-        val existing = current.bills.find { it.rentalId == leaseId && it.period == period }
+        val history = current.readings[leaseId].orEmpty()
+        val old = history.singleOrNull { it.period == period }
+        val prior =
+            history.lastOrNull { it.period < period }?.meters ?: requireNotNull(lease.initial)
+        val following = history.firstOrNull { it.period > period }
+        // Historical edits preserve the original date, tariff, rent and any additional charges.
+        require(following == null || old?.date == date)
+        require(old == null || date >= old.date)
+        val reading = Reading(
+            date,
+            meters,
+            old?.rates ?: current.rates(date),
+            changes ?: old?.changes.orEmpty()
+        )
+        val cost = reading.usageFrom(prior).chargeAt(reading.rates)
+        val bills = current.bills.filter { it.rentalId == leaseId }
+        val existing = bills.singleOrNull { it.period == period }
         require(existing?.paid != true)
+        if (following != null && old?.meters != meters) {
+            // Only the immediate successor uses this reading as its baseline.
+            val nextBill = bills.single { it.period == following.period }
+            require(!nextBill.paid)
+            val revised = following.usageFrom(meters).chargeAt(following.rates)
+            updateUnpaidCost(nextBill, revised)
+        }
         runSql(
             "INSERT OR REPLACE INTO readings VALUES(?,?,?,?,?,?,?)",
             leaseId,
@@ -122,24 +151,84 @@ class RentalRepository internal constructor(
             date.toString(),
             meters.electricity,
             meters.water,
-            rates.electricity,
-            rates.water
+            reading.rates.electricity,
+            reading.rates.water
         )
+        // Replacing the parent removes previous segments through ON DELETE CASCADE.
+        reading.changes.forEachIndexed { index, change ->
+            runSql(
+                "INSERT INTO meter_changes VALUES(?,?,?,?,?,?)",
+                leaseId,
+                period,
+                change.utility.name,
+                index,
+                change.oldFinal,
+                change.newInitial
+            )
+        }
         if (existing == null) {
             val rent = current.rooms.single { it.id == lease.roomId }.monthlyRent
             Math.addExact(rent, cost)
             runSql("INSERT INTO bills VALUES(?,?,?,?,?,NULL)", newId(), leaseId, period, rent, cost)
         } else {
-            Math.addExact(existing.rent, cost)
-            runSql("UPDATE bills SET utilities=? WHERE id=?", cost, existing.id)
+            updateUnpaidCost(existing, cost)
         }
-        updateMeters(lease.roomId, meters)
+        if (following == null) updateMeters(lease.roomId, meters)
+    }
+
+    suspend fun saveRates(period: String, rates: Meters) = write {
+        val effectivePeriod = YearMonth.parse(period)
+        require(effectivePeriod.year > 0 && effectivePeriod.toString() == period) {
+            "Invalid rate period"
+        }
+        runSql(
+            "INSERT OR REPLACE INTO rates(period,electricity,water) VALUES(?,?,?)",
+            period,
+            rates.electricity,
+            rates.water
+        )
+    }
+
+    suspend fun savePaymentSettings(settings: PaymentSettings) = write {
+        require(settings.valid)
+        runSql(
+            "INSERT OR REPLACE INTO payment_settings(id,bank,account,holder) VALUES(1,?,?,?)",
+            settings.bank,
+            settings.account,
+            settings.holder
+        )
     }
 
     suspend fun confirmPayment(id: String) = write {
         val bill = snapshot().bills.single { it.id == id && !it.paid }
         require(snapshot().rentals.any { it.rentalId == bill.rentalId && it.checkOut == null })
         runSql("UPDATE bills SET paid_at=? WHERE id=?", Instant.now().toString(), id)
+    }
+
+    suspend fun addBillCharge(billId: String, type: BillChargeType, label: String, amount: Long) =
+        write {
+            require(label.isNotBlank() && amount >= 0)
+            val current = snapshot()
+            val bill = current.bills.single { it.id == billId && !it.paid }
+            require(current.rentals.any { it.rentalId == bill.rentalId && it.checkOut == null })
+            require(bill.rentalId !in current.receipts)
+            Math.addExact(bill.total, amount)
+            runSql(
+                "INSERT INTO bill_charges(id,bill_id,kind,label,amount) VALUES(?,?,?,?,?)",
+                newId(),
+                billId,
+                type.name,
+                label.trim(),
+                amount
+            )
+        }
+
+    suspend fun removeBillCharge(billId: String, chargeId: String) = write {
+        val current = snapshot()
+        val bill = current.bills.single { it.id == billId && !it.paid }
+        require(current.rentals.any { it.rentalId == bill.rentalId && it.checkOut == null })
+        require(bill.rentalId !in current.receipts)
+        check(delete("bill_charges", "id=? AND bill_id=?", arrayOf(chargeId, billId)) == 1)
     }
 
     suspend fun checkOut(settlement: Settlement) = write {
@@ -153,6 +242,57 @@ class RentalRepository internal constructor(
             lease.rentalId
         )
         updateMeters(lease.roomId, settlement.finalMeters)
+    }
+
+    internal suspend fun addInventoryItem(roomId: String, input: InventoryItemInput): String =
+        write {
+            require(snapshot().rooms.any { it.id == roomId })
+            val id = newId()
+            runSql(
+                "INSERT INTO inventory(id,room_id,name,condition,quantity,owner,notes) VALUES(?,?,?,?,?,?,?)",
+                id,
+                roomId,
+                input.itemName,
+                input.itemCondition.name,
+                input.quantity,
+                input.owner,
+                input.notes
+            )
+            id
+        }
+
+    internal suspend fun updateInventoryItem(id: String, input: InventoryItemInput): Boolean =
+        write {
+            if (snapshot().inventory.values.flatten().none { it.id == id }) return@write false
+            runSql(
+                "UPDATE inventory SET name=?,condition=?,quantity=?,owner=?,notes=? WHERE id=?",
+                input.itemName,
+                input.itemCondition.name,
+                input.quantity,
+                input.owner,
+                input.notes,
+                id
+            )
+            true
+        }
+
+    internal suspend fun deleteInventoryItem(id: String): Boolean = write {
+        val exists = rows("SELECT id FROM inventory WHERE id=? AND active=1", id) {
+            it.str("id")
+        }.isNotEmpty()
+        if (!exists) return@write false
+        val isReferenced = rows(
+            "SELECT (EXISTS(SELECT 1 FROM repairs WHERE item_id=?) OR " +
+                "EXISTS(SELECT 1 FROM settlement_lines WHERE kind='item' AND source_id=?)) AS linked",
+            id,
+            id
+        ) { it.num("linked") != 0L }.single()
+        if (isReferenced) {
+            runSql("UPDATE inventory SET active=0 WHERE id=?", id)
+        } else {
+            check(delete("inventory", "id=? AND active=1", arrayOf(id)) == 1)
+        }
+        true
     }
 
     override fun observeRoomNumbers() = snapshots.map { state ->
@@ -170,6 +310,13 @@ class RentalRepository internal constructor(
     override fun observeRequestsForRoom(roomId: String) = observeRequests().map { requests ->
         requests.filter { it.roomId == roomId }
     }
+
+    override fun observeRequestsForRental(roomId: String, rentalId: String) =
+        snapshots.map { state ->
+            state.repairs.filter {
+                it.rentalId == rentalId && it.request.roomId == roomId
+            }.map { it.request }
+        }.distinctUntilChanged()
 
     override suspend fun getRequest(id: String): Outcome<MaintenanceRequest> =
         latest.value?.repairs?.find { it.request.id == id }?.let { Outcome.Success(it.request) }
@@ -190,7 +337,11 @@ class RentalRepository internal constructor(
                 estimatedCost = estimatedCost
             )
         }
-        insertRepair(request, activeId(request.roomId))
+        val lease = activeId(request.roomId)
+        if (newRequest.expectedRentalId != null && newRequest.expectedRentalId != lease) {
+            return@write Outcome.Failure(DataError.NOT_FOUND)
+        }
+        insertRepair(request, lease)
         Outcome.Success(request)
     }
 
@@ -226,6 +377,12 @@ class RentalRepository internal constructor(
             instance ?: RentalRepository(context.applicationContext).also { instance = it }
         }
     }
+}
+
+private fun SQLiteDatabase.updateUnpaidCost(bill: RentalBill, cost: Long) {
+    require(!bill.paid)
+    Math.addExact(bill.total - bill.utilities, cost)
+    runSql("UPDATE bills SET utilities=? WHERE id=? AND paid_at IS NULL", cost, bill.id)
 }
 
 private fun SQLiteDatabase.updateMeters(roomId: String, meters: Meters) {
