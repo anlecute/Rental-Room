@@ -27,6 +27,7 @@ internal enum class Page(vararg val keys: String) {
     TENANT_MAINTENANCE("roomId", "rentalId"),
     TENANT_REPORT("roomId", "rentalId"),
     PAYMENT,
+    SETTINGS,
     EDIT_READING("roomId", "rentalId", "period"),
     DASHBOARD;
 

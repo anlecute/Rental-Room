@@ -38,8 +38,26 @@ class HardcodedComposeTextDetector :
         listOf(UCallExpression::class.java)
 
     override fun createUastHandler(context: JavaContext) = object : UElementHandler() {
+        @Suppress("ReturnCount")
         override fun visitCallExpression(node: UCallExpression) {
-            val method = node.resolve() ?: return
+            val source = node.sourcePsi?.text.orEmpty()
+            if (
+                (source.contains("Toast.") || source.contains("makeText")) &&
+                source.contains("\"")
+            ) {
+                context.report(ISSUE, node, context.getLocation(node), MESSAGE)
+                return
+            }
+            val method = node.resolve()
+            if (method == null) {
+                if (node.methodName == "makeText") {
+                    node.valueArguments
+                        .flatMap(::literalTexts)
+                        .filter { it.hasLetters() }
+                        .forEach { context.report(ISSUE, it, context.getLocation(it), MESSAGE) }
+                }
+                return
+            }
             if (!showsText(context, method) || node.isInPreview()) return
             context.evaluator.computeArgumentMapping(node, method)
                 .filterValues { method.name in RESOURCE_FUNCTIONS || it.isText() }

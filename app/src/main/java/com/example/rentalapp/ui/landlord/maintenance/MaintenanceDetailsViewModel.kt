@@ -75,7 +75,10 @@ class MaintenanceDetailsViewModel @AssistedInject constructor(
                 resolutionNotes = content.form.resolutionNotes.trim()
             )
             mutableUiState.value = when (outcome) {
-                is Outcome.Success -> saving.copy(isSaving = false, isSaved = true)
+                is Outcome.Success -> {
+                    saving.copy(isSaving = false, isSaved = true)
+                }
+
                 is Outcome.Failure -> saving.copy(isSaving = false, saveError = outcome.error)
             }
         }

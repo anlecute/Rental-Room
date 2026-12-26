@@ -88,7 +88,10 @@ class TenantReportIssueViewModel @Inject constructor(
             val outcome = maintenanceRepository.addRequest(newRequest)
             updateContent {
                 when (outcome) {
-                    is Outcome.Success -> it.copy(isSaving = false, isSaved = true)
+                    is Outcome.Success -> {
+                        it.copy(isSaving = false, isSaved = true)
+                    }
+
                     is Outcome.Failure -> it.copy(isSaving = false, saveError = outcome.error)
                 }
             }

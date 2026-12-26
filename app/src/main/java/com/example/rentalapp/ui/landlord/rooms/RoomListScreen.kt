@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -35,6 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rentalapp.R
 import com.example.rentalapp.ui.components.AppDropdown
 import com.example.rentalapp.ui.components.AppTextField
@@ -56,10 +59,16 @@ fun RoomListScreen(
     onAddRoom: () -> Unit = {},
     onRoomClick: (RoomUiModel) -> Unit = {},
     onRentalClick: (RoomUiModel) -> Unit = onRoomClick,
-    onTabSelected: (LandlordTab) -> Unit = {}
+    onTabSelected: (LandlordTab) -> Unit = {},
+    viewModel: RoomListViewModel = hiltViewModel()
 ) {
-    var filter by rememberSaveable { mutableStateOf(RoomFilter.ALL) }
-    var query by rememberSaveable { mutableStateOf("") }
+    val listState by viewModel.uiState.collectAsStateWithLifecycle()
+    val filter = when (listState.filter) {
+        RoomListFilter.ALL -> RoomFilter.ALL
+        RoomListFilter.OCCUPIED -> RoomFilter.OCCUPIED
+        RoomListFilter.VACANT -> RoomFilter.VACANT
+    }
+    val query = listState.query
     val visible = rooms.filter {
         val search = query.trim()
         filter.matches(it) &&
@@ -98,14 +107,16 @@ fun RoomListScreen(
         }
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).padding(horizontal = AppSpacing.screen),
+            Modifier.fillMaxSize().padding(
+                padding
+            ).padding(horizontal = AppSpacing.screen).imePadding(),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.cardGap)
         ) {
             Spacer(Modifier.height(0.dp))
             AppTextField(
                 value = query,
                 onValueChange = {
-                    query = it
+                    viewModel.setQuery(it)
                 },
                 label = stringResource(
                     R.string.search
@@ -116,7 +127,15 @@ fun RoomListScreen(
                 label = stringResource(R.string.status),
                 options = RoomFilter.entries,
                 selectedOption = filter,
-                onOptionSelected = { filter = it },
+                onOptionSelected = { selected ->
+                    viewModel.setFilter(
+                        when (selected) {
+                            RoomFilter.ALL -> RoomListFilter.ALL
+                            RoomFilter.OCCUPIED -> RoomListFilter.OCCUPIED
+                            RoomFilter.VACANT -> RoomListFilter.VACANT
+                        }
+                    )
+                },
                 optionLabel = { filterLabels.getValue(it) }
             )
             if (visible.isEmpty()) {

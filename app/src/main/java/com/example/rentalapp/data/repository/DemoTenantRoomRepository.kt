@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 /** Holds the room selected for the local, single-device Tenant demo. */
-class DemoTenantRoomRepository(private val snapshots: Flow<RentalSnapshot>) : TenantRoomRepository {
+class DemoTenantRoomRepository(snapshots: Flow<RentalSnapshot>) : TenantRoomRepository {
     private val selected = MutableStateFlow<Pair<String, String>?>(null)
 
     fun selectRoom(roomId: String, rentalId: String) {

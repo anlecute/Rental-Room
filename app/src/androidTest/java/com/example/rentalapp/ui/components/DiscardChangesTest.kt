@@ -1,12 +1,12 @@
 package com.example.rentalapp.ui.components
 
+import androidx.activity.ComponentActivity
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.test.espresso.Espresso
 import com.example.rentalapp.ui.theme.RentalAppTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -14,7 +14,7 @@ import org.junit.Test
 
 class DiscardChangesTest {
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private var leaves = 0
 
@@ -54,7 +54,9 @@ class DiscardChangesTest {
     fun systemBackAlsoAsks() {
         show(isDirty = true)
 
-        Espresso.pressBack()
+        composeRule.runOnUiThread {
+            composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        }
 
         composeRule.onNodeWithText("Discard changes?").assertIsDisplayed()
         assertEquals(0, leaves)
