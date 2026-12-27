@@ -2,11 +2,17 @@
 
 Ứng dụng Android hỗ trợ quản lý phòng trọ từ nhận phòng đến trả phòng. Tài liệu này mô tả giao diện, luồng thao tác và các quy ước chung để nhóm phát triển thống nhất.
 
-> **Trạng thái hiện tại:** Project có 19 file màn hình placeholder và theme cơ bản. Ứng dụng vẫn mở màn hình Compose mẫu; điều hướng, các chức năng và dữ liệu bên dưới chưa được triển khai. Hai file HTML là bản thiết kế giao diện, không phải ứng dụng Android hoàn chỉnh.
+> **Trạng thái hiện tại** — [MainActivity.kt](app/src/main/java/com/example/rentalapp/MainActivity.kt) mở [RentalWorkspace.kt](app/src/main/java/com/example/rentalapp/ui/landlord/rooms/RentalWorkspace.kt). Các màn hình Landlord trong luồng này dùng chung SQLite trên **một thiết bị**. Chưa có đăng nhập, liên kết tài khoản Tenant hoặc đồng bộ giữa nhiều thiết bị.
+>
+> Dashboard, Rooms, Utilities, Bills, Maintenance, Inventory, Check-out và Rental History đều dùng chung database. Tenant View là **demo một thiết bị**: Landlord chọn phòng đang thuê; các màn hình Tenant đọc bill và maintenance theo đúng lượt thuê được chọn. Đây không phải đăng nhập hoặc cơ chế phân quyền.
+>
+> SQLite v4 nâng cấp tuần tự từ v1, v2 hoặc v3. V4 thêm cấu hình chuyển khoản và lịch sử thay công tơ. Khi xóa đồ vật có lịch sử sửa chữa hoặc quyết toán, app giữ bản ghi và đánh dấu ngừng sử dụng.
+>
+> Xem [Đồng bộ dữ liệu giữa các module](#đồng-bộ-dữ-liệu-giữa-các-module) để nối màn hình mới, xác định ID cần truyền và kiểm tra dữ liệu sau khi lưu.
 
 ## Phân công và vị trí code
 
-Tất cả đường dẫn dưới đây tính từ `app/src/main/java/com/example/rentalapp/ui/`. Mỗi file có một composable placeholder; thay nội dung bằng màn hình thật khi bắt đầu làm. Tên thành viên được ghi theo phân công của nhóm.
+Bảng dưới đây giữ phân công 19 màn hình theo thiết kế. Các màn hình có package riêng theo module; [RentalWorkspace.kt](app/src/main/java/com/example/rentalapp/ui/landlord/rooms/RentalWorkspace.kt) điều phối Landlord và Tenant demo. [RentalPanels.kt](app/src/main/java/com/example/rentalapp/ui/landlord/rooms/RentalPanels.kt) giữ các panel dùng trong luồng phòng; trả phòng dùng [SettlementForm.kt](app/src/main/java/com/example/rentalapp/ui/landlord/rooms/SettlementForm.kt).
 
 | Người             | Vai trò và module                               | Màn hình / file Kotlin                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ----------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -27,16 +33,16 @@ Tất cả đường dẫn dưới đây tính từ `app/src/main/java/com/examp
 | Theme và icon             | **Nam**         | Thống nhất màu, kiểu chữ, kích thước và bộ icon dùng chung.                                                                      |
 | Tích hợp màn hình         | **Cả nhóm**     | Mỗi người dùng component chung trong màn hình của mình và cung cấp callback hoặc route cần thiết cho Nam.                        |
 
-- [ui/components](app/src/main/java/com/example/rentalapp/ui/components/): vị trí cho top bar, bottom bar, button, input và các component chung; hiện có `ScreenPlaceholder`.
-- [ui/theme](app/src/main/java/com/example/rentalapp/ui/theme/): màu và kích thước theo thiết kế. Font hiện là font mặc định của Android; **Inter chưa được thêm**.
-- [navigation](app/src/main/java/com/example/rentalapp/navigation/): nơi đặt routes và NavHost; chưa có điều hướng hoặc màn hình chọn vai trò.
-- [data/model](app/src/main/java/com/example/rentalapp/data/model/) và [data/repository](app/src/main/java/com/example/rentalapp/data/repository/): nơi đặt model và xử lý dữ liệu sau khi nhóm thống nhất.
-- Tên icon trong README là quy ước thiết kế; thư viện icon/vector assets chưa được thêm. Chưa có database, authentication hoặc backend.
-- Khi cần dùng chung model hoặc component, thống nhất với cả nhóm trước khi thay đổi. Truyền callback giữa các màn hình; chưa coi các flow trong tài liệu là đã hoạt động.
+- [Component dùng chung](app/src/main/java/com/example/rentalapp/ui/components/README.md) gồm thanh điều hướng, nút, ô nhập, dropdown, badge, các trạng thái màn hình và hộp thoại bỏ thay đổi.
+- [ui/theme](app/src/main/java/com/example/rentalapp/ui/theme/): màu và kích thước theo thiết kế. App dùng Inter Regular và SemiBold, kèm [giấy phép OFL](app/src/main/assets/inter-license.txt).
+- [Navigation](app/src/main/java/com/example/rentalapp/navigation/) khai báo route trong `Page.kt`. `RentalWorkspace` dùng Navigation Compose với `NavHost` bắt đầu ở Dashboard. Route Tenant lưu cả ID phòng và ID lượt thuê.
+- [Model](app/src/main/java/com/example/rentalapp/data/model/) và [repository](app/src/main/java/com/example/rentalapp/data/repository/) chứa các kiểu dữ liệu và thao tác đọc ghi. Khi đổi model hoặc component dùng chung, hãy thống nhất với nhóm trước.
+- App sử dụng Material Icons. Tên icon trong README là quy ước thiết kế.
 
 ## Nội dung
 
 - [Công nghệ và chạy project](#công-nghệ-và-chạy-project)
+- [Đồng bộ dữ liệu giữa các module](#đồng-bộ-dữ-liệu-giữa-các-module)
 - [Vai trò và điều hướng](#vai-trò-và-điều-hướng)
 - [Luồng chủ trọ](#luồng-chủ-trọ--landlord)
 - [Luồng người thuê](#luồng-người-thuê--tenant)
@@ -52,6 +58,21 @@ Tất cả đường dẫn dưới đây tính từ `app/src/main/java/com/examp
 - Bản thiết kế: [Landlord UI](ui1.html) và [Tenant UI](ui2.html). Mở file bằng trình duyệt để xem.
 
 Để chạy project: mở thư mục project bằng Android Studio, cài Android SDK phù hợp với cấu hình Gradle, đồng bộ Gradle và chạy cấu hình `app` trên emulator hoặc thiết bị Android. Gradle wrapper, Android Gradle Plugin và SDK có thể cần phiên bản JDK phù hợp; kiểm tra thông báo đồng bộ của Android Studio nếu môi trường chưa sẵn sàng.
+
+### Kiểm tra code trước khi push
+
+```sh
+./gradlew installGitHooks               # chạy một lần sau khi clone: cài pre-push hook
+./gradlew ktlintFormat                  # tự động sửa định dạng code
+./gradlew ktlintCheck detekt lint       # các bước kiểm tra mà hook chạy
+./gradlew :lint-rules:test              # test cho các lint rule riêng của project
+```
+
+- Hook chạy `ktlintCheck detekt lint` trên code trong thư mục làm việc và chặn push nếu có lỗi. Trên Windows, hook chạy bằng `sh` đi kèm Git for Windows, không cần mở Git Bash.
+- Hook cần JDK: dùng `JAVA_HOME` hoặc `java` trong `PATH`, nếu không có thì tìm JDK đi kèm Android Studio.
+- Có thể bỏ qua hook bằng `git push --no-verify`, nên người review vẫn cần kiểm tra các lệnh trên đã pass trước khi approve.
+- Text hiển thị đặt trong `strings.xml`; màu, `dp` và `sp` đặt trong `ui/theme`. Module `lint-rules` báo lỗi khi viết trực tiếp trong composable (trừ `@Preview`).
+- Mỗi `@Suppress` hoặc lint `ignore` cần một comment giải thích lý do. Không dùng baseline.
 
 ## Vai trò và điều hướng
 
@@ -78,16 +99,18 @@ Quy tắc đề xuất: Tenant chỉ xem dữ liệu của phòng được liên
 
 ## Luồng chủ trọ — Landlord
 
+Các mục dưới đây mô tả cả chức năng đã tích hợp và mục tiêu thiết kế. Bảng [Dữ liệu theo module](#dữ-liệu-theo-module) ghi rõ phạm vi đang chạy.
+
 ### 1. Dashboard
 
-Hiển thị số tiền đã thu / tổng cần thu trong tháng, số phòng chưa thanh toán, số phòng đang thuê và phòng trống, công việc cần xử lý, cùng biểu đồ điện tiêu thụ.
+Dashboard lấy Occupied/Vacant, bill, khoản chưa thanh toán, missing utility readings và đồ vật hư/mất từ SQLite. Tổng tháng chỉ xét bills có kỳ hiện tại thuộc rental đang hoạt động; collected là tổng bill Paid, total due là tổng bill hiện tại (Paid và Unpaid). Rental đã kết thúc không bị tính như khoản phải thu hiện tại. Biểu đồ điện cộng usage đã tính được từ readings của các rental trong lịch sử và chỉ vẽ tháng có dữ liệu; dữ liệu thiếu không bị thay bằng 0.
 
 1. Landlord mở **Dashboard** để xem tổng quan.
 2. Chọn một hóa đơn chưa thanh toán để mở **Bill Details**.
 3. Chọn phòng chưa nhập chỉ số để mở **Utility Readings** của phòng.
 4. Chọn đồ vật hư/mất để xem thông tin liên quan.
 
-Các liên kết từ thẻ Dashboard là đề xuất bổ sung; cần triển khai điều hướng thực tế.
+Các liên kết trên Dashboard mở bill chưa thanh toán, utility reading đang thiếu và Inventory item hư/mất tương ứng.
 
 ### 2. Rooms — Danh sách phòng
 
@@ -106,7 +129,9 @@ Các liên kết từ thẻ Dashboard là đề xuất bổ sung; cần triển 
 
 #### Room Details
 
-Hiển thị mã phòng, tầng, trạng thái, người thuê, ngày bắt đầu thuê, tiền cọc và tình trạng thanh toán. Các mục **Inventory**, **Utilities**, **Bills** và **Maintenance** dẫn đến dữ liệu tương ứng của phòng.
+Hiển thị mã phòng, tầng, trạng thái, người thuê, ngày bắt đầu thuê, tiền cọc và tình trạng thanh toán. **Inventory**, **Utilities**, **Bills** và **Maintenance** mở theo `roomId`. Nút Back trở về màn hình vừa mở trước đó.
+
+Chọn **Rental History → View Settlement** để xem từng lượt thuê đã kết thúc, chỉ số, đơn giá, đồ vật và các khoản quyết toán. Lịch sử nhập từ JSON chỉ hiển thị những trường đã lưu trước đây.
 
 ### 3. Check-in — Nhận phòng
 
@@ -133,22 +158,21 @@ Hiển thị mã phòng, tầng, trạng thái, người thuê, ngày bắt đ�
 Electricity usage = Final electricity reading − Previous electricity reading
 Water usage       = Final water reading − Previous water reading
 Utility cost      = Electricity usage × Electricity rate + Water usage × Water rate
-Settlement balance = Deposit − Confirmed unpaid charges − Agreed deductions
+Settlement balance = Deposit − Utility cost − Unpaid bills − Agreed deductions
 ```
 
-Số dư dương là tiền hoàn cho người thuê; số dư âm là số tiền còn phải thu. Không trừ lại khoản đã thanh toán. Cần phân biệt chi phí chủ trọ chịu và người thuê chịu; không tự động trừ mọi chi phí sửa chữa vào tiền cọc.
+Số dư dương là tiền hoàn cho người thuê, số dư âm là số tiền còn phải thu. Phần điện nước cuối chỉ tính từ lần ghi gần nhất hoặc từ chỉ số Check In nếu chưa ghi lần nào. Xem [Quy tắc quyết toán](#quy-tắc-quyết-toán) để tránh tính trùng.
 
 ### 5. Inventory — Đồ vật
 
 Đường đi: **Rooms → Room Details → Inventory**.
 
-1. Danh sách hiển thị ảnh, tên, số lượng và tình trạng đồ vật.
-2. Chọn **Add Item**, nhập `Item name`, `Quantity`, `Condition` và ảnh nếu có; đề xuất thêm `Owner` và `Notes`.
+1. Danh sách đọc đồ vật theo `roomId`; Check Out lưu tình trạng kiểm tra vào settlement của đúng lượt thuê.
+2. Chọn **Add Item**, nhập `Item name`, `Quantity`, `Condition`, `Owner` và `Notes`. Phạm vi hiện tại không lưu hình ảnh.
 3. Chọn **Save Item**. Tên bắt buộc, số lượng là số nguyên lớn hơn 0, tình trạng bắt buộc.
 4. Chọn một đồ vật để mở **Edit Item**, cập nhật và chọn **Save Changes**.
-5. Khi cập nhật thành công, danh sách và thông tin liên quan được cập nhật.
-
-Nhóm nên thống nhất thêm thao tác xóa, xác nhận xóa và cách lưu lịch sử khi đồ vật đã liên quan đến sửa chữa hoặc trả phòng.
+5. Khi cập nhật thành công, danh sách và các màn hình liên quan được cập nhật.
+6. **Delete Item** yêu cầu xác nhận. Item chưa được request sửa chữa hoặc settlement tham chiếu sẽ bị xóa; nếu đã có lịch sử, nó được deactivated và vẫn giữ để lịch sử cũ không mất.
 
 ### 6. Utilities — Điện và nước
 
@@ -156,7 +180,7 @@ Nhóm nên thống nhất thêm thao tác xóa, xác nhận xóa và cách lưu 
 2. Chọn một phòng. Màn hình hiển thị chỉ số cũ và cho nhập chỉ số điện, nước mới.
 3. Tự tính mức tiêu thụ, chi phí từng loại và tổng tiền; hiển thị lịch sử tiêu thụ nếu có.
 4. Chọn **Save Readings**. Chỉ số mới không thấp hơn chỉ số cũ, trừ khi có quy trình xử lý thay công tơ; đơn giá không âm.
-5. Lưu một bản ghi cho mỗi phòng/kỳ; nếu đã có bản ghi thì mở chế độ chỉnh sửa. Cập nhật dữ liệu hóa đơn và các màn hình liên quan.
+5. Lưu một bản ghi cho mỗi lượt thuê và kỳ. Có thể sửa chỉ số kỳ hiện tại hoặc vào **History → Edit Readings** cho kỳ cũ của lượt thuê đang hoạt động. Khi lưu, ứng dụng cập nhật cả chỉ số và hóa đơn trong cùng giao dịch.
 
 ```text
 Usage = Current reading − Previous reading
@@ -164,28 +188,28 @@ Cost  = Usage × Rate
 Total utility cost = Electricity cost + Water cost
 ```
 
-Đề xuất bổ sung màn hình **Utility Rates** và lưu đơn giá áp dụng theo từng kỳ để thay đổi giá mới không làm thay đổi lịch sử.
+Màn hình **Rates** lưu tariff theo kỳ bắt đầu áp dụng; readings và settlement giữ nguyên đơn giá đã dùng. **History** hiển thị readings theo từng lượt thuê riêng, tránh trộn người thuê cũ và mới. Để thay công tơ, chọn **Replace Electricity Meter** hoặc **Replace Water Meter**, nhập chỉ số cuối của máy cũ và chỉ số đầu của máy mới theo thứ tự thay. Nhập chỉ số hiện tại trên máy cuối cùng. Mức tiêu thụ là tổng các đoạn không âm. Sửa kỳ cũ giữ ngày, đơn giá và phí đã lưu, đồng thời tính lại kỳ kế tiếp nếu chỉ số đầu kỳ thay đổi. Không sửa lượt thuê đã kết thúc hoặc kỳ ảnh hưởng đến hóa đơn đã thu.
 
 ### 7. Bills — Hóa đơn
 
-1. Chọn tab **Bills** để xem tháng, tổng tiền chưa thu và danh sách hóa đơn.
-2. Lọc theo **All**, **Unpaid** hoặc **Paid**.
-3. Chọn hóa đơn để xem tháng, phòng, trạng thái và các khoản rent, electricity, water, internet, parking, cleaning và khoản khác nếu có.
-4. Sau khi kiểm tra đã nhận tiền, Landlord chọn **Mark as Paid** và xác nhận.
-5. Lưu thời điểm xác nhận, chuyển hóa đơn thành **Paid** và cập nhật dữ liệu của cả hai vai trò.
+1. Chọn **Bills** để xem hóa đơn theo phòng, người thuê và kỳ. Mở từ **Room Details** để lọc theo phòng.
+2. Kiểm tra tiền thuê, điện nước và tổng tiền. Hóa đơn của lượt thuê đã kết thúc được xem cùng lịch sử.
+3. Sau khi nhận tiền, Landlord chọn **Mark as Paid** và xác nhận. Ứng dụng lưu thời điểm xác nhận và cập nhật trạng thái trong Room Details và Dashboard.
+
+Danh sách hỗ trợ **All / Unpaid / Paid**, tổng tiền chưa thu và lọc theo phòng. Với hóa đơn hiện hành chưa thanh toán, Landlord có thể thêm phí Internet, Parking, Cleaning hoặc Other. Mỗi khoản được lưu cùng bill và kỳ; thay đổi tariff không sửa bill cũ. Hóa đơn Paid hoặc đã vào settlement không cho thêm phí.
 
 ```text
 Bill total = Rent + Electricity + Water + Internet + Parking + Cleaning + Other charges
 ```
 
-QR/chuyển khoản không tự xác nhận giao dịch trong flow này. Chức năng tạo hóa đơn, cấu hình các khoản phí và quy tắc sửa hóa đơn đã thanh toán cần được nhóm chốt thêm.
+Ứng dụng không tự xác nhận thanh toán qua QR hoặc chuyển khoản. Quy tắc tạo hóa đơn khi ghi chỉ số đang được dùng: một bill cho mỗi rental/kỳ, ghi lại cùng kỳ cập nhật utilities nếu bill chưa Paid. Hóa đơn chưa trả đã vào quyết toán có nhãn **In Settlement** và được loại khỏi tổng Unpaid. Phí được nhập trực tiếp vào bill; chưa có danh mục phí mặc định theo phòng hoặc tự áp phí định kỳ.
 
 ### 8. Maintenance — Sửa chữa
 
 1. Chọn tab **Maintenance** để xem yêu cầu theo phòng, mô tả, trạng thái và chi phí nếu có.
 2. Chọn một yêu cầu để xem **Maintenance Details**.
 3. Cập nhật **Status** (`Pending` / `Completed`), **Actual cost** và **Resolution notes**.
-4. Chọn **Update Request**; khi lưu thành công, Tenant thấy trạng thái mới.
+4. Chọn **Update Request** để cập nhật danh sách Maintenance, chi tiết phòng và Tenant demo.
 
 **Landlord tạo yêu cầu:** chọn **Report Issue** → chọn phòng, đồ vật/hạng mục, tình trạng → nhập chi phí dự kiến và mô tả → chọn **Save Report**. Yêu cầu mới có trạng thái **Pending**.
 
@@ -193,20 +217,22 @@ Phân biệt `Estimated cost` và `Actual cost`; khi chưa có giá trị hiển
 
 ## Luồng người thuê — Tenant
 
+Landlord mở **Tenant View** từ Dashboard và chọn một phòng Occupied. Lựa chọn được giữ trong state của navigation. Nếu rental không còn hoạt động, Tenant demo hiển thị trạng thái tương ứng và cho chọn phòng khác. Các tab Home, Bills, Maintenance cùng có nút **Landlord** để quay lại. Đây chỉ là trải nghiệm demo trên cùng thiết bị; chưa có đăng nhập hay phân quyền.
+
 ### 1. Home
 
-1. Tenant mở **Home** để xem phòng, tầng, tên, tiền cọc, hóa đơn hiện tại và trạng thái thanh toán.
-2. Xem điện, nước và biểu đồ tiêu thụ; xem tóm tắt các yêu cầu sửa chữa.
+1. Tenant Home đọc phòng, tenant, tiền cọc, bill hiện tại, readings và maintenance từ SQLite cho rental được chọn.
+2. Biểu đồ chỉ hiển thị lịch sử điện có readings đủ căn cứ; các màn hình hỗ trợ loading, empty và error/retry.
 3. Chọn **View Bill** để mở **Bills**, hoặc **Report Issue** để mở form gửi yêu cầu.
 
 ### 2. Bills
 
 1. Chọn **Bills** để xem hóa đơn hiện tại, chi tiết từng khoản và các tháng trước.
-2. Xem QR, ngân hàng, số tài khoản, chủ tài khoản và nội dung chuyển khoản.
+2. Landlord mở **Bills → Payment Settings** để lưu ngân hàng, số tài khoản (4–34 chữ số) và chủ tài khoản trên thiết bị. Tenant xem và sao chép thông tin ở hóa đơn Unpaid. Nếu chưa cấu hình, app hướng dẫn liên hệ chủ trọ.
 3. Chuyển khoản bằng ứng dụng ngân hàng hoặc ví điện tử; có thể nhập thông tin thủ công khi cần.
 4. Hóa đơn tiếp tục là **Unpaid** cho đến khi Landlord xác nhận đã nhận tiền; sau đó hiển thị **Paid**.
 
-Đề xuất thêm **Copy Account Number**, **Copy Transfer Note**, thông báo sao chép thành công và trạng thái khi chưa có thông tin ngân hàng.
+Hỗ trợ **Copy Account Number**/**Copy Transfer Note** khi có dữ liệu. Trạng thái Paid chỉ đổi sau khi Landlord xác nhận.
 
 ### 3. Maintenance
 
@@ -214,7 +240,7 @@ Phân biệt `Estimated cost` và `Actual cost`; khi chưa có giá trị hiển
 2. Chọn **Report Issue** từ Home hoặc danh sách Maintenance.
 3. Phòng tự động điền; chọn **Item / Category**, nhập **Description**.
 4. Chọn **Submit Request**. Nếu hợp lệ, tạo yêu cầu **Pending**, hiển thị ở cả Tenant và Landlord, sau đó báo thành công.
-5. Khi Landlord cập nhật, Tenant thấy trạng thái mới. Đề xuất có lựa chọn **Other** nếu không tìm thấy hạng mục.
+5. Khi Landlord cập nhật, Tenant demo thấy trạng thái mới. Yêu cầu được lọc theo rental ID, không hiển thị request của người thuê cũ trong cùng phòng.
 
 ## Quy ước chung
 
@@ -298,7 +324,7 @@ Icon không có nhãn cần `contentDescription` phù hợp, ví dụ `Go back`.
 
 ### Component dùng lại
 
-**Nam phụ trách xây dựng và duy trì các component sau.** Đây là danh sách dự kiến, chưa phải các component đã được triển khai.
+**Nam phụ trách xây dựng và duy trì các component sau.** Bảng này là danh sách mục tiêu. Xem [danh sách component hiện có](app/src/main/java/com/example/rentalapp/ui/components/README.md) trước khi tạo component mới.
 
 | Component đề xuất                              | Mục đích                            |
 | ---------------------------------------------- | ----------------------------------- |
@@ -373,10 +399,80 @@ Nhóm dùng **GitHub Issues** để quản lý công việc:
 ## Những việc cần thống nhất
 
 1. Đăng nhập, phân quyền, tạo tài khoản và liên kết Tenant với phòng.
-2. Backend/database, đồng bộ dữ liệu giữa vai trò và quyền truy cập.
+2. Backend, đồng bộ giữa các thiết bị và quyền truy cập của hai vai trò. Bản hiện tại dùng SQLite cục bộ.
 3. Tạo hóa đơn tự động hay thủ công; thời điểm tạo; nhập và sửa các khoản phí.
-4. Cài đặt đơn giá điện nước theo kỳ, xử lý thay công tơ và sửa chỉ số cũ.
+4. Xác nhận quy tắc sửa chỉ số và thay công tơ đã triển khai trong mục Utilities.
 5. Thanh toán thủ công, lịch sử xác nhận và quy tắc sửa hóa đơn đã thanh toán.
 6. Quyền sở hữu đồ vật; xóa đồ vật; chi phí sửa chữa và người chịu chi phí.
 7. Quy tắc quyết toán khi trả phòng, xử lý tiền cọc và khoản nợ.
-8. Lưu ảnh, quyền camera/thư viện và nhu cầu thông báo.
+8. Nhu cầu thông báo. Lưu ảnh và quyền camera/thư viện nằm ngoài phạm vi hiện tại.
+
+## Đồng bộ dữ liệu giữa các module
+
+### Nguồn dữ liệu chung
+
+[RentalRepository.kt](app/src/main/java/com/example/rentalapp/data/repository/RentalRepository.kt) quản lý file `rental.db` trong `context.noBackupFilesDir`. Mỗi thiết bị có database riêng. Các thành viên nhận cùng schema và dữ liệu mẫu qua source code. Dữ liệu nhập trên máy của một người chỉ có trên máy đó.
+
+1. Dùng `RentalRepository.shared(context)` và truyền cùng instance cho các ViewModel. `RentalWorkspaceModel` gọi `load()` khi khởi tạo hoặc thử lại.
+2. Quan sát `repository.snapshots` để lấy [RentalSnapshot](app/src/main/java/com/example/rentalapp/data/repository/RentalSnapshot.kt). Sau mỗi giao dịch thành công, repository phát trạng thái mới cho các màn hình đang theo dõi.
+3. Gửi thao tác ghi về repository qua callback. Chỉ báo thành công sau khi lưu xong. Không duy trì bản sao JSON hoặc danh sách mẫu riêng để hiển thị trong luồng này.
+
+> **Điều hướng và nguồn dữ liệu** — JSON chỉ dùng cho bước nhập dữ liệu cũ. [DataModule.kt](app/src/main/java/com/example/rentalapp/di/DataModule.kt) nối `RoomNumberRepository`, `RoomItemRepository`, `MaintenanceRepository`, `TenantRoomRepository` và `PropertyRepository` vào dữ liệu SQLite. `RentalWorkspaceModel` gọi `load()` khi mở app. Tenant demo chọn phòng Occupied từ picker; lựa chọn được giữ trong navigation state và `DemoTenantRoomRepository` chỉ phát rental ID khi lượt thuê còn hoạt động.
+
+### Khởi tạo và dữ liệu mẫu
+
+[RentalDatabase.kt](app/src/main/java/com/example/rentalapp/data/repository/RentalDatabase.kt) tạo bảng theo [rental_schema.sql](app/src/main/assets/rental_schema.sql) và [rental_v4.sql](app/src/main/assets/rental_v4.sql) khi mở database lần đầu.
+
+- **Đã có dữ liệu cũ** — nhập phòng và lịch sử từ `rooms-v1.json` hoặc bản sao lưu `.bak`, giữ nguyên ID phòng và giữ lại file cũ. Các lần mở sau đọc SQLite. Những yêu cầu sửa chữa chỉ từng tồn tại trong RAM không thể khôi phục sau khi tiến trình cũ kết thúc.
+- **Cài mới** — khởi tạo tám phòng mẫu. Chỉ gắn dữ liệu demo cho phòng khớp mẫu gốc ở các trường ngoài ID và chưa có lịch sử. Trùng số phòng không đủ để gán hóa đơn hay yêu cầu sửa chữa.
+- **Định danh** — `roomId` giữ nguyên khi đổi số phòng. Mỗi lần Check In tạo một `rentalId` mới. Một phòng chỉ có tối đa một lượt thuê đang hoạt động. Tra cứu dữ liệu người thuê theo lượt thuê để tránh chuyển nợ sang người thuê tiếp theo.
+
+### Dữ liệu theo module
+
+| Module và người phối hợp | Dữ liệu SQLite | Thao tác và kết quả trong luồng hiện tại |
+| --- | --- | --- |
+| Rooms và Dashboard · An, Nam | `rooms`, `rentals`, view `room_status` | `saveRoom` thêm hoặc sửa phòng. Room List hỗ trợ tìm kiếm và lọc. `deleteRoom` chỉ xóa sau xác nhận khi phòng không còn lượt thuê, lịch sử, đồ vật hay yêu cầu sửa chữa. Dashboard đọc lại số phòng từ cùng nguồn. |
+| Check In · An | `rentals`, `rooms` | `checkIn` lưu người thuê, ngày nhận, tiền cọc và chỉ số đầu kỳ. `active(roomId)` trả về lượt thuê đang hoạt động. |
+| Inventory · Nam, An | `inventory` | Room Details đọc item đang active. Form thêm/sửa có validation. Xóa item chưa liên kết sẽ xóa vật lý; item có liên kết repair/settlement được deactivate, giữ nguyên lịch sử. |
+| Utilities · Cường, An | `rates`, `readings`, `bills` | `recordReading(rentalId, date, meters)` lưu chỉ số và cập nhật hóa đơn của đúng lượt thuê/kỳ. Rates lưu kỳ hiệu lực; History tách dữ liệu theo rental ID. |
+| Bills · Cường, An | `bills`, `bill_charges`, view `room_status` | `forRoom(roomId)` lấy hóa đơn phòng. `confirmPayment(billId)` ghi thời điểm. Phí thêm gắn trực tiếp vào bill/kỳ; bill Paid không cho sửa phí. |
+| Maintenance · Khôi, An | `repairs`, `inventory` | `addRequest` gắn request với phòng và lượt thuê đang hoạt động. `updateRequest` lưu status, chi phí và ghi chú. Tenant demo lọc bằng `observeRequestsForRental(roomId,rentalId)`. |
+| Check Out và Rental History · An cùng các module | `settlements`, `settlement_lines`, `rentals`, `inventory`, `rooms` | `charges(roomId, date)` lấy dữ liệu quyết toán. `checkOut` lưu kết quả và chuyển phòng sang Vacant. `receipts[rentalId]` trả về chứng từ của đúng lượt thuê. |
+
+### Quy tắc quyết toán
+
+- **Đơn giá mẫu** hiện là 3.500 VND/kWh và 18.000 VND/m³. Bảng `rates` xác định kỳ bắt đầu áp dụng. Bản ghi chỉ số và chứng từ quyết toán giữ đơn giá đã dùng.
+- **Hóa đơn** được tạo khi ghi chỉ số nếu lượt thuê chưa có hóa đơn trong kỳ. Ghi lại cùng kỳ chỉ thay phần điện nước. Hóa đơn đã thanh toán bị khóa. Hiện ứng dụng tính tiền thuê tháng và điện nước, chưa chia tiền thuê theo ngày.
+- **Khoản phải thu** gồm hóa đơn chưa thanh toán của lượt thuê hiện tại và điện nước phát sinh sau chỉ số gần nhất. Không cộng lại điện nước đã có trong hóa đơn.
+- **Khấu trừ sửa chữa** chỉ áp dụng khi yêu cầu thuộc đúng lượt thuê, đã Completed và có chi phí thực tế. Nhập số tiền đã thỏa thuận với người thuê, tối đa bằng chi phí thực tế. Để trống nếu không khấu trừ. Đánh dấu Damaged hoặc Lost không tự trừ tiền cọc.
+- **Xác nhận** kiểm tra lại dữ liệu trước khi ghi. Nếu hóa đơn vừa được thanh toán hoặc lượt thuê đã thay đổi, cần xem lại quyết toán. SQLite lưu chứng từ, chi tiết, tình trạng đồ vật, chỉ số cuối và ngày trả trong một giao dịch. Nếu có lỗi, toàn bộ giao dịch được hoàn tác.
+
+### Checklist tích hợp Check Out
+
+| Bước | Phần chịu trách nhiệm | Yêu cầu |
+| --- | --- | --- |
+| Xác định lượt thuê | An — Rooms | Kiểm tra đúng phòng đang thuê và lượt thuê hiện tại. |
+| Kiểm tra đồ vật | Nam — Inventory; An hiển thị trong Check Out | Lấy đồ vật của đúng phòng; kiểm tra tình trạng Good, Damaged hoặc Lost. |
+| Chốt chỉ số cuối | Cường — Utilities; An sử dụng trong Check Out | Đối chiếu chỉ số trước và chỉ số cuối; tính mức tiêu thụ và chi phí theo quy tắc điện nước được thống nhất. |
+| Kiểm tra khoản chưa thanh toán | Cường — Bills | Chỉ tính các khoản chưa thanh toán đã xác nhận; tránh tính trùng chi phí điện nước đã nằm trong hóa đơn. |
+| Kiểm tra khoản khấu trừ | Khôi — Maintenance; An hiển thị trong Check Out | Chỉ đưa khoản đã thống nhất do người thuê chịu vào quyết toán; không tự trừ mọi chi phí sửa chữa. |
+| Xác nhận và lưu | An — Rooms; phối hợp các module liên quan | Hiển thị tiền cọc, khoản chưa thanh toán, khoản khấu trừ và số dư; yêu cầu xác nhận trước khi hoàn tất. |
+| Cập nhật sau lưu | An; phối hợp Nam | Kết thúc lượt thuê, giữ lịch sử, chuyển phòng sang Vacant và cập nhật Dashboard. |
+
+Mở **Room Details → Rental History → View Settlement** để kiểm tra lại khoản hoàn cọc hoặc số tiền còn phải thu sau khi lưu.
+
+### Bàn giao và kiểm tra tích hợp
+
+Mỗi người khi bàn giao màn hình hoặc mở PR cần ghi: dữ liệu/ID đầu vào, callback hoặc route cần kết nối, dữ liệu được tạo hay cập nhật, module phụ thuộc, trạng thái dùng dữ liệu mẫu hay dữ liệu chung, và các bước kiểm tra.
+
+Xem [hướng dẫn kiểm tra trên thiết bị](app/src/main/java/com/example/rentalapp/ui/landlord/rooms/ROOMS_INTEGRATION.md#kiểm-tra-trên-thiết-bị-dùng-thử) và hai bộ test [RentalLedgerTest.kt](app/src/test/java/com/example/rentalapp/data/model/RentalLedgerTest.kt), [RentalDatabaseTest.kt](app/src/androidTest/java/com/example/rentalapp/data/repository/RentalDatabaseTest.kt).
+
+Các ô dưới đây dành cho nghiệm thu trên thiết bị. Test tự động nằm trong `RentalDatabaseTest` và `RentalRegressionTest`.
+
+- [ ] Thêm phòng, đổi số phòng và kiểm tra cùng một phòng ở Dashboard, Utilities và Report Issue.
+- [ ] Check In, ghi lại chỉ số hai lần trong cùng kỳ và kiểm tra chỉ có một hóa đơn.
+- [ ] Xác nhận thanh toán, kiểm tra trạng thái ở Room Details và đảm bảo Check Out không tính lại hóa đơn đã thu.
+- [ ] Tạo và hoàn tất yêu cầu sửa chữa, kiểm tra chỉ khoản đã thỏa thuận được trừ vào cọc.
+- [ ] Check Out, mở lại ứng dụng, kiểm tra phòng Vacant và chứng từ. Check In người mới và kiểm tra hóa đơn, khấu trừ của lượt cũ không đi theo người mới.
+
+Khi có tài khoản Tenant, kiểm tra thêm quyền truy cập theo phòng, trạng thái thanh toán và yêu cầu sửa chữa ở cả hai vai trò.

@@ -1,0 +1,32 @@
+<resources>
+    <string name="ledger_linked">This room still has inventory or maintenance records.</string>
+    <string name="ledger_no_items">No inventory recorded for this room.</string>
+    <string name="ledger_view_request">View Request</string>
+    <string name="ledger_edit_reading">Edit Readings</string>
+    <string name="ledger_locked">This period is paid. Readings are locked.</string>
+    <string name="ledger_missing">This rental is missing its start date, deposit or initial readings. Verify the original agreement before continuing.</string>
+    <string name="ledger_checked_in">Check-in saved</string>
+    <string name="ledger_checked_out">Settlement saved</string>
+    <string name="ledger_reading_saved">Readings and bill saved</string>
+    <string name="ledger_invoice">%1$s · %2$s</string>
+    <string name="ledger_bill_parts">Rent %1$s · Utilities %2$s</string>
+    <string name="ledger_bill_charge">%1$s: %2$s</string>
+    <string name="ledger_meters">%1$d kWh · %2$d m³</string>
+    <string name="ledger_lease">Rental ID %1$s</string>
+    <string name="ledger_deposit">Deposit %1$s</string>
+    <string name="ledger_initial">Check-in readings</string>
+    <string name="ledger_final_cost">Final utilities %1$s</string>
+    <string name="ledger_unpaid">Outstanding bills %1$s</string>
+    <string name="ledger_deductions">Agreed deductions %1$s</string>
+    <string name="ledger_refund">Refund %1$s</string>
+    <string name="ledger_due">Amount due %1$s</string>
+    <string name="ledger_detail">View Settlement</string>
+    <string name="ledger_legacy">No settlement details were recorded for this earlier rental.</string>
+    <string name="ledger_previous">Last recorded readings</string>
+    <string name="ledger_rates">%1$s/kWh · %2$s/m³</string>
+    <string name="ledger_line">%1$s · %2$s</string>
+    <string name="ledger_return_date">Check-out date (dd/MM/yyyy)</string>
+    <string name="ledger_none_due">No outstanding bills for this rental.</string>
+    <string name="ledger_agreement">Enter only the amount agreed with the tenant for each completed repair. Leave blank for no deduction.</string>
+    <string name="ledger_check_fields">Check the date, final readings and agreed amounts to see the balance.</string>
+</resources>

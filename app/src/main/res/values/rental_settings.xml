@@ -1,0 +1,23 @@
+<resources>
+    <string name="payment_settings">Payment Settings</string>
+    <string name="payment_destination">Bank Transfer Details</string>
+    <string name="bank_name">Bank Name</string>
+    <string name="bank_account">Account Number</string>
+    <string name="bank_holder">Account Holder</string>
+    <string name="bank_text_error">Use 2–100 characters including a letter.</string>
+    <string name="bank_number_error">Enter 4–34 digits without spaces.</string>
+    <string name="payment_save">Save Payment Details</string>
+    <string name="payment_saved">Payment details saved.</string>
+    <string name="meter_replacements">Meter Replacements</string>
+    <string name="meter_instructions">Enter replacements in order. Use the current readings below for the last meters installed.</string>
+    <string name="meter_invalid">Check each meter segment. Readings must be whole numbers and cannot decrease within a segment or exceed the billing limit.</string>
+    <string name="meter_final">Old Meter Final Reading</string>
+    <string name="meter_initial">New Meter Initial Reading</string>
+    <string name="meter_remove">Remove Replacement</string>
+    <string name="replace_electricity">Replace Electricity Meter</string>
+    <string name="replace_water">Replace Water Meter</string>
+    <string name="meter_change_line">%1$s meter · old final %2$d · new initial %3$d</string>
+    <string name="reading_conflict">Check the next reading and payment status. No changes were saved.</string>
+    <string name="reading_locked">This reading affects a paid bill or a closed rental.</string>
+    <string name="bill_settled">In Settlement</string>
+</resources>
