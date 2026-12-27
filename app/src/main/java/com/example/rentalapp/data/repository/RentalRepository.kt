@@ -17,6 +17,7 @@ import com.example.rentalapp.data.model.RentalBill
 import com.example.rentalapp.data.model.RoomItem
 import com.example.rentalapp.data.model.Settlement
 import com.example.rentalapp.data.model.chargeAt
+import com.example.rentalapp.data.security.TenantPasswordHasher
 import com.example.rentalapp.notification.NotificationHelper
 import com.example.rentalapp.ui.landlord.rooms.RoomUiModel
 import java.time.Instant
@@ -45,6 +46,8 @@ class RentalRepository internal constructor(
     private val lock = Mutex()
     private val latest = MutableStateFlow<RentalSnapshot?>(null)
     val snapshots = latest.filterNotNull()
+
+    data class TenantLoginTarget(val roomId: String, val rentalId: String)
 
     suspend fun load() = withContext(io) {
         lock.withLock { latest.value = helper.writableDatabase.snapshot() }
@@ -94,12 +97,15 @@ class RentalRepository internal constructor(
         check(delete("rooms", "id=?", arrayOf(id)) == 1)
     }
 
-    suspend fun checkIn(room: RoomUiModel) = write {
+    suspend fun checkIn(room: RoomUiModel, username: String, password: String) = write {
         val start = requireNotNull(room.checkInDate).asDate()
         val initial =
             Meters(requireNotNull(room.electricityReading), requireNotNull(room.waterReading))
         require(!room.tenant.isNullOrBlank() && requireNotNull(room.deposit) >= 0)
         require(!room.phone.isNullOrBlank() && !room.nationalId.isNullOrBlank())
+        val normalizedUsername = normalizeTenantUsername(username)
+        require(password.length >= 8) { "Password must be at least 8 characters" }
+        reserveTenantUsername(normalizedUsername)
         require(activeId(room.id) == null)
         require(
             snapshot().rentals.none {
@@ -107,9 +113,53 @@ class RentalRepository internal constructor(
                     it.checkOut?.isAfter(start) == true
             }
         )
-        beginRental(room)
+        val rentalId = beginRental(room)
+        val (salt, hash) = TenantPasswordHasher.create(password)
+        runSql(
+            "INSERT INTO tenant_accounts(rental_id,username,password_salt,password_hash) " +
+                "VALUES(?,?,?,?)",
+            rentalId,
+            normalizedUsername,
+            salt,
+            hash
+        )
         updateMeters(room.id, initial)
     }
+
+    suspend fun issueTenantAccount(rentalId: String, username: String, password: String) = write {
+        require(rows("SELECT id FROM rentals WHERE id=? AND finish IS NULL", rentalId) {
+            it.str("id")
+        }.isNotEmpty()) { "Tenant has no active rental" }
+        val normalizedUsername = normalizeTenantUsername(username)
+        require(password.length >= 8) { "Password must be at least 8 characters" }
+        val (salt, hash) = TenantPasswordHasher.create(password)
+        reserveTenantUsername(normalizedUsername, keepRentalId = rentalId)
+        runSql("DELETE FROM tenant_accounts WHERE rental_id=?", rentalId)
+        runSql(
+            "INSERT INTO tenant_accounts(rental_id,username,password_salt,password_hash) " +
+                "VALUES(?,?,?,?)", rentalId, normalizedUsername, salt, hash
+        )
+    }
+
+    suspend fun authenticateTenant(username: String, password: String): TenantLoginTarget? =
+        withContext(io) {
+            val normalizedUsername = username.trim().lowercase()
+            if (normalizedUsername.isBlank() || password.isEmpty()) return@withContext null
+            helper.readableDatabase.rawQuery(
+                "SELECT r.room_id,r.id,a.password_salt,a.password_hash " +
+                    "FROM tenant_accounts a JOIN rentals r ON r.id=a.rental_id " +
+                    "WHERE a.username=? AND r.finish IS NULL LIMIT 1",
+                arrayOf(normalizedUsername)
+            ).use { cursor ->
+                if (!cursor.moveToFirst()) return@withContext null
+                val valid = TenantPasswordHasher.verify(
+                    password,
+                    cursor.getString(2),
+                    cursor.getString(3)
+                )
+                if (!valid) null else TenantLoginTarget(cursor.getString(0), cursor.getString(1))
+            }
+        }
 
     suspend fun recordReading(
         leaseId: String,
@@ -386,6 +436,25 @@ class RentalRepository internal constructor(
         fun shared(context: Context): RentalRepository = instance ?: synchronized(this) {
             instance ?: RentalRepository(context.applicationContext).also { instance = it }
         }
+    }
+}
+
+private fun SQLiteDatabase.reserveTenantUsername(username: String, keepRentalId: String? = null) {
+    val owners = rows(
+        "SELECT a.rental_id,r.finish FROM tenant_accounts a " +
+            "JOIN rentals r ON r.id=a.rental_id WHERE a.username=?",
+        username
+    ) { it.str("rental_id") to it.text("finish") }
+    require(owners.none { (rentalId, finish) -> rentalId != keepRentalId && finish == null }) {
+        "Username is already in use"
+    }
+    owners.filter { (rentalId, finish) -> rentalId != keepRentalId && finish != null }
+        .forEach { (rentalId) -> runSql("DELETE FROM tenant_accounts WHERE rental_id=?", rentalId) }
+}
+
+private fun normalizeTenantUsername(username: String): String = username.trim().lowercase().also {
+    require(it.matches(Regex("[a-z0-9._-]{3,32}"))) {
+        "Username must be 3-32 characters: letters, numbers, dot, underscore or hyphen"
     }
 }
 

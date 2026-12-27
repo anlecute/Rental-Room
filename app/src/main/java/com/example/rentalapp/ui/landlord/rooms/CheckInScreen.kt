@@ -19,10 +19,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.example.rentalapp.R
 import com.example.rentalapp.ui.components.AppTextField
 import com.example.rentalapp.ui.components.AppTopBar
 import com.example.rentalapp.ui.components.PrimaryButton
+import com.example.rentalapp.ui.components.moduleRoomTitle
 import com.example.rentalapp.ui.components.rememberFormBack
 import com.example.rentalapp.ui.theme.AppBackground
 import com.example.rentalapp.ui.theme.AppSpacing
@@ -44,7 +46,7 @@ fun CheckInScreen(
     modifier: Modifier = Modifier,
     room: RoomUiModel = RoomUiModel("", 0, 0),
     onBack: () -> Unit = {},
-    onConfirm: (RoomUiModel) -> Unit = {}
+    onConfirm: (RoomUiModel, String, String) -> Unit = { _, _, _ -> }
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var phone by rememberSaveable { mutableStateOf("") }
@@ -53,10 +55,12 @@ fun CheckInScreen(
     var electricity by rememberSaveable { mutableStateOf("") }
     var water by rememberSaveable { mutableStateOf("") }
     var deposit by rememberSaveable { mutableStateOf("") }
+    var username by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
     var submitted by rememberSaveable { mutableStateOf(false) }
     val requestBack =
         rememberFormBack(
-            listOf(name, phone, nationalId, date, electricity, water, deposit).any {
+            listOf(name, phone, nationalId, date, electricity, water, deposit, username, password).any {
                 it.isNotEmpty()
             },
             onBack
@@ -69,12 +73,17 @@ fun CheckInScreen(
     val electricityOk = nonNegative(electricity)
     val waterOk = nonNegative(water)
     val depositOk = nonNegative(deposit)
+    val usernameOk = username.trim().matches(Regex("[a-zA-Z0-9._-]{3,32}"))
+    val passwordOk = password.length >= 8
     val formOk =
-        listOf(nameOk, phoneOk, idOk, dateOk, electricityOk, waterOk, depositOk).all { it }
+        listOf(
+            nameOk, phoneOk, idOk, dateOk, electricityOk, waterOk, depositOk,
+            usernameOk, passwordOk
+        ).all { it }
     val numeric = KeyboardOptions(keyboardType = KeyboardType.Number)
     Scaffold(modifier = modifier.fillMaxSize(), containerColor = AppBackground, topBar = {
         AppTopBar(
-            stringResource(R.string.check_in_room_title, room.number),
+            moduleRoomTitle(stringResource(R.string.check_in), room.number),
             onBackClick = requestBack
         )
     }) { padding ->
@@ -128,6 +137,29 @@ fun CheckInScreen(
                 } else {
                     null
                 }
+            )
+            Text(
+                stringResource(R.string.tenant_account_section),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(stringResource(R.string.tenant_account_share_credentials))
+            AppTextField(
+                value = username,
+                onValueChange = { username = it.trim().lowercase() },
+                label = stringResource(R.string.login_username),
+                errorMessage = if (submitted && !usernameOk) {
+                    stringResource(R.string.tenant_account_username_invalid)
+                } else null
+            )
+            AppTextField(
+                value = password,
+                onValueChange = { password = it },
+                label = stringResource(R.string.login_password),
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                errorMessage = if (submitted && !passwordOk) {
+                    stringResource(R.string.tenant_account_password_invalid)
+                } else null
             )
             AppTextField(
                 value = roomDateDigits(date),
@@ -217,7 +249,9 @@ fun CheckInScreen(
                                 waterReading = water.toLong(),
                                 deposit = deposit.toLong(),
                                 paymentStatus = null
-                            )
+                            ),
+                            username.trim().lowercase(),
+                            password
                         )
                     }
                 }

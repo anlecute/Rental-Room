@@ -35,6 +35,7 @@ import com.example.rentalapp.data.model.chargeAt
 import com.example.rentalapp.data.model.usageTo
 import com.example.rentalapp.ui.components.AppTextField
 import com.example.rentalapp.ui.components.AppTopBar
+import com.example.rentalapp.ui.components.moduleRoomTitle
 import com.example.rentalapp.ui.components.InfoCard
 import com.example.rentalapp.ui.components.PrimaryButton
 import com.example.rentalapp.ui.components.formatVnd
@@ -55,7 +56,6 @@ import com.example.rentalapp.ui.theme.TextSecondary
 fun UtilityReadingsScreen(
     modifier: Modifier = Modifier,
     roomNumber: String = "203",
-    billingMonth: String = "12/2026",
     previousElectricityReading: Long = 1245L,
     previousWaterReading: Long = 87L,
     electricityRate: Long = 3500L,
@@ -137,15 +137,9 @@ fun UtilityReadingsScreen(
         containerColor = AppBackground,
         topBar = {
             AppTopBar(
-                title = stringResource(R.string.utility_readings_room_title, roomNumber),
+                title = moduleRoomTitle(stringResource(R.string.nav_utilities), roomNumber),
                 onBackClick = back,
                 actions = {
-                    Text(
-                        text = billingMonth,
-                        color = CardBackground,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(end = AppSpacing.screen)
-                    )
                     if (onHistoryClick != null) {
                         TextButton(onClick = onHistoryClick) {
                             Text(

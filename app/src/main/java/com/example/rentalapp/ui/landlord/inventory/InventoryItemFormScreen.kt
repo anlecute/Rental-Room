@@ -44,6 +44,7 @@ import com.example.rentalapp.data.model.ItemCondition
 import com.example.rentalapp.ui.components.AppDropdown
 import com.example.rentalapp.ui.components.AppTextField
 import com.example.rentalapp.ui.components.AppTopBar
+import com.example.rentalapp.ui.components.moduleRoomTitle
 import com.example.rentalapp.ui.components.ConfirmationDialog
 import com.example.rentalapp.ui.components.EmptyState
 import com.example.rentalapp.ui.components.ErrorState
@@ -146,12 +147,8 @@ internal fun InventoryItemFormContent(
         containerColor = AppBackground,
         topBar = {
             AppTopBar(
-                title = stringResource(
-                    if (isEditing) {
-                        R.string.inventory_edit_item_title
-                    } else {
-                        R.string.inventory_add_item_title
-                    },
+                title = moduleRoomTitle(
+                    stringResource(R.string.inventory_list_title),
                     roomNumber
                 ),
                 onBackClick = requestBack

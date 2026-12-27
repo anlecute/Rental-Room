@@ -28,13 +28,13 @@ class CheckInViewModel @Inject constructor(
     )
     val uiState: StateFlow<CheckInUiState> = mutableState.asStateFlow()
 
-    fun submit(room: RoomUiModel, onSuccess: () -> Unit) {
+    fun submit(room: RoomUiModel, username: String, password: String, onSuccess: () -> Unit) {
         if (mutableState.value.saving) return
         savedState["submitted"] = true
         mutableState.update { it.copy(saving = true, submitted = true, error = null) }
         viewModelScope.launch {
             try {
-                repository.checkIn(room)
+                repository.checkIn(room, username, password)
                 onSuccess()
             } catch (error: Exception) {
                 mutableState.update { it.copy(error = error.message) }

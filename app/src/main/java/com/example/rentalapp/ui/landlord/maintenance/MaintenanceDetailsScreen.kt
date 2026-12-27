@@ -46,6 +46,7 @@ import com.example.rentalapp.ui.components.ErrorState
 import com.example.rentalapp.ui.components.LoadingIndicator
 import com.example.rentalapp.ui.components.PrimaryButton
 import com.example.rentalapp.ui.components.labelRes
+import com.example.rentalapp.ui.components.moduleRoomTitle
 import com.example.rentalapp.ui.components.rememberFormBack
 import com.example.rentalapp.ui.maintenance.LARGE_FONT_SCALE
 import com.example.rentalapp.ui.theme.AppBackground
@@ -125,7 +126,10 @@ internal fun MaintenanceDetailsContent(
         containerColor = AppBackground,
         topBar = {
             AppTopBar(
-                title = stringResource(R.string.maintenance_details_title),
+                title = (uiState as? MaintenanceDetailsUiState.Content)
+                    ?.request?.roomNumber?.let { roomNumber ->
+                        moduleRoomTitle(stringResource(R.string.nav_maintenance), roomNumber)
+                    } ?: stringResource(R.string.maintenance_details_title),
                 onBackClick = requestBack
             )
         },

@@ -22,6 +22,7 @@ import com.example.rentalapp.data.model.MeterChange
 import com.example.rentalapp.data.model.Meters
 import com.example.rentalapp.data.model.Utility
 import com.example.rentalapp.ui.components.AppTopBar
+import com.example.rentalapp.ui.components.moduleRoomTitle
 import com.example.rentalapp.ui.components.EmptyState
 import com.example.rentalapp.ui.components.LandlordBottomBar
 import com.example.rentalapp.ui.components.LandlordTab
@@ -66,7 +67,7 @@ fun UtilityHistoryScreen(
         containerColor = AppBackground,
         topBar = {
             AppTopBar(
-                title = stringResource(R.string.utility_history_title, roomNumber),
+                title = moduleRoomTitle(stringResource(R.string.nav_utilities), roomNumber),
                 onBackClick = onBackClick
             )
         },

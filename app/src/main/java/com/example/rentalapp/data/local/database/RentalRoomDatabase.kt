@@ -20,6 +20,7 @@ import com.example.rentalapp.data.local.entity.RentalEntity
 import com.example.rentalapp.data.local.entity.RoomEntity
 import com.example.rentalapp.data.local.entity.SettlementEntity
 import com.example.rentalapp.data.local.entity.SettlementLineEntity
+import com.example.rentalapp.data.local.entity.TenantAccountEntity
 import com.example.rentalapp.data.local.entity.UtilityRateEntity
 import com.example.rentalapp.data.local.entity.UtilityReadingEntity
 
@@ -36,9 +37,10 @@ import com.example.rentalapp.data.local.entity.UtilityReadingEntity
         SettlementEntity::class,
         SettlementLineEntity::class,
         PaymentSettingsEntity::class,
-        MeterChangeEntity::class
+        MeterChangeEntity::class,
+        TenantAccountEntity::class
     ],
-    version = 7,
+    version = 11,
     exportSchema = true
 )
 abstract class RentalRoomDatabase : RoomDatabase() {

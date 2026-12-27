@@ -1,6 +1,28 @@
 <resources>
     <string name="bill_payment_not_configured">Payment details are not configured. Please contact the landlord.</string>
     <string name="app_name">Rental App</string>
+    <string name="login_title">Welcome to Rental App</string>
+    <string name="login_subtitle">Sign in to continue</string>
+    <string name="login_landlord_role">Landlord</string>
+    <string name="login_tenant_role">Tenant</string>
+    <string name="login_username">Username</string>
+    <string name="login_tenant_name">Tenant username</string>
+    <string name="login_password">Password</string>
+    <string name="login_action">Sign in</string>
+    <string name="login_logout">Log out</string>
+    <string name="login_invalid_credentials">The username or password is incorrect, or there is no active rental for this tenant.</string>
+    <string name="tenant_account_section">Tenant login account</string>
+    <string name="tenant_account_share_credentials">Set a username and password, then give them directly to the tenant.</string>
+    <string name="tenant_account_username_invalid">Use 3–32 letters, numbers, dots, underscores or hyphens.</string>
+    <string name="tenant_account_password_invalid">Password must have at least 8 characters.</string>
+    <string name="tenant_account_manage">Manage tenant account</string>
+    <string name="tenant_account_saved">Tenant login account saved.</string>
+    <string name="tenant_account_username">Tenant username</string>
+    <string name="tenant_account_missing">No login account issued</string>
+    <string name="tenant_account_username_taken">That username is already assigned. Choose another one.</string>
+    <string name="tenant_account_for">Account for %1$s — room %2$s</string>
+    <string name="tenant_account_password_new">Temporary or new password</string>
+    <string name="tenant_account_save">Save tenant account</string>
     <string name="screen_placeholder_message">Screen under development.</string>
     <string name="go_back">Go back</string>
     <string name="nav_dashboard">Dashboard</string>
@@ -9,18 +31,15 @@
     <string name="nav_bills">Bills</string>
     <string name="nav_maintenance">Maintenance</string>
     <string name="nav_home">Home</string>
+    <string name="module_room_title">%1$s - %2$s</string>
     <string name="room_list_title">Rooms</string>
     <string name="add_room_title">Add Room</string>
     <string name="landlord_dashboard_title">Dashboard</string>
     <string name="inventory_list_title">Inventory</string>
     <string name="tenant_home_title">Home</string>
     <string name="tenant_demo_title">Tenant Demo</string>
-    <string name="tenant_demo_choose_room">Choose an occupied room</string>
-    <string name="tenant_demo_no_occupied_rooms">There are no occupied rooms to preview right now.</string>
-    <string name="tenant_demo_disclaimer">Single-device demo only. This is not a Tenant login or access-control feature.</string>
-    <string name="tenant_demo_room_label">Room %1$s</string>
-    <string name="tenant_demo_rental_ended">This room no longer has an active rental. Choose another occupied room or return to Landlord View.</string>
-    <string name="tenant_demo_landlord_view">Landlord</string>
+    <string name="tenant_demo_rental_ended">This room no longer has an active rental. Sign in again or contact the landlord.</string>
+    <string name="tenant_demo_landlord_view">Log out</string>
     <string name="utilities_list_title">Utilities</string>
     <string name="landlord_bill_list_title">Bills</string>
     <string name="landlord_bill_details_title">Bill Details</string>
@@ -148,13 +167,7 @@
     <string name="utility_water_usage_rate">%1$s m³ × %2$s</string>
 
     <!-- Bills module strings -->
-    <string name="bills_all_periods">All billing periods</string>
     <string name="bills_month">Month: %1$s</string>
-    <plurals name="bills_paid_count">
-        <item quantity="one">Paid: %1$d / %2$d bill</item>
-        <item quantity="other">Paid: %1$d / %2$d bills</item>
-    </plurals>
-    <string name="bills_unpaid_total">Unpaid total: %1$s</string>
     <string name="bill_filter_all">All</string>
     <string name="bill_filter_unpaid">Unpaid</string>
     <string name="bill_filter_paid">Paid</string>
@@ -363,7 +376,6 @@
     <string name="dashboard_electricity_title">Building Electricity (kWh)</string>
     <string name="dashboard_expand">Expand</string>
     <string name="dashboard_collapse">Collapse</string>
-    <string name="dashboard_tenant_view">Tenant view</string>
     <string name="dashboard_load_failed">Could not load the dashboard.</string>
     <string name="dashboard_room_and_tenant">%1$s · %2$s</string>
     <string name="dashboard_item_condition_format">%1$s (%2$s)</string>

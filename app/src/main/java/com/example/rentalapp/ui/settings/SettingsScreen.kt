@@ -33,11 +33,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rentalapp.R
 import com.example.rentalapp.notification.NotificationPermission
 import com.example.rentalapp.ui.components.AppTopBar
+import com.example.rentalapp.ui.components.DestructiveButton
 import com.example.rentalapp.ui.theme.AppSpacing
 
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
+    onLogout: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
@@ -51,6 +53,7 @@ fun SettingsScreen(
     SettingsContent(
         state = state,
         onBack = onBack,
+        onLogout = onLogout,
         onNotificationsChange = { enabled ->
             if (
                 enabled &&
@@ -76,6 +79,7 @@ fun SettingsScreen(
 fun SettingsContent(
     state: SettingsUiState,
     onBack: () -> Unit,
+    onLogout: () -> Unit,
     onNotificationsChange: (Boolean) -> Unit,
     onPaymentRemindersChange: (Boolean) -> Unit,
     onUtilityRemindersChange: (Boolean) -> Unit,
@@ -179,6 +183,17 @@ fun SettingsContent(
                             Text(text = label)
                         }
                     }
+                }
+            }
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(AppSpacing.screen),
+                    verticalArrangement = Arrangement.spacedBy(AppSpacing.cardGap)
+                ) {
+                    DestructiveButton(
+                        text = stringResource(R.string.login_logout),
+                        onClick = onLogout
+                    )
                 }
             }
         }

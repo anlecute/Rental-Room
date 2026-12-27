@@ -22,7 +22,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -49,6 +48,7 @@ import com.example.rentalapp.ui.components.TenantBottomBar
 import com.example.rentalapp.ui.components.TenantTab
 import com.example.rentalapp.ui.components.formatVnd
 import com.example.rentalapp.ui.components.labelRes
+import com.example.rentalapp.ui.components.moduleRoomTitle
 import com.example.rentalapp.ui.components.tone
 import com.example.rentalapp.ui.theme.AppBackground
 import com.example.rentalapp.ui.theme.AppSizes
@@ -69,7 +69,7 @@ fun TenantHomeScreen(
     onReportIssueClick: () -> Unit,
     onTabSelected: (TenantTab) -> Unit,
     modifier: Modifier = Modifier,
-    onLandlordViewClick: (() -> Unit)? = null,
+    roomNumber: String? = null,
     viewModel: TenantHomeViewModel =
         hiltViewModel<TenantHomeViewModel, TenantHomeViewModel.Factory>(
             key = roomId
@@ -82,7 +82,7 @@ fun TenantHomeScreen(
         onReportIssueClick = onReportIssueClick,
         onRetryClick = viewModel::retry,
         onTabSelected = onTabSelected,
-        onLandlordViewClick = onLandlordViewClick,
+        roomNumber = roomNumber,
         modifier = modifier
     )
 }
@@ -95,24 +95,16 @@ internal fun TenantHomeContent(
     onRetryClick: () -> Unit,
     onTabSelected: (TenantTab) -> Unit,
     modifier: Modifier = Modifier,
-    onLandlordViewClick: (() -> Unit)? = null
+    roomNumber: String? = null
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = AppBackground,
         topBar = {
             AppTopBar(
-                title = stringResource(R.string.tenant_home_title),
-                actions = {
-                    if (onLandlordViewClick != null) {
-                        TextButton(onClick = onLandlordViewClick) {
-                            Text(
-                                stringResource(R.string.tenant_demo_landlord_view),
-                                color = CardBackground
-                            )
-                        }
-                    }
-                }
+                title = roomNumber?.let {
+                    moduleRoomTitle(stringResource(R.string.nav_home), it)
+                } ?: stringResource(R.string.tenant_home_title)
             )
         },
         bottomBar = { TenantBottomBar(TenantTab.HOME, onTabSelected) }

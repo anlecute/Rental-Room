@@ -38,6 +38,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rentalapp.R
 import com.example.rentalapp.data.model.ItemCondition
 import com.example.rentalapp.ui.components.AppTopBar
+import com.example.rentalapp.ui.components.moduleRoomTitle
 import com.example.rentalapp.ui.components.EmptyState
 import com.example.rentalapp.ui.components.ErrorState
 import com.example.rentalapp.ui.components.LoadingIndicator
@@ -97,7 +98,10 @@ internal fun InventoryListContent(
         containerColor = AppBackground,
         topBar = {
             AppTopBar(
-                title = stringResource(R.string.inventory_room_title, roomNumber),
+                title = moduleRoomTitle(
+                    stringResource(R.string.inventory_list_title),
+                    roomNumber
+                ),
                 onBackClick = onBackClick
             )
         },

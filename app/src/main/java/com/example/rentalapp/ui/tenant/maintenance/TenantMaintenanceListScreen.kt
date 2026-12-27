@@ -7,7 +7,6 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -23,6 +22,7 @@ import com.example.rentalapp.ui.components.ErrorState
 import com.example.rentalapp.ui.components.LoadingIndicator
 import com.example.rentalapp.ui.components.TenantBottomBar
 import com.example.rentalapp.ui.components.TenantTab
+import com.example.rentalapp.ui.components.moduleRoomTitle
 import com.example.rentalapp.ui.maintenance.MaintenanceCost
 import com.example.rentalapp.ui.maintenance.MaintenanceRequestList
 import com.example.rentalapp.ui.maintenance.MaintenanceRequestRowUi
@@ -38,7 +38,7 @@ fun TenantMaintenanceListScreen(
     onReportIssueClick: () -> Unit,
     onTabSelected: (TenantTab) -> Unit,
     modifier: Modifier = Modifier,
-    onLandlordViewClick: (() -> Unit)? = null,
+    roomNumber: String? = null,
     viewModel: TenantMaintenanceListViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -47,7 +47,7 @@ fun TenantMaintenanceListScreen(
         onReportIssueClick = onReportIssueClick,
         onRetryClick = viewModel::retry,
         onTabSelected = onTabSelected,
-        onLandlordViewClick = onLandlordViewClick,
+        roomNumber = roomNumber,
         modifier = modifier
     )
 }
@@ -59,24 +59,16 @@ internal fun TenantMaintenanceListContent(
     onRetryClick: () -> Unit,
     onTabSelected: (TenantTab) -> Unit,
     modifier: Modifier = Modifier,
-    onLandlordViewClick: (() -> Unit)? = null
+    roomNumber: String? = null
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = AppBackground,
         topBar = {
             AppTopBar(
-                title = stringResource(R.string.tenant_maintenance_list_title),
-                actions = {
-                    if (onLandlordViewClick != null) {
-                        TextButton(onClick = onLandlordViewClick) {
-                            Text(
-                                stringResource(R.string.tenant_demo_landlord_view),
-                                color = CardBackground
-                            )
-                        }
-                    }
-                }
+                title = roomNumber?.let {
+                    moduleRoomTitle(stringResource(R.string.nav_maintenance), it)
+                } ?: stringResource(R.string.tenant_maintenance_list_title)
             )
         },
         bottomBar = { TenantBottomBar(TenantTab.MAINTENANCE, onTabSelected) },

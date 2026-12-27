@@ -24,6 +24,7 @@ import com.example.rentalapp.ui.components.InfoCard
 import com.example.rentalapp.ui.components.PrimaryButton
 import com.example.rentalapp.ui.components.formatVnd
 import com.example.rentalapp.ui.components.labelRes
+import com.example.rentalapp.ui.components.moduleRoomTitle
 import com.example.rentalapp.ui.components.rememberFormBack
 import java.time.LocalDate
 
@@ -50,7 +51,7 @@ internal fun SettlementForm(
     val requestBack = rememberFormBack(dirty, back, saving)
     val parsed = if (validRoomDate(date)) date.asDate() else null
     val charges = state.charges(room.id, parsed ?: LocalDate.now())
-    val title = stringResource(R.string.check_out_room_title, room.number)
+    val title = moduleRoomTitle(stringResource(R.string.check_out), room.number)
     if (charges == null || lease?.checkIn == null || lease.deposit == null) {
         LedgerPage(title, requestBack) { Text(stringResource(R.string.ledger_missing)) }
         return
