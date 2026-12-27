@@ -67,8 +67,6 @@ import com.example.rentalapp.ui.landlord.utilities.UtilityReadingHistoryUi
 import com.example.rentalapp.ui.landlord.utilities.UtilityReadingsScreen
 import com.example.rentalapp.ui.settings.SettingsScreen
 import com.example.rentalapp.ui.tenant.TenantDemoNoActiveRental
-import com.example.rentalapp.ui.tenant.TenantDemoRoomPicker
-import com.example.rentalapp.ui.tenant.TenantDemoRoomUi
 import com.example.rentalapp.ui.tenant.bills.TenantBillDetailsScreen
 import com.example.rentalapp.ui.tenant.home.TenantHomeScreen
 import com.example.rentalapp.ui.tenant.maintenance.TenantMaintenanceListScreen
@@ -82,6 +80,8 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun RentalWorkspace(
     initialDestination: String = Page.DASHBOARD.route,
+    tenantSession: Boolean = false,
+    onLogout: () -> Unit = {},
     model: RentalWorkspaceModel = hiltViewModel()
 ) {
     val data by model.repository.snapshots.collectAsStateWithLifecycle(initialValue = null)
@@ -94,7 +94,7 @@ internal fun RentalWorkspace(
 
         state == null -> LoadingIndicator()
 
-        else -> RentalRoutes(model, state, initialDestination)
+        else -> RentalRoutes(model, state, initialDestination, tenantSession, onLogout)
     }
 }
 
@@ -102,7 +102,9 @@ internal fun RentalWorkspace(
 private fun RentalRoutes(
     model: RentalWorkspaceModel,
     state: RentalSnapshot,
-    initialDestination: String
+    initialDestination: String,
+    tenantSession: Boolean,
+    onLogout: () -> Unit
 ) {
     val nav = rememberNavController()
     val latest by rememberUpdatedState(state)
@@ -117,7 +119,7 @@ private fun RentalRoutes(
                     }
                 }
             ) { entry ->
-                RentalDestination(model, latest, page, entry, nav)
+                RentalDestination(model, latest, page, entry, nav, tenantSession, onLogout)
             }
         }
     }
@@ -132,7 +134,9 @@ private fun RentalDestination(
     state: RentalSnapshot,
     page: Page,
     entry: NavBackStackEntry,
-    nav: NavHostController
+    nav: NavHostController,
+    tenantSession: Boolean,
+    onLogout: () -> Unit
 ) {
     val repository = model.repository
     val context = LocalContext.current
@@ -173,7 +177,7 @@ private fun RentalDestination(
         nav.navigate(destination) {
             launchSingleTop = true
             if (tab) {
-                val root = if (next.isTenant) Page.TENANT_HOME else Page.DASHBOARD
+                val root = if (tenantSession) Page.TENANT_HOME else Page.DASHBOARD
                 popUpTo(root.route)
             }
         }
@@ -192,21 +196,31 @@ private fun RentalDestination(
                 back()
             } catch (error: CancellationException) {
                 throw error
-            } catch (_: Exception) {
+            } catch (error: Exception) {
                 val readingFailed = success == R.string.ledger_reading_saved
-                message(if (readingFailed) R.string.reading_conflict else R.string.save_failed)
+                val accountNameTaken = error.message.orEmpty().contains("Username is already in use")
+                message(
+                    when {
+                        readingFailed -> R.string.reading_conflict
+                        accountNameTaken -> R.string.tenant_account_username_taken
+                        else -> R.string.save_failed
+                    }
+                )
             } finally {
                 model.saving = false
             }
         }
     }
     val onTab: (LandlordTab) -> Unit = { open(Page.valueOf(it.name), tab = true) }
-    val returnToLandlord = { open(Page.DASHBOARD, tab = true) }
+    val returnToLandlord = {
+        if (tenantSession) onLogout() else open(Page.DASHBOARD, tab = true)
+    }
     val selectTenantTab: (TenantTab) -> Unit = { tab ->
         val target = when (tab) {
             TenantTab.HOME -> Page.TENANT_HOME
             TenantTab.BILLS -> Page.TENANT_BILLS
             TenantTab.MAINTENANCE -> Page.TENANT_MAINTENANCE
+            TenantTab.SETTINGS -> Page.SETTINGS
         }
         open(target, tab = true)
     }
@@ -216,9 +230,7 @@ private fun RentalDestination(
         Page.ROOMS -> RoomListScreen(
             rooms = state.rooms,
             onAddRoom = { open(Page.ADD) },
-            onRentalClick = { room ->
-                open(if (room.occupied) Page.CHECK_OUT else Page.CHECK_IN, room.id)
-            },
+            onCheckInClick = { room -> open(Page.CHECK_IN, room.id) },
             onRoomClick = {
                 open(Page.DETAILS, it.id)
             },
@@ -254,7 +266,6 @@ private fun RentalDestination(
             onItemClick = { id, selectedItemId ->
                 open(Page.INVENTORY_FORM, id, selectedItemId)
             },
-            onTenantViewClick = { open(Page.TENANT_PICKER) },
             onSettingsClick = { open(Page.SETTINGS) },
             onRetryClick = model::reload,
             onTabSelected = onTab
@@ -286,11 +297,12 @@ private fun RentalDestination(
             save(R.string.payment_saved) { model.savePaymentSettings(payment) }
         }
 
-        Page.SETTINGS -> SettingsScreen(onBack = ::back)
+        Page.SETTINGS -> SettingsScreen(onBack = ::back, onLogout = onLogout)
 
         Page.BILLS, Page.ROOM_BILLS -> LandlordBillListScreen(
             onPaymentSettings = { open(Page.PAYMENT) },
             roomId = if (page == Page.ROOM_BILLS) roomId else null,
+            roomNumber = room?.number.takeIf { page == Page.ROOM_BILLS },
             onBillClick = {
                 open(Page.BILL_DETAILS, id = it)
             },
@@ -309,26 +321,10 @@ private fun RentalDestination(
             viewModel = viewModel { LandlordMaintenanceListViewModel(repository, repository) }
         )
 
-        Page.TENANT_PICKER -> TenantDemoRoomPicker(
-            rooms = state.rooms.mapNotNull { tenantRoom ->
-                state.active(tenantRoom.id)?.let { rental ->
-                    TenantDemoRoomUi(tenantRoom.id, tenantRoom.number, rental.tenant)
-                }
-            },
-            onRoomSelect = {
-                state.active(it)?.let { rental ->
-                    model.tenantRoomRepository.selectRoom(it, rental.rentalId)
-                    open(Page.TENANT_HOME, it, lease = rental.rentalId)
-                }
-            },
-            onBackToLandlord = ::back
-        )
-
         Page.TENANT_HOME, Page.TENANT_BILLS, Page.TENANT_MAINTENANCE, Page.TENANT_REPORT -> {
             if (state.active(roomId)?.rentalId != rentalId) {
                 TenantDemoNoActiveRental(
-                    onChooseAnotherRoom = { open(Page.TENANT_PICKER) },
-                    onBackToLandlord = returnToLandlord
+                    onBackToLandlord = returnToLandlord,
                 )
             } else {
                 when (page) {
@@ -337,19 +333,19 @@ private fun RentalDestination(
                         onViewBillClick = { selectTenantTab(TenantTab.BILLS) },
                         onReportIssueClick = { open(Page.TENANT_REPORT) },
                         onTabSelected = selectTenantTab,
-                        onLandlordViewClick = returnToLandlord
+                        roomNumber = room?.number
                     )
 
                     Page.TENANT_BILLS -> TenantBillDetailsScreen(
                         onTabSelected = selectTenantTab,
                         onBackClick = ::back,
-                        onLandlordViewClick = returnToLandlord
+                        roomNumber = room?.number
                     )
 
                     Page.TENANT_MAINTENANCE -> TenantMaintenanceListScreen(
                         onReportIssueClick = { open(Page.TENANT_REPORT) },
                         onTabSelected = selectTenantTab,
-                        onLandlordViewClick = returnToLandlord
+                        roomNumber = room?.number
                     )
 
                     Page.TENANT_REPORT -> TenantReportIssueScreen(
@@ -358,7 +354,7 @@ private fun RentalDestination(
                             message(R.string.report_issue_saved)
                             back()
                         },
-                        onLandlordViewClick = returnToLandlord
+                        roomNumber = room?.number
                     )
 
                     else -> Unit
@@ -403,9 +399,35 @@ private fun RentalDestination(
             ErrorState(stringResource(R.string.rooms_load_failed_title), ::back)
         } else {
             when (page) {
+                Page.ACCOUNT -> {
+                    val active = state.active(room.id)
+                    if (active == null || active.rentalId != rentalId) {
+                        TenantDemoNoActiveRental(onBackToLandlord = ::back)
+                    } else {
+                        TenantAccountScreen(
+                            roomNumber = room.number,
+                            tenantName = active.tenant,
+                            currentUsername = state.tenantAccounts[active.rentalId],
+                            onBack = ::back,
+                            onSave = { username, password ->
+                                save(R.string.tenant_account_saved) {
+                                    model.issueTenantAccount(active.rentalId, username, password)
+                                }
+                            }
+                        )
+                    }
+                }
+
                 Page.DETAILS -> RoomDetailsScreen(
                     room = room, onBack = ::back, onCheckIn = { open(Page.CHECK_IN) },
                     onCheckOut = { open(Page.CHECK_OUT) }, onEdit = { open(Page.EDIT) },
+                    tenantAccountUsername = state.active(room.id)?.rentalId
+                        ?.let(state.tenantAccounts::get),
+                    onManageTenantAccount = {
+                        state.active(room.id)?.let { active ->
+                            open(Page.ACCOUNT, targetRoom = room.id, lease = active.rentalId)
+                        }
+                    },
                     hasHistory = state.rentals.any { it.roomId == roomId && it.checkOut != null },
                     onHistory = { open(Page.HISTORY) },
                     onDelete = {
@@ -433,8 +455,10 @@ private fun RentalDestination(
                 Page.CHECK_IN -> CheckInScreen(
                     room = room,
                     onBack = ::back,
-                    onConfirm = { checked ->
-                        save(R.string.ledger_checked_in) { model.checkIn(checked) }
+                    onConfirm = { checked, username, password ->
+                        save(R.string.ledger_checked_in) {
+                            model.checkIn(checked, username, password)
+                        }
                     }
                 )
 
@@ -652,7 +676,6 @@ private fun RoomReading(
     val rates = recorded?.rates ?: state.rates(today)
     UtilityReadingsScreen(
         roomNumber = room.number,
-        billingMonth = month.format(monthFormat),
         previousElectricityReading = previous.electricity,
         previousWaterReading = previous.water,
         electricityRate = rates.electricity,

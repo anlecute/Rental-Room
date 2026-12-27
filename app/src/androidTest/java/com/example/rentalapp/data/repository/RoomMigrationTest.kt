@@ -1,5 +1,6 @@
 package com.example.rentalapp.data.repository
 
+import android.content.ContextWrapper
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -8,6 +9,7 @@ import com.example.rentalapp.data.local.database.DatabaseMigrations
 import com.example.rentalapp.data.local.database.RentalRoomDatabase
 import java.io.File
 import java.util.UUID
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -61,7 +63,7 @@ class RoomMigrationTest {
                 .build()
         try {
             val db = room.openHelper.writableDatabase
-            assertEquals(7, db.version)
+            assertEquals(9, db.version)
             db.query("SELECT tenant FROM rentals WHERE id='rental'").use { cursor ->
                 assertTrue(cursor.moveToFirst())
                 assertEquals("Tenant", cursor.getString(0))
@@ -84,6 +86,53 @@ class RoomMigrationTest {
         } finally {
             room.close()
             databaseFile.delete()
+        }
+    }
+
+    @Test
+    fun legacyRepositoryUpgradesVersion7WithoutDowngradingRoomDatabase() = runBlocking {
+        val base = InstrumentationRegistry.getInstrumentation().targetContext
+        val folder = File(base.cacheDir, "legacy-v7-${UUID.randomUUID()}").apply { mkdirs() }
+        val databaseFile = File(folder, "rental.db")
+        val context = object : ContextWrapper(base) {
+            override fun getNoBackupFilesDir(): File = folder
+        }
+        val legacy = SQLiteDatabase.openOrCreateDatabase(databaseFile, null)
+        try {
+            listOf("rental_schema.sql", "rental_v4.sql").forEach { asset ->
+                val sql = base.assets.open(asset).bufferedReader().use { it.readText() }
+                sql.split(';').map(String::trim).filter(String::isNotEmpty).forEach(legacy::execSQL)
+            }
+            legacy.execSQL(
+                "INSERT INTO rooms(id,number,floor,rent,description) " +
+                    "VALUES('room','101',1,1000,'')"
+            )
+            legacy.execSQL(
+                "INSERT INTO rentals(id,room_id,tenant,start,deposit) " +
+                    "VALUES('rental','room','Tenant','2026-12-01',500)"
+            )
+            legacy.execSQL(
+                "INSERT INTO payment_settings(id,bank,account,holder) " +
+                    "VALUES(1,'Example Bank','12345678','Test Owner')"
+            )
+            legacy.version = 7
+        } finally {
+            legacy.close()
+        }
+
+        val repository = RentalRepository(context)
+        val room = Room.databaseBuilder(context, RentalRoomDatabase::class.java, databaseFile.path)
+            .addMigrations(*DatabaseMigrations.ALL)
+            .allowMainThreadQueries()
+            .build()
+        try {
+            repository.load()
+            assertEquals("Tenant", repository.snapshots.first().active("room")?.tenant)
+            assertEquals(9, room.openHelper.writableDatabase.version)
+        } finally {
+            repository.close()
+            room.close()
+            folder.deleteRecursively()
         }
     }
 }

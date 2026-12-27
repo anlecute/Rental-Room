@@ -41,6 +41,7 @@ import com.example.rentalapp.ui.components.ErrorState
 import com.example.rentalapp.ui.components.LoadingIndicator
 import com.example.rentalapp.ui.components.PrimaryButton
 import com.example.rentalapp.ui.components.formatVnd
+import com.example.rentalapp.ui.components.moduleRoomTitle
 import com.example.rentalapp.ui.theme.AppBackground
 import com.example.rentalapp.ui.theme.AppSizes
 import com.example.rentalapp.ui.theme.AppSpacing
@@ -87,7 +88,6 @@ internal fun LandlordBillDetailsContent(
     onRetryClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val billingMonth = (uiState as? LandlordBillDetailsUiState.Content)?.billingMonth.orEmpty()
     var isAddingCharge by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
@@ -95,18 +95,10 @@ internal fun LandlordBillDetailsContent(
         containerColor = AppBackground,
         topBar = {
             AppTopBar(
-                title = stringResource(R.string.landlord_bill_details_title),
-                onBackClick = onBackClick,
-                actions = {
-                    if (billingMonth.isNotEmpty()) {
-                        Text(
-                            text = billingMonth,
-                            color = CardBackground,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(end = AppSpacing.screen)
-                        )
-                    }
-                }
+                title = (uiState as? LandlordBillDetailsUiState.Content)?.let { bill ->
+                    moduleRoomTitle(stringResource(R.string.nav_bills), bill.roomNumber)
+                } ?: stringResource(R.string.landlord_bill_details_title),
+                onBackClick = onBackClick
             )
         }
     ) { innerPadding ->

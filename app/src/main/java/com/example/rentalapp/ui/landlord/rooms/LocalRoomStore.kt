@@ -5,6 +5,8 @@ import android.util.AtomicFile
 import java.io.File
 import java.io.IOException
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import org.json.JSONArray
 import org.json.JSONObject
@@ -116,58 +118,95 @@ class LocalRoomStore(context: Context) {
 private const val SAMPLE_RENT = 3_000_000L
 private const val SAMPLE_DEPOSIT = 3_000_000L
 
-internal fun sampleRooms() = listOf(
+internal fun sampleRooms(): List<RoomUiModel> {
+    val checkInDate = LocalDate.now().minusMonths(1).withDayOfMonth(1)
+        .format(DateTimeFormatter.ofPattern("dd/MM/uuuu"))
+    return listOf(
     RoomUiModel(
         "P.101",
         floor = 1,
+        area = 26.0,
+        description = "Furnished room with private bathroom",
         monthlyRent = SAMPLE_RENT,
         tenant = "Tran Thi Mai",
-        checkInDate = "01/12/2026",
+        checkInDate = checkInDate,
         deposit = SAMPLE_DEPOSIT,
-        paymentStatus = "Unpaid",
+        phone = "0900000101",
+        nationalId = "07900000101",
         id = "room-101"
     ),
     RoomUiModel(
         "P.102",
         floor = 1,
+        area = 28.0,
+        description = "Furnished room with balcony",
         monthlyRent = SAMPLE_RENT,
         tenant = "Le Minh Tuan",
-        checkInDate = "01/12/2026",
+        checkInDate = checkInDate,
         deposit = SAMPLE_DEPOSIT,
-        paymentStatus = "Paid",
+        phone = "0900000102",
+        nationalId = "07900000102",
         id = "room-102"
     ),
-    RoomUiModel("P.103", floor = 1, monthlyRent = SAMPLE_RENT, id = "room-103"),
+    RoomUiModel(
+        "P.103", floor = 1, monthlyRent = SAMPLE_RENT, area = 24.0,
+        description = "Furnished room with private bathroom", id = "room-103"
+    ),
     RoomUiModel(
         "P.201",
         floor = 2,
+        area = 25.0,
+        description = "Furnished room with private bathroom",
         monthlyRent = SAMPLE_RENT,
         tenant = "Pham Thu Ha",
+        checkInDate = checkInDate,
+        deposit = SAMPLE_DEPOSIT,
+        phone = "0900000201",
+        nationalId = "07900000201",
         id = "room-201"
     ),
     RoomUiModel(
         "P.202",
         floor = 2,
+        area = 27.0,
+        description = "Furnished room with balcony",
         monthlyRent = SAMPLE_RENT,
         tenant = "Hoang Thi Lan",
+        checkInDate = checkInDate,
+        deposit = SAMPLE_DEPOSIT,
+        phone = "0900000202",
+        nationalId = "07900000202",
         id = "room-202"
     ),
     RoomUiModel(
         "P.203",
         floor = 2,
+        area = 29.0,
+        description = "Furnished corner room",
         monthlyRent = SAMPLE_RENT,
         tenant = "Nguyen Van An",
-        checkInDate = "01/12/2026",
+        checkInDate = checkInDate,
         deposit = SAMPLE_DEPOSIT,
-        paymentStatus = "Unpaid",
+        phone = "0900000203",
+        nationalId = "07900000203",
         id = "room-203"
     ),
     RoomUiModel(
         "P.301",
         floor = 3,
+        area = 26.0,
+        description = "Furnished room with private bathroom",
         monthlyRent = SAMPLE_RENT,
         tenant = "Dang Bao Ngoc",
+        checkInDate = checkInDate,
+        deposit = SAMPLE_DEPOSIT,
+        phone = "0900000301",
+        nationalId = "07900000301",
         id = "room-301"
     ),
-    RoomUiModel("P.302", floor = 3, monthlyRent = SAMPLE_RENT, id = "room-302")
-)
+    RoomUiModel(
+        "P.302", floor = 3, monthlyRent = SAMPLE_RENT, area = 24.0,
+        description = "Furnished room, currently vacant", id = "room-302"
+    )
+    )
+}

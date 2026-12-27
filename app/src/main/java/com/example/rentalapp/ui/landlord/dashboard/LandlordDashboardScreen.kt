@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -62,7 +61,6 @@ fun LandlordDashboardScreen(
     onBillClick: (roomId: String) -> Unit,
     onUtilityRoomClick: (roomId: String) -> Unit,
     onItemClick: (roomId: String, itemId: String) -> Unit,
-    onTenantViewClick: (() -> Unit)?,
     onSettingsClick: () -> Unit,
     onTabSelected: (LandlordTab) -> Unit,
     modifier: Modifier = Modifier,
@@ -74,7 +72,6 @@ fun LandlordDashboardScreen(
         onBillClick = onBillClick,
         onUtilityRoomClick = onUtilityRoomClick,
         onItemClick = onItemClick,
-        onTenantViewClick = onTenantViewClick,
         onSettingsClick = onSettingsClick,
         onRetryClick = viewModel::retry,
         onTabSelected = onTabSelected,
@@ -88,13 +85,11 @@ internal fun LandlordDashboardContent(
     onBillClick: (roomId: String) -> Unit,
     onUtilityRoomClick: (roomId: String) -> Unit,
     onItemClick: (roomId: String, itemId: String) -> Unit,
-    onTenantViewClick: (() -> Unit)?,
     onSettingsClick: () -> Unit,
     onRetryClick: () -> Unit,
     onTabSelected: (LandlordTab) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val content = uiState as? LandlordDashboardUiState.Content
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = AppBackground,
@@ -102,21 +97,6 @@ internal fun LandlordDashboardContent(
             AppTopBar(
                 title = stringResource(R.string.landlord_dashboard_title),
                 actions = {
-                    content?.billingMonth?.takeIf { it.isNotBlank() }?.let { month ->
-                        Text(
-                            text = month,
-                            style = MaterialTheme.typography.labelLarge,
-                            modifier = Modifier.padding(end = AppSpacing.medium)
-                        )
-                    }
-                    if (onTenantViewClick != null) {
-                        IconButton(onClick = onTenantViewClick) {
-                            Icon(
-                                imageVector = Icons.Filled.Person,
-                                contentDescription = stringResource(R.string.dashboard_tenant_view)
-                            )
-                        }
-                    }
                     IconButton(onClick = onSettingsClick) {
                         Icon(
                             imageVector = Icons.Filled.Settings,
@@ -362,18 +342,14 @@ private fun UnpaidRoomRow(room: UnpaidRoomUi, onClick: () -> Unit) {
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = stringResource(
-                    R.string.dashboard_room_and_tenant,
-                    room.roomNumber ?: stringResource(R.string.unknown_room),
-                    room.tenantName ?: stringResource(R.string.room_status_vacant)
-                ),
+                text = room.roomNumber ?: stringResource(R.string.unknown_room),
                 style = MaterialTheme.typography.titleMedium,
                 color = TextPrimary
             )
             Text(
-                text = room.billingMonth,
-                style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary
+                text = room.tenantName ?: stringResource(R.string.room_status_vacant),
+                style = MaterialTheme.typography.titleMedium,
+                color = TextPrimary
             )
         }
         Text(
@@ -446,7 +422,6 @@ private fun LandlordDashboardPreview() {
             onBillClick = {},
             onUtilityRoomClick = {},
             onItemClick = { _, _ -> },
-            onTenantViewClick = {},
             onSettingsClick = {},
             onRetryClick = {},
             onTabSelected = {}

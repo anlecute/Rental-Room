@@ -60,7 +60,8 @@ data class RentalSnapshot(
     val repairs: List<RepairRecord>,
     val receipts: Map<String, Receipt>,
     val tariffs: Map<String, Meters>,
-    val payment: PaymentSettings? = null
+    val payment: PaymentSettings? = null,
+    val tenantAccounts: Map<String, String> = emptyMap()
 ) {
     fun active(roomId: String) = rentals.singleOrNull { it.roomId == roomId && it.checkOut == null }
 
@@ -119,6 +120,9 @@ internal fun SQLiteDatabase.snapshot(): RentalSnapshot {
         payment = rows("SELECT bank,account,holder FROM payment_settings WHERE id=1") {
             PaymentSettings(it.str("bank"), it.str("account"), it.str("holder"))
         }.singleOrNull(),
+        tenantAccounts = rows("SELECT rental_id,username FROM tenant_accounts") {
+            it.str("rental_id") to it.str("username")
+        }.toMap(),
         rooms = loadRooms(),
         rentals = loadRentals(),
         inventory = rows("SELECT * FROM inventory WHERE active=1 ORDER BY name,id") {

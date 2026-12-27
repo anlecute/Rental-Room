@@ -22,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -37,8 +36,8 @@ import com.example.rentalapp.ui.components.LandlordBottomBar
 import com.example.rentalapp.ui.components.LandlordTab
 import com.example.rentalapp.ui.components.ListItemRow
 import com.example.rentalapp.ui.components.LoadingIndicator
-import com.example.rentalapp.ui.components.SummaryCard
 import com.example.rentalapp.ui.components.formatVnd
+import com.example.rentalapp.ui.components.moduleRoomTitle
 import com.example.rentalapp.ui.theme.AppBackground
 import com.example.rentalapp.ui.theme.AppSizes
 import com.example.rentalapp.ui.theme.AppSpacing
@@ -53,6 +52,7 @@ import com.example.rentalapp.ui.theme.TextSecondary
 fun LandlordBillListScreen(
     modifier: Modifier = Modifier,
     roomId: String? = null,
+    roomNumber: String? = null,
     onBillClick: (billId: String) -> Unit = {},
     onTabSelected: (LandlordTab) -> Unit = {},
     onPaymentSettings: (() -> Unit)? = null,
@@ -71,6 +71,7 @@ fun LandlordBillListScreen(
         onTabSelected = onTabSelected,
         onPaymentSettings = onPaymentSettings,
         onBackClick = onBackClick,
+        roomNumber = roomNumber,
         modifier = modifier
     )
 }
@@ -84,14 +85,17 @@ internal fun LandlordBillListContent(
     onTabSelected: (LandlordTab) -> Unit,
     modifier: Modifier = Modifier,
     onPaymentSettings: (() -> Unit)? = null,
-    onBackClick: (() -> Unit)? = null
+    onBackClick: (() -> Unit)? = null,
+    roomNumber: String? = null
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = AppBackground,
         topBar = {
             AppTopBar(
-                title = stringResource(R.string.landlord_bill_list_title),
+                title = roomNumber?.let {
+                    moduleRoomTitle(stringResource(R.string.nav_bills), it)
+                } ?: stringResource(R.string.landlord_bill_list_title),
                 onBackClick = onBackClick,
                 actions = {
                     if (onPaymentSettings != null) {
@@ -150,34 +154,6 @@ private fun BillListBody(
         verticalArrangement = Arrangement.spacedBy(AppSpacing.cardGap)
     ) {
         item {
-            SummaryCard {
-                Text(
-                    text = stringResource(R.string.bills_all_periods),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
-                )
-                Text(
-                    text = pluralStringResource(
-                        R.plurals.bills_paid_count,
-                        state.totalCount,
-                        state.paidCount,
-                        state.totalCount
-                    ),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = Primary
-                )
-                Text(
-                    text = stringResource(
-                        R.string.bills_unpaid_total,
-                        formatVnd(state.unpaidTotal)
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
-                )
-            }
-        }
-
-        item {
             BillFilterRow(
                 selectedFilter = state.selectedFilter,
                 onFilterSelect = onFilterSelect
@@ -223,7 +199,7 @@ private fun BillListRowCard(bill: LandlordBillRowUi, onClick: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(AppSpacing.small))
             Text(
-                text = "${bill.tenantName} • ${bill.billingMonth}",
+                text = bill.tenantName,
                 style = MaterialTheme.typography.bodySmall,
                 color = TextSecondary
             )

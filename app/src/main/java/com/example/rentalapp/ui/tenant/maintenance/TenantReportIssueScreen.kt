@@ -17,7 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
@@ -46,6 +45,7 @@ import com.example.rentalapp.ui.components.ErrorState
 import com.example.rentalapp.ui.components.LoadingIndicator
 import com.example.rentalapp.ui.components.PrimaryButton
 import com.example.rentalapp.ui.components.SecondaryButton
+import com.example.rentalapp.ui.components.moduleRoomTitle
 import com.example.rentalapp.ui.components.rememberFormBack
 import com.example.rentalapp.ui.maintenance.LARGE_FONT_SCALE
 import com.example.rentalapp.ui.maintenance.ReportItemField
@@ -73,7 +73,7 @@ fun TenantReportIssueScreen(
     onBackClick: () -> Unit,
     onSubmitSuccess: () -> Unit,
     modifier: Modifier = Modifier,
-    onLandlordViewClick: (() -> Unit)? = null,
+    roomNumber: String? = null,
     viewModel: TenantReportIssueViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -89,7 +89,7 @@ fun TenantReportIssueScreen(
         onRetryItemsClick = viewModel::retryItems,
         onFormChange = viewModel::changeForm,
         onSubmitRequestClick = viewModel::submitRequest,
-        onLandlordViewClick = onLandlordViewClick,
+        roomNumber = roomNumber,
         modifier = modifier
     )
 }
@@ -103,7 +103,7 @@ internal fun TenantReportIssueContent(
     onFormChange: (TenantReportIssueForm) -> Unit,
     onSubmitRequestClick: () -> Unit,
     modifier: Modifier = Modifier,
-    onLandlordViewClick: (() -> Unit)? = null
+    roomNumber: String? = null
 ) {
     val content = uiState as? TenantReportIssueUiState.Content
     val focusManager = LocalFocusManager.current
@@ -126,18 +126,10 @@ internal fun TenantReportIssueContent(
         containerColor = AppBackground,
         topBar = {
             AppTopBar(
-                title = stringResource(R.string.tenant_report_issue_title),
+                title = roomNumber?.let {
+                    moduleRoomTitle(stringResource(R.string.nav_maintenance), it)
+                } ?: stringResource(R.string.tenant_report_issue_title),
                 onBackClick = requestBack,
-                actions = {
-                    if (onLandlordViewClick != null) {
-                        TextButton(onClick = onLandlordViewClick) {
-                            Text(
-                                stringResource(R.string.tenant_demo_landlord_view),
-                                color = CardBackground
-                            )
-                        }
-                    }
-                }
             )
         },
         bottomBar = {

@@ -24,7 +24,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -48,6 +47,7 @@ import com.example.rentalapp.ui.components.SecondaryButton
 import com.example.rentalapp.ui.components.TenantBottomBar
 import com.example.rentalapp.ui.components.TenantTab
 import com.example.rentalapp.ui.components.formatVnd
+import com.example.rentalapp.ui.components.moduleRoomTitle
 import com.example.rentalapp.ui.theme.AppBackground
 import com.example.rentalapp.ui.theme.AppSizes
 import com.example.rentalapp.ui.theme.AppSpacing
@@ -66,7 +66,7 @@ fun TenantBillDetailsScreen(
     onTabSelected: (TenantTab) -> Unit,
     modifier: Modifier = Modifier,
     onBackClick: (() -> Unit)? = null,
-    onLandlordViewClick: (() -> Unit)? = null,
+    roomNumber: String? = null,
     viewModel: TenantBillDetailsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -76,7 +76,7 @@ fun TenantBillDetailsScreen(
         onRetryClick = viewModel::retry,
         onTabSelected = onTabSelected,
         onBackClick = onBackClick,
-        onLandlordViewClick = onLandlordViewClick,
+        roomNumber = roomNumber,
         modifier = modifier
     )
 }
@@ -89,38 +89,19 @@ internal fun TenantBillDetailsContent(
     onTabSelected: (TenantTab) -> Unit,
     modifier: Modifier = Modifier,
     onBackClick: (() -> Unit)? = null,
-    onLandlordViewClick: (() -> Unit)? = null
+    roomNumber: String? = null
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    val billingMonth = (uiState as? TenantBillDetailsUiState.Content)
-        ?.currentBill?.billingMonth.orEmpty()
-
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = AppBackground,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             AppTopBar(
-                title = stringResource(R.string.tenant_bill_details_title),
-                onBackClick = onBackClick,
-                actions = {
-                    if (billingMonth.isNotEmpty()) {
-                        Text(
-                            text = billingMonth,
-                            color = CardBackground,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(end = AppSpacing.screen)
-                        )
-                    }
-                    if (onLandlordViewClick != null) {
-                        TextButton(onClick = onLandlordViewClick) {
-                            Text(
-                                stringResource(R.string.tenant_demo_landlord_view),
-                                color = CardBackground
-                            )
-                        }
-                    }
-                }
+                title = roomNumber?.let {
+                    moduleRoomTitle(stringResource(R.string.nav_bills), it)
+                } ?: stringResource(R.string.tenant_bill_details_title),
+                onBackClick = onBackClick
             )
         },
         bottomBar = {

@@ -62,7 +62,11 @@ internal class RentalWorkspaceModel @Inject constructor(
 
     suspend fun deleteRoom(roomId: String) = repository.deleteRoom(roomId)
 
-    suspend fun checkIn(room: RoomUiModel) = repository.checkIn(room)
+    suspend fun checkIn(room: RoomUiModel, username: String, password: String) =
+        repository.checkIn(room, username, password)
+
+    suspend fun issueTenantAccount(rentalId: String, username: String, password: String) =
+        repository.issueTenantAccount(rentalId, username, password)
 
     suspend fun checkOut(settlement: Settlement) = repository.checkOut(settlement)
 

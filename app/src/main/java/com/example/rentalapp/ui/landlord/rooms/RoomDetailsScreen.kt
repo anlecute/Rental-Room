@@ -34,6 +34,7 @@ import com.example.rentalapp.ui.components.LandlordTab
 import com.example.rentalapp.ui.components.PrimaryButton
 import com.example.rentalapp.ui.components.SecondaryButton
 import com.example.rentalapp.ui.components.formatVnd
+import com.example.rentalapp.ui.components.moduleRoomTitle
 import com.example.rentalapp.ui.theme.AppBackground
 import com.example.rentalapp.ui.theme.AppSizes
 import com.example.rentalapp.ui.theme.AppSpacing
@@ -51,6 +52,8 @@ fun RoomDetailsScreen(
     onCheckOut: () -> Unit = {},
     onEdit: () -> Unit = {},
     onDelete: () -> Unit = {},
+    tenantAccountUsername: String? = null,
+    onManageTenantAccount: () -> Unit = {},
     onHistory: () -> Unit = {},
     hasHistory: Boolean = false,
     onSectionClick: (RoomSection) -> Unit = {},
@@ -62,11 +65,7 @@ fun RoomDetailsScreen(
         containerColor = AppBackground,
         topBar = {
             AppTopBar(
-                stringResource(
-                    R.string.room_number_and_floor,
-                    room.number,
-                    room.floor
-                ),
+                moduleRoomTitle(stringResource(R.string.nav_rooms), room.number),
                 onBackClick = onBack,
                 actions = {
                     Text(
@@ -127,6 +126,10 @@ fun RoomDetailsScreen(
                         stringResource(R.string.payment_status),
                         room.paymentStatus ?: stringResource(R.string.not_available)
                     )
+                    DetailRow(
+                        stringResource(R.string.tenant_account_section),
+                        tenantAccountUsername ?: stringResource(R.string.tenant_account_missing)
+                    )
                 }
             }
             Column(
@@ -158,6 +161,10 @@ fun RoomDetailsScreen(
                 }
             }
             if (room.occupied) {
+                SecondaryButton(
+                    stringResource(R.string.tenant_account_manage),
+                    onClick = onManageTenantAccount
+                )
                 SecondaryButton(stringResource(R.string.check_out), onClick = onCheckOut)
             } else {
                 PrimaryButton(stringResource(R.string.check_in), onClick = onCheckIn)

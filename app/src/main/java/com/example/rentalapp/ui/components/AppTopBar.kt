@@ -68,6 +68,10 @@ fun AppTopBar(
     )
 }
 
+@Composable
+fun moduleRoomTitle(moduleName: String, roomNumber: String): String =
+    stringResource(R.string.module_room_title, moduleName, roomNumber)
+
 @Preview(showBackground = true)
 @Composable
 private fun AppTopBarPreview() {

@@ -3,7 +3,6 @@ package com.example.rentalapp.ui.landlord.rooms
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,7 +18,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.MeetingRoom
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -50,7 +48,6 @@ import com.example.rentalapp.ui.theme.AppSpacing
 import com.example.rentalapp.ui.theme.CardBackground
 import com.example.rentalapp.ui.theme.Primary
 import com.example.rentalapp.ui.theme.TextSecondary
-import com.example.rentalapp.ui.theme.ThumbnailBackground
 
 @Composable
 fun RoomListScreen(
@@ -58,7 +55,7 @@ fun RoomListScreen(
     rooms: List<RoomUiModel> = emptyList(),
     onAddRoom: () -> Unit = {},
     onRoomClick: (RoomUiModel) -> Unit = {},
-    onRentalClick: (RoomUiModel) -> Unit = onRoomClick,
+    onCheckInClick: (RoomUiModel) -> Unit = onRoomClick,
     onTabSelected: (LandlordTab) -> Unit = {},
     viewModel: RoomListViewModel = hiltViewModel()
 ) {
@@ -167,30 +164,22 @@ fun RoomListScreen(
                             }.padding(AppSpacing.screen),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(
-                                Modifier.size(
-                                    AppSizes.thumbnail
-                                ).background(
-                                    ThumbnailBackground,
-                                    RoundedCornerShape(AppSizes.thumbnailRadius)
-                                ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    Icons.Default.MeetingRoom,
-                                    contentDescription = null,
-                                    tint = Primary
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    stringResource(R.string.utilities_room_label, room.number),
+                                    style = MaterialTheme.typography.titleMedium
                                 )
-                            }
-                            Column(Modifier.weight(1f).padding(start = AppSpacing.compact)) {
-                                Text(room.number, style = MaterialTheme.typography.titleMedium)
                                 Text(
                                     room.tenant ?: stringResource(R.string.room_status_vacant),
                                     color = TextSecondary,
                                     style = MaterialTheme.typography.bodyMedium
                                 )
                             }
-                            RentalAction(room, onRentalClick)
+                            if (!room.occupied) {
+                                TextButton(onClick = { onCheckInClick(room) }) {
+                                    Text(stringResource(R.string.check_in))
+                                }
+                            }
                             Icon(
                                 Icons.Default.ChevronRight,
                                 contentDescription = stringResource(R.string.room_view),
@@ -202,10 +191,4 @@ fun RoomListScreen(
             }
         }
     }
-}
-
-@Composable
-private fun RentalAction(room: RoomUiModel, onRentalClick: (RoomUiModel) -> Unit) {
-    val label = if (room.occupied) R.string.check_out else R.string.check_in
-    TextButton(onClick = { onRentalClick(room) }) { Text(stringResource(label)) }
 }

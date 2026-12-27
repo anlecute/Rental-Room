@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Handyman
 import androidx.compose.material.icons.filled.House
 import androidx.compose.material.icons.filled.MeetingRoom
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -56,7 +57,8 @@ enum class LandlordTab(@param:StringRes val labelRes: Int, val icon: ImageVector
 enum class TenantTab(@param:StringRes val labelRes: Int, val icon: ImageVector) {
     HOME(R.string.nav_home, Icons.Filled.House),
     BILLS(R.string.nav_bills, Icons.Filled.CreditCard),
-    MAINTENANCE(R.string.nav_maintenance, Icons.Filled.Handyman)
+    MAINTENANCE(R.string.nav_maintenance, Icons.Filled.Handyman),
+    SETTINGS(R.string.settings_title, Icons.Filled.Settings)
 }
 
 @Composable

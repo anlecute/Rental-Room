@@ -5,11 +5,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import com.example.rentalapp.data.local.database.DatabaseInitializer
 import com.example.rentalapp.data.repository.RentalRepository
 import com.example.rentalapp.navigation.Page
 import com.example.rentalapp.notification.NotificationDestination
+import com.example.rentalapp.ui.auth.LoginScreen
 import com.example.rentalapp.ui.landlord.rooms.RentalWorkspace
 import com.example.rentalapp.ui.theme.RentalAppTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -32,8 +35,53 @@ class MainActivity : ComponentActivity() {
             rentalRepository.load()
             withContext(Dispatchers.IO) { databaseInitializer.initialize() }
             val route = notificationRoute(intent)
-            setContent { RentalAppTheme { RentalWorkspace(initialDestination = route) } }
+            setContent {
+                var session by androidx.compose.runtime.remember {
+                    androidx.compose.runtime.mutableStateOf<AppSession?>(null)
+                }
+                RentalAppTheme {
+                    val current = session
+                    if (current == null) {
+                        LoginScreen(
+                            onLandlordLogin = { username, password ->
+                                (username == LANDLORD_USERNAME && password == LANDLORD_PASSWORD)
+                                    .also { valid ->
+                                        if (valid) session = AppSession(route, isTenant = false)
+                                    }
+                            },
+                            onTenantLogin = { username, password ->
+                                rentalRepository.authenticateTenant(username, password)?.let {
+                                    val roomId = it.roomId
+                                    val rentalId = it.rentalId
+                                    session = AppSession(
+                                        Page.TENANT_HOME.path { key ->
+                                            Uri.encode(
+                                                if (key == "roomId") roomId else rentalId
+                                            )
+                                        },
+                                        isTenant = true
+                                    )
+                                    true
+                                } ?: false
+                            }
+                        )
+                    } else {
+                        RentalWorkspace(
+                            initialDestination = current.destination,
+                            tenantSession = current.isTenant,
+                            onLogout = { session = null }
+                        )
+                    }
+                }
+            }
         }
+    }
+
+    private data class AppSession(val destination: String, val isTenant: Boolean)
+
+    private companion object {
+        const val LANDLORD_USERNAME = "admin"
+        const val LANDLORD_PASSWORD = "admin"
     }
 
     private fun ComponentActivity.notificationRoute(intent: android.content.Intent): String {

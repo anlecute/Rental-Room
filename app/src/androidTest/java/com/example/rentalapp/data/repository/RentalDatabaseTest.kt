@@ -314,7 +314,7 @@ class RentalDatabaseTest {
             electricityReading = 100,
             waterReading = 20
         )
-        repo.checkIn(tenant)
+        repo.checkIn(tenant, "tenant-an", "securepass1")
         val lease = requireNotNull(repo.snapshots.first().active(room.id))
         val day = LocalDate.of(2026, 12, 20)
         repo.recordReading(lease.rentalId, day, Meters(120, 22))
@@ -342,7 +342,11 @@ class RentalDatabaseTest {
         assertNull(saved.active(room.id))
         assertEquals(930000L, saved.receipts.getValue(lease.rentalId).balance)
         assertEquals(ItemCondition.LOST, saved.inventory.getValue(room.id).single().condition)
-        repo.checkIn(tenant.copy(tenant = "B", checkInDate = "21/12/2026"))
+        repo.checkIn(
+            tenant.copy(tenant = "B", checkInDate = "21/12/2026"),
+            "tenant-b",
+            "securepass1"
+        )
         assertTrue(runCatching { repo.checkOut(quote) }.isFailure)
         val next = requireNotNull(reopen().charges(room.id, day.plusDays(2)))
         assertTrue(next.rental.rentalId != lease.rentalId)
@@ -396,7 +400,9 @@ class RentalDatabaseTest {
                 checkInDate = "01/01/2026",
                 electricityReading = 100,
                 waterReading = 20
-            )
+            ),
+            "tenant-first",
+            "securepass1"
         )
         val id = requireNotNull(repo.snapshots.first().active(room.id)).rentalId
         val first = LocalDate.of(2026, 1, 31)
